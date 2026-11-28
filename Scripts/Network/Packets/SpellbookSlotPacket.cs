@@ -31,6 +31,8 @@ namespace Goose2Client.Network.Packets
 
         public int ShapeSize { get; set; }
 
+        public string ZoneStyle { get; set; } = "";
+
         public override string Prefix { get; } = "SSS";
 
         public override object Parse(PacketParser p)
@@ -57,6 +59,8 @@ namespace Goose2Client.Network.Packets
                     packet.GroundTargetable = p.GetBool();
                     packet.Shape = (SpellShape)p.GetInt32();
                     packet.ShapeSize = p.GetInt32();
+                    if (p.LengthRemaining() > 0)
+                        packet.ZoneStyle = p.GetString();
                 }
             }
 

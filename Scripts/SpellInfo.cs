@@ -15,6 +15,7 @@ namespace Goose2Client
         public bool GroundTargetable { get; set; }
         public SpellShape Shape { get; set; }
         public int ShapeSize { get; set; }
+        public string ZoneStyle { get; set; } = "";
 
         public static SpellInfo FromPacket(SpellbookSlotPacket packet)
         {
@@ -29,6 +30,7 @@ namespace Goose2Client
                 GroundTargetable = packet.GroundTargetable,
                 Shape = packet.Shape,
                 ShapeSize = packet.ShapeSize,
+                ZoneStyle = packet.ZoneStyle ?? "",
             };
         }
     }

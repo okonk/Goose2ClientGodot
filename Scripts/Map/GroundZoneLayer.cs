@@ -1,21 +1,41 @@
 using System.Collections.Generic;
 using Godot;
 using Goose2Client.Network.Packets;
-using Goose2Client.Overlays;
 
 namespace Goose2Client.Map
 {
     public partial class GroundZoneLayer : Node2D
     {
         private readonly ZoneBook _book = new();
-        private readonly Dictionary<int, List<Node2D>> _sprites = new();
-        private readonly PreviewNode _preview = new() { Name = "Preview" };
+        private readonly Dictionary<int, ZoneView> _views = new();
+        private readonly PreviewNode _preview = new() { Name = "Preview", ZIndex = 1 };
+        private readonly ZoneView _styledPreview = new() { Name = "StyledPreview", ZIndex = 1, Visible = false };
 
-        public override void _Ready() => AddChild(_preview);
+        public override void _Ready()
+        {
+            AddChild(_preview);
+            AddChild(_styledPreview);
+        }
 
-        public void ShowPreview(List<(int X, int Y)> tiles, Color color) => _preview.Set(tiles, color);
+        public void ShowPreview(List<(int X, int Y)> tiles, Color color, ZoneStyle? style, bool usable)
+        {
+            if (style is null)
+            {
+                _styledPreview.Visible = false;
+                _preview.Set(tiles, color);
+                return;
+            }
 
-        public void HidePreview() => _preview.Set(new(), default);
+            _preview.Set(new(), default);
+            _styledPreview.SetPreview(tiles, style, usable);
+            _styledPreview.Visible = true;
+        }
+
+        public void HidePreview()
+        {
+            _preview.Set(new(), default);
+            _styledPreview.Visible = false;
+        }
 
         private sealed partial class PreviewNode : Node2D
         {
@@ -40,37 +60,32 @@ namespace Goose2Client.Map
         public void Add(ZoneAddPacket p)
         {
             if (!_book.Add(p.Id, Time.GetTicksMsec(), p.RemainingMs))
-                FreeSprites(p.Id);
+                FreeView(p.Id, fade: false);
 
-            var sprites = new List<Node2D>();
-            foreach (var (x, y) in p.Tiles)
-            {
-                var s = new SpellAnimation { Name = $"Zone{p.Id}({x},{y})" };
-                AddChild(s);
-                if (!s.Setup(p.AnimationId, new Vector2(0, -MapCoords.TileSize / 2f), loop: true)) { s.QueueFree(); continue; }
-                s.Position = MapCoords.TileBottomCenter(x, y);
-                sprites.Add(s);
-            }
-            _sprites[p.Id] = sprites;
+            var view = new ZoneView { Name = $"Zone{p.Id}" };
+            AddChild(view);
+            view.Setup(p.Id, p.Tiles, ZoneStyles.Resolve(p.Style, p.AnimationId));
+            view.FadeIn();
+            _views[p.Id] = view;
         }
 
         public void Remove(int id)
         {
             _book.Remove(id);
-            FreeSprites(id);
+            FreeView(id, fade: true);
         }
 
         public override void _Process(double delta)
         {
             foreach (var id in _book.TakeExpired(Time.GetTicksMsec()))
-                FreeSprites(id);
+                FreeView(id, fade: true);
         }
 
-        private void FreeSprites(int id)
+        private void FreeView(int id, bool fade)
         {
-            if (!_sprites.Remove(id, out var sprites)) return;
-            foreach (var s in sprites)
-                if (GodotObject.IsInstanceValid(s)) s.QueueFree();
+            if (!_views.Remove(id, out var view) || !GodotObject.IsInstanceValid(view)) return;
+            if (fade) view.FadeOutAndFree();
+            else view.QueueFree();
         }
     }
 }

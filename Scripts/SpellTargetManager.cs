@@ -171,7 +171,7 @@ public partial class SpellTargetManager : Node
         var tiles = SpellPreview.Tiles(spell, anchor, player.Facing, (map.Width, map.Height));
         bool usable = !spell.GroundTargetable || _hoverTile == null || CanCastAt(spell, anchor.X, anchor.Y);
         var color = usable ? TargetBoxColor.CurrentColor() with { A = 0.35f } : new Color(0.5f, 0.5f, 0.5f, 0.35f);
-        mm.GroundZones.ShowPreview(tiles, color);
+        mm.GroundZones.ShowPreview(tiles, color, Goose2Client.Map.ZoneStyles.Get(spell.ZoneStyle), usable);
     }
 
     private bool CanCastAt(SpellInfo spell, int x, int y)
