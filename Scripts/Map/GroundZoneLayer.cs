@@ -8,13 +8,34 @@ namespace Goose2Client.Map
     {
         private readonly ZoneBook _book = new();
         private readonly Dictionary<int, ZoneView> _views = new();
-        private readonly PreviewNode _preview = new() { Name = "Preview" };
+        private readonly PreviewNode _preview = new() { Name = "Preview", ZIndex = 1 };
+        private readonly ZoneView _styledPreview = new() { Name = "StyledPreview", ZIndex = 1, Visible = false };
 
-        public override void _Ready() => AddChild(_preview);
+        public override void _Ready()
+        {
+            AddChild(_preview);
+            AddChild(_styledPreview);
+        }
 
-        public void ShowPreview(List<(int X, int Y)> tiles, Color color) => _preview.Set(tiles, color);
+        public void ShowPreview(List<(int X, int Y)> tiles, Color color, ZoneStyle? style, bool usable)
+        {
+            if (style is null)
+            {
+                _styledPreview.Visible = false;
+                _preview.Set(tiles, color);
+                return;
+            }
 
-        public void HidePreview() => _preview.Set(new(), default);
+            _preview.Set(new(), default);
+            _styledPreview.SetPreview(tiles, style, usable);
+            _styledPreview.Visible = true;
+        }
+
+        public void HidePreview()
+        {
+            _preview.Set(new(), default);
+            _styledPreview.Visible = false;
+        }
 
         private sealed partial class PreviewNode : Node2D
         {
