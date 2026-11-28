@@ -33,7 +33,7 @@ namespace Goose2Client.Map
                     s.Position = MapCoords.TileBottomCenter(x, y);
                 }
 
-            if (_style is { Particle: not ZoneParticle.None } style)
+            if (_tiles.Count > 0 && _style is { Particle: not ZoneParticle.None } style)
                 AddChild(_particles = CreateParticles(style));
         }
 
