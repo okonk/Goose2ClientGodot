@@ -1,3 +1,5 @@
+using Goose2.AssetConverter.Manifest;
+
 namespace Goose2.AssetConverter;
 
 /// <summary>Absolute locations of the original game data. Defaults suit the cloud
@@ -22,6 +24,7 @@ public static class Paths
     public static string SpriteBundleConfig => Env("SPRITE_BUNDLE_CONFIG",
         "/home/agent/workspace/illutiagooseserver/tools/SpriteBundle/sheets.json");
     public static string CustomAssetsDir => Path.Combine(AssetConverterDataDir, "custom-assets");
+    public static string SheetOverridesDir => Path.Combine(CustomAssetsDir, SheetOverride.DirectoryName);
     public static string AsperetaCompiledEnc => Path.Combine(AsperetaData, "compiled.enc");
 
     // Resolved relative to the build output (bin/<config>/net10.0) so it is CWD-independent.

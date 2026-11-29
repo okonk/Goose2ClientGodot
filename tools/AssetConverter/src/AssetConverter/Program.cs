@@ -131,7 +131,8 @@ if (args.Length >= 1 && args[0] == "batch")
 
     var result = BatchConverter.Convert(Paths.IllutiaData, outDir);
     CustomAssetSheet.WriteAll(Paths.CustomAssetsDir, outDir);
-    Console.WriteLine($"Converted {result.Succeeded} sheets, {result.Failed} failures -> {outDir}");
+    int overrides = SheetOverride.WriteAll(Paths.SheetOverridesDir, outDir);
+    Console.WriteLine($"Converted {result.Succeeded} sheets, {result.Failed} failures, {overrides} overridden -> {outDir}");
     foreach (var f in result.Failures) Console.WriteLine($"  SKIP {f}");
     return;
 }
@@ -169,8 +170,9 @@ if (args.Length >= 1 && args[0] == "manifest")
     ManifestFileStore.Write(outPath,
         () => FrameManifestBuilder.Build(Paths.IllutiaData),
         () => AnimationManifestBuilder.Build(Paths.IllutiaData, Paths.CompiledEnc, Paths.ItemTileSheets));
-    CustomAssetSheet.WriteAll(Paths.CustomAssetsDir,
-        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(outPath))!, "sheets"));
+    string manifestSheetsDir = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(outPath))!, "sheets");
+    CustomAssetSheet.WriteAll(Paths.CustomAssetsDir, manifestSheetsDir);
+    SheetOverride.WriteAll(Paths.SheetOverridesDir, manifestSheetsDir);
     Console.WriteLine($"Wrote {outPath}");
     Console.WriteLine($"Wrote {Path.Combine(Path.GetDirectoryName(Path.GetFullPath(outPath))!, ManifestFileStore.AnimationFileName)}");
     return;
@@ -202,6 +204,7 @@ if (args.Length >= 1 && args[0] == "all")
 
     // Aspereta sheets + maps
     var aspBatch = AsperetaBatchConverter.Convert(Paths.AsperetaData, sheetsDir);
+    SheetOverride.WriteAll(Paths.SheetOverridesDir, sheetsDir);
     var mappingRows = AsperetaMapping.FromTsv(mappingPath);
     var aspMaps = AsperetaMapConverter.Convert(Paths.AsperetaMaps, mapsDir, mappingRows);
 
@@ -300,7 +303,9 @@ if (args.Length >= 1 && args[0] == "custom-bodies")
         ? Path.GetFullPath(args[1])
         : Path.GetFullPath(Path.Combine("..", ".."));
 
-    CustomAssetSheet.WriteAll(Paths.CustomAssetsDir, Path.Combine(repoRoot, "Assets", "Sprites", "sheets"));
+    string customSheetsDir = Path.Combine(repoRoot, "Assets", "Sprites", "sheets");
+    CustomAssetSheet.WriteAll(Paths.CustomAssetsDir, customSheetsDir);
+    SheetOverride.WriteAll(Paths.SheetOverridesDir, customSheetsDir);
     int written = CustomBody.WriteAll(repoRoot);
     CustomEffect.WriteAll(repoRoot);
 

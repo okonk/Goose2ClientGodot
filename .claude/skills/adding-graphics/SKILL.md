@@ -17,6 +17,7 @@ First decide which kind it is:
 | Map tile / scenery | custom sheet, `isTileSheet: true` | 2–6 |
 | Item icon / inventory art | custom sheet, `isTileSheet: false` | 2–4, 7, 8 |
 | Portrait / reward icon | existing custom sheet (30002 portraits, 30000 icons) | 2–4 |
+| Redrawn frames on an original sheet | `custom-assets/sheet-overrides/<sheet>.png` | 9 |
 
 ## 1. UI-only icons
 
@@ -123,3 +124,13 @@ art. Rebuild after any item or icon art change:
 The `sprites-*.html` bundles are gitignored for licensing reasons. Never `git add -f`
 them. `.clasp.json` has `rootDir: dist`, so `clasp push` uploads the built `dist/`. See
 `../illutiagooseserver/tools/README.md`.
+
+## 9. Replacing an original sheet
+
+To redraw frames on a sheet the converter generates from game data (e.g. a weapon's attack
+frames), save the whole edited sheet as
+`tools/AssetConverter/data/custom-assets/sheet-overrides/<sheet>.png`. The `batch`,
+`manifest`, `all` and `custom-bodies` commands copy it over the generated sheet. It must keep
+the original's pixel size and frame layout, since frame rectangles still come from the game
+data; the converter rejects a size mismatch. Copy it into `Assets/Sprites/sheets/` and
+import into Godot to see it without a full rebuild.
