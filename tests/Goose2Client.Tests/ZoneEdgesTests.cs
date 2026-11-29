@@ -59,4 +59,38 @@ public class ZoneEdgesTests
         Assert.Equal(new[] { ZoneCorner.TopLeft }, At(edges, 0, 0).OuterCorners);
         Assert.Equal(4, edges.Sum(e => e.OuterCorners.Count));
     }
+
+    [Fact]
+    public void A_square_has_one_run_per_side()
+    {
+        var runs = ZoneEdges.Runs(ZoneEdges.Compute(Square(10, 10, 7)));
+
+        Assert.Equal(new[]
+        {
+            new ZoneEdgeRun(ZoneSides.Up, 10, 10, 7),
+            new ZoneEdgeRun(ZoneSides.Left, 10, 10, 7),
+            new ZoneEdgeRun(ZoneSides.Right, 16, 10, 7),
+            new ZoneEdgeRun(ZoneSides.Down, 10, 16, 7),
+        }, runs);
+    }
+
+    [Fact]
+    public void A_gap_splits_a_run()
+    {
+        var runs = ZoneEdges.Runs(ZoneEdges.Compute(new[] { (0, 0), (1, 0), (3, 0) }));
+
+        Assert.Equal(new[] { new ZoneEdgeRun(ZoneSides.Up, 0, 0, 2), new ZoneEdgeRun(ZoneSides.Up, 3, 0, 1) },
+            runs.Where(r => r.Side == ZoneSides.Up));
+    }
+
+    [Fact]
+    public void Depth_counts_tiles_in_from_the_nearest_edge()
+    {
+        var depths = ZoneEdges.Depths(Square(0, 0, 7));
+
+        Assert.Equal(0, depths[(0, 0)]);
+        Assert.Equal(0, depths[(3, 6)]);
+        Assert.Equal(1, depths[(1, 3)]);
+        Assert.Equal(3, depths[(3, 3)]);
+    }
 }

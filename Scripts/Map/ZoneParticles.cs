@@ -44,7 +44,7 @@ namespace Goose2Client.Map
             return Textures[kind] = kind switch
             {
                 ZoneParticle.Plus => Build(7, (x, y) => x == 3 || y == 3 ? 1f : 0f),
-                ZoneParticle.Ember => Build(2, (_, _) => 1f),
+                ZoneParticle.Ember => Soft(6, 1f),
                 ZoneParticle.Dust => Soft(4, 1f),
                 _ => Soft(24, 0.5f),
             };

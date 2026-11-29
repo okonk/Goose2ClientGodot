@@ -103,7 +103,7 @@ public partial class MapManager : Node2D
         MoveChild(_objectLayer, _characterRoot.GetIndex());
         _objectLayer.Setup(_map, 2, _cache);
 
-        GroundZones = new Goose2Client.Map.GroundZoneLayer { Name = "GroundZones", ZIndex = 12 };
+        GroundZones = new Goose2Client.Map.GroundZoneLayer { Name = "GroundZones", ZIndex = 12, HidesZones = HidesZones };
         AddChild(GroundZones);
 
         var pm = GameManager.Instance.PacketManager;
@@ -176,6 +176,10 @@ public partial class MapManager : Node2D
         pm.Remove<CastPacket>(OnCast);
         pm.Remove<SeeInvisiblePacket>(OnSeeInvisible);
     }
+
+    private bool HidesZones(int x, int y) =>
+        _map != null && x >= 0 && y >= 0 && x < _map.Width && y < _map.Height
+        && _map[x, y].GetLayer(0).Graphic == 0;
 
     /// <summary>Bounds + blocked + occupancy check (Unity IsValidMove).</summary>
     public bool IsValidMove(int x, int y)

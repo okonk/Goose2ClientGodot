@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Goose2Client.Network.Packets;
 
@@ -10,6 +12,11 @@ namespace Goose2Client.Map
         private readonly Dictionary<int, ZoneView> _views = new();
         private readonly PreviewNode _preview = new() { Name = "Preview", ZIndex = 1 };
         private readonly ZoneView _styledPreview = new() { Name = "StyledPreview", ZIndex = 1, Visible = false };
+
+        public Func<int, int, bool> HidesZones { get; set; } = (_, _) => false;
+
+        private List<(int X, int Y)> Shown(IEnumerable<(int X, int Y)> tiles) =>
+            tiles.Where(t => !HidesZones(t.X, t.Y)).ToList();
 
         public override void _Ready()
         {
@@ -27,7 +34,7 @@ namespace Goose2Client.Map
             }
 
             _preview.Set(new(), default);
-            _styledPreview.SetPreview(tiles, style, usable);
+            _styledPreview.SetPreview(Shown(tiles), style, usable);
             _styledPreview.Visible = true;
         }
 
@@ -64,7 +71,7 @@ namespace Goose2Client.Map
 
             var view = new ZoneView { Name = $"Zone{p.Id}" };
             AddChild(view);
-            view.Setup(p.Id, p.Tiles, ZoneStyles.Resolve(p.Style, p.AnimationId));
+            view.Setup(p.Id, Shown(p.Tiles), ZoneStyles.Resolve(p.Style, p.AnimationId));
             view.FadeIn();
             _views[p.Id] = view;
         }
