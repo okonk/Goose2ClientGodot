@@ -1690,7 +1690,12 @@ public sealed class CustomAssetSheet
         "lava-orange-91.png", "lava-orange-92.png", "lava-orange-93.png", null, null, "lava-tangerine-91.png", "lava-tangerine-92.png", "lava-tangerine-93.png", null, null,
     ]), columns: 10);
 
-    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget];
+    public static readonly CustomAssetSheet ItemIcons = new(30026, 32, 32, isTileSheet: false, Numbered(
+    [
+        "advent-calendar.png",
+    ]));
+
+    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons];
 
     private readonly (int Graphic, string? FileName)[] _graphics;
 
