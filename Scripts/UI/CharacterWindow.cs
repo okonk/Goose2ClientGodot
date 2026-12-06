@@ -239,59 +239,51 @@ public partial class CharacterWindow : BaseWindow, IWindow
 
     private void BuildSetStrip()
     {
+        var strip = new HBoxContainer();
+        strip.Position = new Vector2(8, 220);
+        strip.Size = new Vector2(384, 24);
+        strip.AddThemeConstantOverride("separation", 4);
+        Content.AddChild(strip);
+
         _setDropdown = new OptionButton();
-        _setDropdown.Position = new Vector2(8, 218);
-        _setDropdown.Size = new Vector2(150, 26);
+        _setDropdown.CustomMinimumSize = new Vector2(184, 0);
+        _setDropdown.ClipText = true;
         _setDropdown.ItemSelected += _ => UpdateSetButtons();
-        Content.AddChild(_setDropdown);
-
-        _applyButton = new Button();
-        _applyButton.Text = "Apply";
-        _applyButton.Position = new Vector2(164, 218);
-        _applyButton.Size = new Vector2(46, 26);
-        _applyButton.Pressed += OnApplyPressed;
-        Content.AddChild(_applyButton);
-
-        _deleteButton = new Button();
-        _deleteButton.Text = "Delete";
-        _deleteButton.Position = new Vector2(216, 218);
-        _deleteButton.Size = new Vector2(52, 26);
-        _deleteButton.Pressed += OnDeletePressed;
-        Content.AddChild(_deleteButton);
-
-        _saveAsButton = new Button();
-        _saveAsButton.Text = "Save as…";
-        _saveAsButton.Position = new Vector2(274, 218);
-        _saveAsButton.Size = new Vector2(64, 26);
-        _saveAsButton.Pressed += OnSaveAsPressed;
-        Content.AddChild(_saveAsButton);
+        strip.AddChild(_setDropdown);
 
         _nameInput = new LineEdit();
-        _nameInput.Position = new Vector2(8, 218);
-        _nameInput.Size = new Vector2(210, 26);
+        _nameInput.CustomMinimumSize = new Vector2(184, 0);
+        _nameInput.PlaceholderText = "Set name";
         _nameInput.MaxLength = 24;
         _nameInput.Visible = false;
         _nameInput.TextSubmitted += _ => OnNamingSavePressed();
         _nameInput.GuiInput += OnNameInputGuiInput;
-        Content.AddChild(_nameInput);
+        strip.AddChild(_nameInput);
 
-        _namingSaveButton = new Button();
-        _namingSaveButton.Text = "Save";
-        _namingSaveButton.Position = new Vector2(224, 218);
-        _namingSaveButton.Size = new Vector2(56, 26);
+        var buttons = new HBoxContainer();
+        buttons.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        buttons.AddThemeConstantOverride("separation", 4);
+        strip.AddChild(buttons);
+
+        _applyButton = AddStripButton(buttons, "Apply", OnApplyPressed);
+        _deleteButton = AddStripButton(buttons, "Delete", OnDeletePressed);
+        _saveAsButton = AddStripButton(buttons, "Save as…", OnSaveAsPressed);
+        _namingSaveButton = AddStripButton(buttons, "Save", OnNamingSavePressed);
+        _namingCancelButton = AddStripButton(buttons, "Cancel", ExitNamingMode);
         _namingSaveButton.Visible = false;
-        _namingSaveButton.Pressed += OnNamingSavePressed;
-        Content.AddChild(_namingSaveButton);
-
-        _namingCancelButton = new Button();
-        _namingCancelButton.Text = "Cancel";
-        _namingCancelButton.Position = new Vector2(286, 218);
-        _namingCancelButton.Size = new Vector2(64, 26);
         _namingCancelButton.Visible = false;
-        _namingCancelButton.Pressed += ExitNamingMode;
-        Content.AddChild(_namingCancelButton);
 
         RebuildSetDropdown();
+    }
+
+    private static Button AddStripButton(Container parent, string text, Action onPressed)
+    {
+        var button = new Button();
+        button.Text = text;
+        button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        button.Pressed += onPressed;
+        parent.AddChild(button);
+        return button;
     }
 
     private void RebuildSetDropdown(string? selectName = null)
