@@ -228,6 +228,49 @@ public class EquipmentSetsTests
     }
 
     [Fact]
+    public void Plan_CrossHoleRingClaim_BlockerFiresForPendingLeftEquip()
+    {
+        var set = Set(
+            Entry(12, "Iron Ring", "Iron Ring"),
+            Entry(11, "Gold Ring", "Gold Ring"));
+        var equipped = EmptyEquipped();
+        equipped[11] = EquippedSlot(11, "Iron Ring");
+        equipped[12] = EquippedSlot(12, "Bronze Ring");
+        var inventory = EmptyInventory();
+        inventory[5] = InventorySlot(5, "Gold Ring");
+
+        var plan = EquipmentSets.Plan(set, equipped, inventory);
+
+        Assert.Equal(
+            new[]
+            {
+                new ApplyCommand(12, ApplyCommandKind.Unequip),
+                new ApplyCommand(5, ApplyCommandKind.Equip),
+            },
+            plan.Commands);
+        Assert.Empty(plan.MissingNames);
+    }
+
+    [Fact]
+    public void Plan_LoneLeftRingEntry_BothHolesOccupied_EquipsWithoutBlocker()
+    {
+        var set = Set(Entry(11, "Gold Ring", "Gold Ring"));
+        var equipped = EmptyEquipped();
+        equipped[11] = EquippedSlot(11, "Silver Ring");
+        equipped[12] = EquippedSlot(12, "Bronze Ring");
+        var inventory = EmptyInventory();
+        inventory[9] = InventorySlot(9, "Gold Ring");
+
+        var plan = EquipmentSets.Plan(set, equipped, inventory);
+
+        Assert.DoesNotContain(new ApplyCommand(12, ApplyCommandKind.Unequip), plan.Commands);
+        Assert.Equal(
+            new[] { new ApplyCommand(9, ApplyCommandKind.Equip) },
+            plan.Commands);
+        Assert.Empty(plan.MissingNames);
+    }
+
+    [Fact]
     public void Plan_RightRingMissing_BlockerSkippedNoCommands()
     {
         var set = Set(Entry(12, "RightGhost", "RightGhost"));

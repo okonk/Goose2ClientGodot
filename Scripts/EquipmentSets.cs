@@ -64,7 +64,9 @@ public static class EquipmentSets
         var inventoryConsumed = new bool[inventory.Count];
         var pendingEquips = new List<ApplyCommand>();
         bool rightPendingEquip = false;
+        bool leftPendingEquip = false;
         bool leftEntryUnsatisfied = false;
+        bool rightClaimedLeftHole = false;
 
         var ordered = set.Entries
             .OrderBy(e => e.SlotIndex == RightRingSlot ? 0 : e.SlotIndex == LeftRingSlot ? 1 : 2)
@@ -87,6 +89,10 @@ public static class EquipmentSets
                 {
                     equippedConsumed[other] = true;
                     satisfied = true;
+                    if (entry.SlotIndex == RightRingSlot)
+                    {
+                        rightClaimedLeftHole = true;
+                    }
                 }
                 else
                 {
@@ -128,6 +134,10 @@ public static class EquipmentSets
                     {
                         rightPendingEquip = true;
                     }
+                    else if (entry.SlotIndex == LeftRingSlot)
+                    {
+                        leftPendingEquip = true;
+                    }
                 }
                 else
                 {
@@ -138,7 +148,9 @@ public static class EquipmentSets
 
         // Workaround: the server's replace-left equip path can clobber the left ring when
         // the right ring slot is occupied, so unequip the right ring first.
-        if (rightPendingEquip && equipped[RightRingSlot].Key != null && (equipped[LeftRingSlot].Key != null || leftEntryUnsatisfied))
+        if (equipped[RightRingSlot].Key != null &&
+            ((rightPendingEquip && (equipped[LeftRingSlot].Key != null || leftEntryUnsatisfied)) ||
+             (rightClaimedLeftHole && leftPendingEquip)))
         {
             plan.Commands.Add(new ApplyCommand(RightRingSlot, ApplyCommandKind.Unequip));
         }
