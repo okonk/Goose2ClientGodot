@@ -242,6 +242,118 @@ public class EquipmentSetsTests
         Assert.Contains("RightGhost", plan.MissingNames);
     }
 
+    [Fact]
+    public void SaveOrUpdate_ExistingNameDifferentCasing_ReplacesInPlaceKeepingNewCasing()
+    {
+        var kept = new EquipmentSet { Name = "Other" };
+        var target = new EquipmentSet { Name = "old casing" };
+        target.Entries.Add(Entry(1, "Old Item", "Old Item"));
+        var sets = new List<EquipmentSet> { target, kept };
+        var entries = new List<EquipmentSetEntry> { Entry(5, "New Item", "New Item") };
+
+        var result = EquipmentSets.SaveOrUpdate(sets, "OLD CASING ", entries);
+
+        Assert.Equal(SetSaveResult.Replaced, result);
+        Assert.Equal(2, sets.Count);
+        Assert.Same(kept, sets[1]);
+        Assert.Equal("OLD CASING", sets[0].Name);
+        Assert.Same(entries, sets[0].Entries);
+    }
+
+    [Fact]
+    public void SaveOrUpdate_AbsentName_AppendsWithTrimmedName()
+    {
+        var sets = new List<EquipmentSet> { new EquipmentSet { Name = "Existing" } };
+        var entries = new List<EquipmentSetEntry> { Entry(2, "Item", "Item") };
+
+        var result = EquipmentSets.SaveOrUpdate(sets, "  New Set  ", entries);
+
+        Assert.Equal(SetSaveResult.Saved, result);
+        Assert.Equal(2, sets.Count);
+        Assert.Equal("New Set", sets[1].Name);
+        Assert.Same(entries, sets[1].Entries);
+    }
+
+    [Fact]
+    public void SaveOrUpdate_EmptyOrWhitespaceName_InvalidNameAndListUnchanged()
+    {
+        var sets = new List<EquipmentSet> { new EquipmentSet { Name = "Existing" } };
+        var entries = new List<EquipmentSetEntry> { Entry(2, "Item", "Item") };
+
+        Assert.Equal(SetSaveResult.InvalidName, EquipmentSets.SaveOrUpdate(sets, "", entries));
+        Assert.Equal(SetSaveResult.InvalidName, EquipmentSets.SaveOrUpdate(sets, "   ", entries));
+        Assert.Equal("Existing", Assert.Single(sets).Name);
+    }
+
+    [Fact]
+    public void SaveOrUpdate_NameOverTwentyFourChars_InvalidNameAndListUnchanged()
+    {
+        var sets = new List<EquipmentSet>();
+        var entries = new List<EquipmentSetEntry> { Entry(2, "Item", "Item") };
+
+        Assert.Equal(SetSaveResult.InvalidName, EquipmentSets.SaveOrUpdate(sets, "ABCDEFGHIJKLMNOPQRSTUVWXY", entries));
+        Assert.Empty(sets);
+    }
+
+    [Fact]
+    public void SaveOrUpdate_NameExactlyTwentyFourChars_Saved()
+    {
+        var sets = new List<EquipmentSet>();
+        var entries = new List<EquipmentSetEntry> { Entry(2, "Item", "Item") };
+
+        var result = EquipmentSets.SaveOrUpdate(sets, "ABCDEFGHIJKLMNOPQRSTUVWX", entries);
+
+        Assert.Equal(SetSaveResult.Saved, result);
+        Assert.Equal("ABCDEFGHIJKLMNOPQRSTUVWX", sets[0].Name);
+    }
+
+    [Fact]
+    public void SaveOrUpdate_EmptyEntries_EmptyAndListUnchanged()
+    {
+        var sets = new List<EquipmentSet> { new EquipmentSet { Name = "Existing" } };
+
+        var result = EquipmentSets.SaveOrUpdate(sets, "Valid Name", new List<EquipmentSetEntry>());
+
+        Assert.Equal(SetSaveResult.Empty, result);
+        Assert.Equal("Existing", Assert.Single(sets).Name);
+    }
+
+    [Fact]
+    public void SaveOrUpdate_InvalidNameWithEmptyEntries_InvalidNameWins()
+    {
+        var sets = new List<EquipmentSet>();
+
+        Assert.Equal(SetSaveResult.InvalidName, EquipmentSets.SaveOrUpdate(sets, "", new List<EquipmentSetEntry>()));
+        Assert.Empty(sets);
+    }
+
+    [Fact]
+    public void FindIndex_IgnoresCaseAndReturnsMinusOneWhenAbsent()
+    {
+        var sets = new List<EquipmentSet>
+        {
+            new EquipmentSet { Name = "First" },
+            new EquipmentSet { Name = "Second" }
+        };
+
+        Assert.Equal(-1, EquipmentSets.FindIndex(sets, "Missing"));
+        Assert.Equal(1, EquipmentSets.FindIndex(sets, "SECOND"));
+    }
+
+    [Fact]
+    public void Delete_RemovesCaseInsensitiveMatchAndReturnsFalseWhenAbsent()
+    {
+        var kept = new EquipmentSet { Name = "Keep" };
+        var target = new EquipmentSet { Name = "Drop" };
+        var sets = new List<EquipmentSet> { kept, target };
+
+        Assert.True(EquipmentSets.Delete(sets, "dROP"));
+        Assert.Same(kept, Assert.Single(sets));
+
+        Assert.False(EquipmentSets.Delete(sets, "dROP"));
+        Assert.Same(kept, Assert.Single(sets));
+    }
+
     private static SlotSnapshot EquippedSlot(int slot, string? key) => new(slot, key, key ?? "", 0);
 
     private static SlotSnapshot InventorySlot(int slot, string key) => new(slot, key, key, 0);

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -145,6 +146,63 @@ public static class EquipmentSets
         plan.Commands.AddRange(pendingEquips);
         return plan;
     }
+
+    public static int FindIndex(List<EquipmentSet> sets, string name)
+    {
+        for (int i = 0; i < sets.Count; i++)
+        {
+            if (string.Equals(sets[i].Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    public static SetSaveResult SaveOrUpdate(List<EquipmentSet> sets, string name, List<EquipmentSetEntry> entries)
+    {
+        var trimmed = name.Trim();
+        if (trimmed.Length == 0 || trimmed.Length > 24)
+        {
+            return SetSaveResult.InvalidName;
+        }
+
+        if (entries.Count == 0)
+        {
+            return SetSaveResult.Empty;
+        }
+
+        int index = FindIndex(sets, trimmed);
+        if (index >= 0)
+        {
+            sets[index] = new EquipmentSet { Name = trimmed, Entries = entries };
+            return SetSaveResult.Replaced;
+        }
+
+        sets.Add(new EquipmentSet { Name = trimmed, Entries = entries });
+        return SetSaveResult.Saved;
+    }
+
+    public static bool Delete(List<EquipmentSet> sets, string name)
+    {
+        int index = FindIndex(sets, name);
+        if (index < 0)
+        {
+            return false;
+        }
+
+        sets.RemoveAt(index);
+        return true;
+    }
+}
+
+public enum SetSaveResult
+{
+    Saved,
+    Replaced,
+    InvalidName,
+    Empty
 }
 
 public readonly record struct SlotSnapshot(int SlotIndex, string? Key, string DisplayName, int GraphicId);
