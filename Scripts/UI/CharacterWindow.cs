@@ -249,6 +249,7 @@ public partial class CharacterWindow : BaseWindow, IWindow
         _applyButton.Text = "Apply";
         _applyButton.Position = new Vector2(164, 218);
         _applyButton.Size = new Vector2(46, 26);
+        _applyButton.Pressed += OnApplyPressed;
         Content.AddChild(_applyButton);
 
         _deleteButton = new Button();
@@ -412,6 +413,47 @@ public partial class CharacterWindow : BaseWindow, IWindow
             GameManager.Instance.CharacterSettings.Save();
             RebuildSetDropdown();
         });
+    }
+
+    private void OnApplyPressed()
+    {
+        if (GameManager.Instance.IsLocalPlayerDead) return;
+
+        if (!CurrentMapFlags.Value.ItemsEnabled)
+        {
+            GameManager.Instance.Hud!.Chat.AddChatLine("You can't use items in this map.", ChatType.Server);
+            return;
+        }
+
+        string name = _setDropdown.GetItemText(_setDropdown.Selected);
+        var sets = GameManager.Instance.CharacterSettings.EquipmentSets;
+        int setIndex = EquipmentSets.FindIndex(sets, name);
+        if (setIndex < 0) return;
+
+        var plan = EquipmentSets.Plan(sets[setIndex], BuildEquippedSnapshots(), BuildInventorySnapshots());
+
+        if (plan.MissingNames.Count == 0)
+        {
+            SendPlan(plan);
+            return;
+        }
+
+        var shown = plan.MissingNames.GetRange(0, Math.Min(4, plan.MissingNames.Count));
+        int extra = plan.MissingNames.Count - shown.Count;
+        string prompt = string.Join(", ", shown) + (extra > 0 ? $", …and {extra} more" : "");
+        GameManager.Instance.Hud!.Confirm.Open("Missing Items", prompt, "Equip what's possible", () => SendPlan(plan));
+    }
+
+    private void SendPlan(ApplyPlan plan)
+    {
+        // Wire slot numbers never repack on equip/swap, so plan-time numbers stay valid for the whole burst.
+        foreach (var cmd in plan.Commands)
+        {
+            if (cmd.Kind == ApplyCommandKind.Unequip)
+                GameManager.Instance.NetworkClient.UseItem(GetSlotStats(cmd.SlotIndex)!.SlotNumber);
+            else
+                GameManager.Instance.NetworkClient.UseItem(GameManager.Instance.Hud!.Inventory.GetSlot(cmd.SlotIndex)!.SlotNumber);
+        }
     }
 
     private void OnNameInputGuiInput(InputEvent @event)
