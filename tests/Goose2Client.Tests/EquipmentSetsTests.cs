@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Xunit;
 
 namespace Goose2Client.Tests;
@@ -48,5 +49,230 @@ public class EquipmentSetsTests
         Assert.Equal("Royal Shield", EquipmentSets.NormalizeDisplay("Royal", "Shield", ""));
         Assert.Equal("Royal Shield", EquipmentSets.NormalizeKey("", "Royal Shield", ""));
         Assert.Equal("Royal Shield", EquipmentSets.NormalizeDisplay("", "Royal Shield", ""));
+    }
+
+    [Fact]
+    public void Plan_MissingItem_ReportsMissingNameAndNoEquip()
+    {
+        var set = Set(Entry(5, "Ghost Blade", "Ghost Blade"));
+        var equipped = EmptyEquipped();
+        var inventory = EmptyInventory();
+
+        var plan = EquipmentSets.Plan(set, equipped, inventory);
+
+        Assert.Contains("Ghost Blade", plan.MissingNames);
+        Assert.Empty(plan.Commands);
+    }
+
+    [Fact]
+    public void Plan_DuplicateRingKey_ConsumesWornRingEquipsOnlyOne()
+    {
+        var set = Set(
+            Entry(11, "Twin Ring", "Twin Ring Left"),
+            Entry(12, "Twin Ring", "Twin Ring Right"));
+        var equipped = EmptyEquipped();
+        equipped[11] = EquippedSlot(11, "Twin Ring");
+        var inventory = EmptyInventory();
+        inventory[4] = InventorySlot(4, "Twin Ring");
+
+        var plan = EquipmentSets.Plan(set, equipped, inventory);
+
+        var equip = Assert.Single(plan.Commands);
+        Assert.Equal(ApplyCommandKind.Equip, equip.Kind);
+        Assert.Equal(4, equip.SlotIndex);
+        Assert.Empty(plan.MissingNames);
+    }
+
+    [Fact]
+    public void Plan_DuplicateRingKeyNotWorn_EquipsTwoDistinctInventorySlots()
+    {
+        var set = Set(
+            Entry(11, "Twin Ring", "Twin Ring Left"),
+            Entry(12, "Twin Ring", "Twin Ring Right"));
+        var equipped = EmptyEquipped();
+        var inventory = EmptyInventory();
+        inventory[3] = InventorySlot(3, "Twin Ring");
+        inventory[7] = InventorySlot(7, "Twin Ring");
+
+        var plan = EquipmentSets.Plan(set, equipped, inventory);
+
+        Assert.Equal(
+            new[]
+            {
+                new ApplyCommand(3, ApplyCommandKind.Equip),
+                new ApplyCommand(7, ApplyCommandKind.Equip),
+            },
+            plan.Commands);
+        Assert.Empty(plan.MissingNames);
+    }
+
+    [Fact]
+    public void Plan_EquippedItemInOwnSlot_EmitsNoCommands()
+    {
+        var set = Set(Entry(5, "Steel Sword", "Steel Sword"));
+        var equipped = EmptyEquipped();
+        equipped[5] = EquippedSlot(5, "Steel Sword");
+        var inventory = EmptyInventory();
+
+        var plan = EquipmentSets.Plan(set, equipped, inventory);
+
+        Assert.Empty(plan.Commands);
+        Assert.Empty(plan.MissingNames);
+    }
+
+    [Fact]
+    public void Plan_RingWornInOtherHole_SatisfiedNoCommands()
+    {
+        var set = Set(Entry(12, "Mystic Ring", "Mystic Ring"));
+        var equipped = EmptyEquipped();
+        equipped[11] = EquippedSlot(11, "Mystic Ring");
+        var inventory = EmptyInventory();
+
+        var plan = EquipmentSets.Plan(set, equipped, inventory);
+
+        Assert.Empty(plan.Commands);
+        Assert.Empty(plan.MissingNames);
+    }
+
+    [Fact]
+    public void Plan_NonSetRingInRightHole_UnequipsThenEquipsBothRings()
+    {
+        var set = Set(
+            Entry(11, "Left Ring", "Left Ring"),
+            Entry(12, "Right Ring", "Right Ring"));
+        var equipped = EmptyEquipped();
+        equipped[12] = EquippedSlot(12, "Iron Ring");
+        var inventory = EmptyInventory();
+        inventory[2] = InventorySlot(2, "Right Ring");
+        inventory[6] = InventorySlot(6, "Left Ring");
+
+        var plan = EquipmentSets.Plan(set, equipped, inventory);
+
+        Assert.Equal(
+            new[]
+            {
+                new ApplyCommand(12, ApplyCommandKind.Unequip),
+                new ApplyCommand(2, ApplyCommandKind.Equip),
+                new ApplyCommand(6, ApplyCommandKind.Equip),
+            },
+            plan.Commands);
+        Assert.Empty(plan.MissingNames);
+    }
+
+    [Fact]
+    public void Plan_BlockerMatrix_FiresOnlyWhenRightRingDisplacedAndLeftAtRisk()
+    {
+        ApplyPlan PlanWithRing(bool leftOccupied, bool hasLeftEntry)
+        {
+            var set = hasLeftEntry
+                ? Set(Entry(12, "SetRight", "SetRight"), Entry(11, "SetLeft", "SetLeft"))
+                : Set(Entry(12, "SetRight", "SetRight"));
+            var equipped = EmptyEquipped();
+            equipped[12] = EquippedSlot(12, "JunkRing");
+            if (leftOccupied)
+            {
+                equipped[11] = EquippedSlot(11, "OtherRing");
+            }
+            var inventory = EmptyInventory();
+            inventory[1] = InventorySlot(1, "SetRight");
+            return EquipmentSets.Plan(set, equipped, inventory);
+        }
+
+        var unequipRight = new ApplyCommand(12, ApplyCommandKind.Unequip);
+        var equipFromInventory = new ApplyCommand(1, ApplyCommandKind.Equip);
+
+        Assert.Contains(unequipRight, PlanWithRing(leftOccupied: true, hasLeftEntry: false).Commands);
+        Assert.Contains(unequipRight, PlanWithRing(leftOccupied: false, hasLeftEntry: true).Commands);
+
+        var noBlocker = PlanWithRing(leftOccupied: false, hasLeftEntry: false);
+        Assert.DoesNotContain(unequipRight, noBlocker.Commands);
+        Assert.Contains(equipFromInventory, noBlocker.Commands);
+    }
+
+    [Fact]
+    public void Plan_BothRingsEmpty_RightRingEquipsBeforeLeftRing()
+    {
+        var set = Set(
+            Entry(11, "LeftRing", "LeftRing"),
+            Entry(12, "RightRing", "RightRing"));
+        var equipped = EmptyEquipped();
+        var inventory = EmptyInventory();
+        inventory[8] = InventorySlot(8, "RightRing");
+        inventory[3] = InventorySlot(3, "LeftRing");
+
+        var plan = EquipmentSets.Plan(set, equipped, inventory);
+
+        Assert.Equal(
+            new[]
+            {
+                new ApplyCommand(8, ApplyCommandKind.Equip),
+                new ApplyCommand(3, ApplyCommandKind.Equip),
+            },
+            plan.Commands);
+    }
+
+    [Fact]
+    public void Plan_LoneLeftRingEntry_EquipsWithoutBlocker()
+    {
+        var set = Set(Entry(11, "LeftOnly", "LeftOnly"));
+        var equipped = EmptyEquipped();
+        var inventory = EmptyInventory();
+        inventory[6] = InventorySlot(6, "LeftOnly");
+
+        var plan = EquipmentSets.Plan(set, equipped, inventory);
+
+        var equip = Assert.Single(plan.Commands);
+        Assert.Equal(ApplyCommandKind.Equip, equip.Kind);
+        Assert.Equal(6, equip.SlotIndex);
+        Assert.Empty(plan.MissingNames);
+    }
+
+    [Fact]
+    public void Plan_RightRingMissing_BlockerSkippedNoCommands()
+    {
+        var set = Set(Entry(12, "RightGhost", "RightGhost"));
+        var equipped = EmptyEquipped();
+        equipped[12] = EquippedSlot(12, "JunkRing");
+        equipped[11] = EquippedSlot(11, "OtherRing");
+        var inventory = EmptyInventory();
+
+        var plan = EquipmentSets.Plan(set, equipped, inventory);
+
+        Assert.Empty(plan.Commands);
+        Assert.Contains("RightGhost", plan.MissingNames);
+    }
+
+    private static SlotSnapshot EquippedSlot(int slot, string? key) => new(slot, key, key ?? "", 0);
+
+    private static SlotSnapshot InventorySlot(int slot, string key) => new(slot, key, key, 0);
+
+    private static List<SlotSnapshot> EmptyEquipped()
+    {
+        var slots = new List<SlotSnapshot>();
+        for (int i = 0; i < 15; i++)
+        {
+            slots.Add(new SlotSnapshot(i, null, "", 0));
+        }
+        return slots;
+    }
+
+    private static List<SlotSnapshot> EmptyInventory()
+    {
+        var slots = new List<SlotSnapshot>();
+        for (int i = 0; i < 30; i++)
+        {
+            slots.Add(new SlotSnapshot(i, null, "", 0));
+        }
+        return slots;
+    }
+
+    private static EquipmentSetEntry Entry(int slot, string key, string display) =>
+        new EquipmentSetEntry { SlotIndex = slot, Key = key, DisplayName = display };
+
+    private static EquipmentSet Set(params EquipmentSetEntry[] entries)
+    {
+        var set = new EquipmentSet { Name = "Test" };
+        set.Entries.AddRange(entries);
+        return set;
     }
 }
