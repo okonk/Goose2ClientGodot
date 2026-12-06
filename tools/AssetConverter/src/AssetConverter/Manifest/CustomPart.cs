@@ -1,0 +1,118 @@
+using Goose2.AssetConverter.Adf;
+using Goose2.AssetConverter.SpriteFrames;
+
+namespace Goose2.AssetConverter.Manifest;
+
+public sealed class CustomPart
+{
+    public const int RoseSwordWalkFrames = 5;
+    public const int RoseSwordAttackFrames = 2;
+
+    public static readonly CustomPart RuneTable = new(AnimationType.Body, 20000, CustomAssetSheet.RuneTableBody, RuneTableClips);
+
+    public static readonly CustomPart RoseSword = new(AnimationType.Hand, 10061, CustomAssetSheet.RoseSwordHand, RoseSwordClips);
+
+    public static readonly IReadOnlyList<CustomPart> All = [RuneTable, RoseSword];
+
+    private static readonly string[] BodyClipBases = ["idle", "idle-no-equip", "idle-equip", "walk", "walk-no-equip", "walk-equip"];
+
+    private readonly Func<CustomPart, IEnumerable<(string Clip, AnimationDirection Direction, int[] Graphics)>> _clips;
+
+    private CustomPart(AnimationType type, int id, CustomAssetSheet sheet,
+        Func<CustomPart, IEnumerable<(string Clip, AnimationDirection Direction, int[] Graphics)>> clips)
+    {
+        Type = type;
+        Id = id;
+        Sheet = sheet;
+        _clips = clips;
+    }
+
+    public AnimationType Type { get; }
+    public int Id { get; }
+    public CustomAssetSheet Sheet { get; }
+
+    private static IEnumerable<(string, AnimationDirection, int[])> RuneTableClips(CustomPart part)
+    {
+        int[] all = Enumerable.Range(1, part.Sheet.GraphicCount).ToArray();
+        foreach (string clip in BodyClipBases)
+            foreach (AnimationDirection direction in Enum.GetValues<AnimationDirection>())
+                yield return (clip, direction, all);
+    }
+
+    private static IEnumerable<(string, AnimationDirection, int[])> RoseSwordClips(CustomPart part)
+    {
+        foreach (AnimationDirection direction in Enum.GetValues<AnimationDirection>())
+        {
+            int first = (int)direction * part.Sheet.Columns + 1;
+            yield return ("walk-equip", direction, Enumerable.Range(first, RoseSwordWalkFrames).ToArray());
+            yield return ("idle-equip", direction, [first]);
+            yield return ("attack-1hand", direction, Enumerable.Range(first + RoseSwordWalkFrames, RoseSwordAttackFrames).ToArray());
+        }
+    }
+
+    public static IReadOnlyList<CompiledSpriteFramesResource> BuildResources() =>
+        All.Select(p => p.BuildResource()).ToList();
+
+    public CompiledSpriteFramesResource BuildResource()
+    {
+        string texturePath = $"res://Assets/Sprites/sheets/{Sheet.SheetNumber}.png";
+        var animations = _clips(this)
+            .Select(c => new SpriteFramesAnimationSpec(
+                $"{c.Clip}-{AnimationNaming.DirectionName(c.Direction)}",
+                c.Graphics.Select(g => new SpriteFrameSpec(Sheet.SheetNumber, texturePath, Sheet.CreateFrame(g))).ToList()))
+            .ToList();
+
+        string key = $"{Type}-{Id}";
+        var heights = animations.ToDictionary(a => $"{key}-{a.Name}", _ => Sheet.CellHeight);
+        var first = Sheet.CreateFrame(1);
+        var firstFrames = new Dictionary<string, AnimationFrameInfo>
+        {
+            [key] = new(Sheet.SheetNumber, first.Index, first.W, first.H),
+        };
+
+        return new CompiledSpriteFramesResource(
+            Type,
+            Id,
+            AnimationNaming.ResourceRelativePath(Type, Id),
+            animations,
+            firstFrames,
+            heights,
+            Array.Empty<string>());
+    }
+
+    public static int WriteAll(string outRoot)
+    {
+        var resources = BuildResources();
+        foreach (var resource in resources)
+        {
+            string fullPath = Path.Combine(outRoot, resource.RelativeOutputPath);
+            Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+            File.WriteAllText(fullPath, SpriteFramesWriter.Build(resource.Animations));
+        }
+
+        string resourcesDir = Path.Combine(outRoot, "Assets", "Resources");
+        var heights = AnimationMetadataWriter.LoadHeights(Path.Combine(resourcesDir, "AnimationHeights.txt"));
+        var firstFrames = AnimationMetadataWriter.LoadFirstFrames(Path.Combine(resourcesDir, "AnimationToFirstFrame.txt"));
+        foreach (var resource in resources)
+        {
+            foreach (var (name, height) in resource.AnimationHeights)
+                heights[name] = height;
+            foreach (var (name, info) in resource.AnimationToFirstFrame)
+                firstFrames[name] = info;
+        }
+        AnimationMetadataWriter.Write(resourcesDir, firstFrames, heights);
+        return resources.Count;
+    }
+
+    public static void AddManifestSheets(
+        SortedDictionary<int, AnimationManifestSheet> sheets,
+        Dictionary<int, List<(string Name, int? Id)>> categories)
+    {
+        foreach (var part in All)
+        {
+            if (!sheets.TryAdd(part.Sheet.SheetNumber, new AnimationManifestSheet()))
+                throw new InvalidDataException($"Custom {part.Type} sheet {part.Sheet.SheetNumber} conflicts with a source sheet.");
+            categories[part.Sheet.SheetNumber] = [(part.Type.ToString(), part.Id)];
+        }
+    }
+}

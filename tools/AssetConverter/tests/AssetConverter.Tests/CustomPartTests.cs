@@ -6,21 +6,44 @@ using Xunit;
 
 namespace AssetConverter.Tests;
 
-public class CustomBodyTests
+public class CustomPartTests
 {
     [Fact]
-    public void RuneTable_UsesFirstCustomBodyId()
+    public void Parts_HaveUniqueIdsPerType()
     {
-        Assert.Equal(20000, CustomBody.RuneTable.Id);
-        Assert.Equal(30016, CustomBody.RuneTable.Sheet.SheetNumber);
-        Assert.Equal(CustomBody.All.Count, CustomBody.All.Select(b => b.Id).Distinct().Count());
-        Assert.All(CustomBody.All, b => Assert.True(b.Id >= CustomBody.IdBase));
+        Assert.Equal((AnimationType.Body, 20000, 30016), (CustomPart.RuneTable.Type, CustomPart.RuneTable.Id, CustomPart.RuneTable.Sheet.SheetNumber));
+        Assert.Equal((AnimationType.Hand, 10061, 30027), (CustomPart.RoseSword.Type, CustomPart.RoseSword.Id, CustomPart.RoseSword.Sheet.SheetNumber));
+        Assert.Equal(CustomPart.All.Count, CustomPart.All.Select(p => (p.Type, p.Id)).Distinct().Count());
+    }
+
+    [Fact]
+    public void RoseSword_BuildsOneHandWeaponClipsFromSheetRows()
+    {
+        var resource = CustomPart.RoseSword.BuildResource();
+
+        Assert.Equal(AnimationType.Hand, resource.Type);
+        Assert.Equal("Assets/Sprites/Hands/10061/animations.tres", resource.RelativeOutputPath);
+        Assert.Equal(12, resource.Animations.Count);
+        string[] dirs = ["left", "down", "right", "up"];
+        for (int row = 0; row < dirs.Length; row++)
+        {
+            int y = row * 72;
+            var walk = Assert.Single(resource.Animations, a => a.Name == $"walk-equip-{dirs[row]}");
+            Assert.Equal(new[] { 0, 72, 144, 216, 288 }, walk.Frames.Select(f => f.Frame.X));
+            var idle = Assert.Single(resource.Animations, a => a.Name == $"idle-equip-{dirs[row]}");
+            Assert.Equal(1 + row * 7, Assert.Single(idle.Frames).Frame.Index);
+            var attack = Assert.Single(resource.Animations, a => a.Name == $"attack-1hand-{dirs[row]}");
+            Assert.Equal(new[] { 360, 432 }, attack.Frames.Select(f => f.Frame.X));
+            Assert.All(walk.Frames.Concat(attack.Frames), f => Assert.Equal((y, 72, 72), (f.Frame.Y, f.Frame.W, f.Frame.H)));
+            Assert.Equal(72, resource.AnimationHeights[$"Hand-10061-attack-1hand-{dirs[row]}"]);
+        }
+        Assert.Equal(new AnimationFrameInfo(30027, 1, 72, 72), resource.AnimationToFirstFrame["Hand-10061"]);
     }
 
     [Fact]
     public void BuildResource_LoopsEveryFrameInEveryIdleAndWalkClip()
     {
-        var resource = CustomBody.RuneTable.BuildResource();
+        var resource = CustomPart.RuneTable.BuildResource();
 
         Assert.Equal(AnimationType.Body, resource.Type);
         Assert.Equal("Assets/Sprites/Bodies/20000/animations.tres", resource.RelativeOutputPath);
@@ -45,7 +68,7 @@ public class CustomBodyTests
     [Fact]
     public void AppearanceManifest_ReferencesCustomSheetGraphicWithoutAsperetaOffset()
     {
-        using var json = JsonDocument.Parse(AppearanceManifestBuilder.Build(CustomBody.BuildResources()));
+        using var json = JsonDocument.Parse(AppearanceManifestBuilder.Build(CustomPart.BuildResources()));
         var body = json.RootElement.GetProperty("parts").GetProperty("Body").GetProperty("20000");
 
         foreach (string variant in new[] { "noEquip", "equip", "noEquipUp", "equipUp", "noEquipRight", "equipRight", "noEquipLeft", "equipLeft" })
@@ -64,7 +87,7 @@ public class CustomBodyTests
             File.WriteAllText(Path.Combine(resources, "AnimationHeights.txt"), "Body-1-idle-down,72\nBody-20000-idle-down,64\n");
             File.WriteAllText(Path.Combine(resources, "AnimationToFirstFrame.txt"), "Body-20000,30016,1,32,32\n");
 
-            Assert.Equal(1, CustomBody.WriteAll(root));
+            Assert.Equal(CustomPart.All.Count, CustomPart.WriteAll(root));
 
             string tres = File.ReadAllText(Path.Combine(root, "Assets", "Sprites", "Bodies", "20000", "animations.tres"));
             Assert.Contains("path=\"res://Assets/Sprites/sheets/30016.png\"", tres);
@@ -84,15 +107,16 @@ public class CustomBodyTests
     }
 
     [Fact]
-    public void AnimationManifest_TagsBodySheetWithBodyCategory()
+    public void AnimationManifest_TagsPartSheetsWithTheirCategory()
     {
         var sheets = new SortedDictionary<int, AnimationManifestSheet>();
         var categories = new Dictionary<int, List<(string Name, int? Id)>>();
 
-        CustomBody.AddManifestSheets(sheets, categories);
+        CustomPart.AddManifestSheets(sheets, categories);
 
         Assert.True(sheets.ContainsKey(30016));
         Assert.Equal(new[] { ("Body", (int?)20000) }, categories[30016]);
-        Assert.Throws<InvalidDataException>(() => CustomBody.AddManifestSheets(sheets, categories));
+        Assert.Equal(new[] { ("Hand", (int?)10061) }, categories[30027]);
+        Assert.Throws<InvalidDataException>(() => CustomPart.AddManifestSheets(sheets, categories));
     }
 }

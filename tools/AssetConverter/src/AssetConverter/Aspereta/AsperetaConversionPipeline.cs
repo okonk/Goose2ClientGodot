@@ -93,7 +93,7 @@ public static class AsperetaConversionPipeline
             }
         }
         appearance.AddRange(asperetaResources);
-        appearance.AddRange(CustomBody.BuildResources());
+        appearance.AddRange(CustomPart.BuildResources());
         return AppearanceManifestBuilder.Build(appearance);
     }
 

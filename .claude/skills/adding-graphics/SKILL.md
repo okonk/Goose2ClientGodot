@@ -18,6 +18,7 @@ First decide which kind it is:
 | Item icon / inventory art | custom sheet, `isTileSheet: false` | 2–4, 7, 8 |
 | Portrait / reward icon | existing custom sheet (30002 portraits, 30000 icons) | 2–4 |
 | Redrawn frames on an original sheet | `custom-assets/sheet-overrides/<sheet>.png` | 9 |
+| Custom body or weapon (Hands) | custom sheet + `CustomPart` | 2–4, 10 |
 
 ## 1. UI-only icons
 
@@ -134,3 +135,17 @@ frames), save the whole edited sheet as
 the original's pixel size and frame layout, since frame rectangles still come from the game
 data; the converter rejects a size mismatch. Copy it into `Assets/Sprites/sheets/` and
 import into Godot to see it without a full rebuild.
+
+## 10. Custom bodies and weapons
+
+Register the sheet (step 2), then add a `CustomPart` in
+`tools/AssetConverter/src/AssetConverter/Manifest/CustomPart.cs` with its type, id and clip
+layout, and add it to `All`. Bodies start at 20000; weapon ids follow the highest
+`Assets/Sprites/Hands/<id>`. Generate with
+
+    ILLUTIA_DATA=/home/hayden/code/Illutia/data dotnet run --project tools/AssetConverter/src/AssetConverter -- custom-bodies "$PWD"
+
+It rewrites the whole `animation-manifest.json` and drops non-tile custom sheets such as
+30026, so diff the three manifests against HEAD and keep only your sheet's entries.
+`Assets/Sprites/<Bodies|Hands>/<id>/animations.tres` is gitignored like the other generated
+parts; commit it with `git add -f`.

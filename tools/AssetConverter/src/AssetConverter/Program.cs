@@ -77,7 +77,7 @@ if (args.Length >= 1 && args[0] == "aspereta")
     var maps = AsperetaMapConverter.Convert(
         Paths.AsperetaMaps, Path.Combine(repoRoot, "Assets", "Maps"), mapping);
     var asp = AsperetaConversionPipeline.Convert(Paths.AsperetaData, Paths.AsperetaCompiledEnc, repoRoot);
-    CustomBody.WriteAll(repoRoot);
+    CustomPart.WriteAll(repoRoot);
     CustomEffect.WriteAll(repoRoot);
     WriteAsperetaManifests(repoRoot, asp);
 
@@ -113,7 +113,7 @@ if (args.Length >= 1 && args[0] == "animations")
 
     var result = AnimationBatchConverter.Convert(
         Paths.IllutiaData, Paths.CompiledEnc, outRoot, includeEffects: true);
-    CustomBody.WriteAll(outRoot);
+    CustomPart.WriteAll(outRoot);
     CustomEffect.WriteAll(outRoot);
 
     Console.WriteLine($"Wrote {result.ResourcesWritten} animation resources, {result.Failed} failures -> {outRoot}");
@@ -196,7 +196,7 @@ if (args.Length >= 1 && args[0] == "all")
         Paths.IllutiaData, Paths.CompiledEnc, repoRoot, includeEffects: true);
 
     var asp = AsperetaConversionPipeline.Convert(Paths.AsperetaData, Paths.AsperetaCompiledEnc, repoRoot);
-    int customBodies = CustomBody.WriteAll(repoRoot);
+    int customBodies = CustomPart.WriteAll(repoRoot);
     CustomEffect.WriteAll(repoRoot);
 
     // Illutia maps
@@ -306,7 +306,7 @@ if (args.Length >= 1 && args[0] == "custom-bodies")
     string customSheetsDir = Path.Combine(repoRoot, "Assets", "Sprites", "sheets");
     CustomAssetSheet.WriteAll(Paths.CustomAssetsDir, customSheetsDir);
     SheetOverride.WriteAll(Paths.SheetOverridesDir, customSheetsDir);
-    int written = CustomBody.WriteAll(repoRoot);
+    int written = CustomPart.WriteAll(repoRoot);
     CustomEffect.WriteAll(repoRoot);
 
     var aspCatalog = AsperetaAnimationCatalog.Load(Paths.AsperetaData, Paths.AsperetaCompiledEnc);

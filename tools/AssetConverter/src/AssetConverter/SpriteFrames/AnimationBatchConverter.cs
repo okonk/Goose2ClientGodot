@@ -174,7 +174,7 @@ public static class AnimationBatchConverter
         {
             try
             {
-                AppearanceManifestFileStore.Write(outRoot, AppearanceManifestBuilder.Build(allResources.Concat(CustomBody.BuildResources())));
+                AppearanceManifestFileStore.Write(outRoot, AppearanceManifestBuilder.Build(allResources.Concat(CustomPart.BuildResources())));
             }
             catch (Exception ex)
             {

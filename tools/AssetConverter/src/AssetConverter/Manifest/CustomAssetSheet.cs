@@ -1695,7 +1695,15 @@ public sealed class CustomAssetSheet
         "advent-calendar.png",
     ]));
 
-    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons];
+    public static readonly CustomAssetSheet RoseSwordHand = new(30027, 72, 72, isTileSheet: false, Numbered(
+    [
+        "rose-sword-left-walk-1.png", "rose-sword-left-walk-2.png", "rose-sword-left-walk-3.png", "rose-sword-left-walk-4.png", "rose-sword-left-walk-5.png", "rose-sword-left-attack-1.png", "rose-sword-left-attack-2.png",
+        "rose-sword-down-walk-1.png", "rose-sword-down-walk-2.png", "rose-sword-down-walk-3.png", "rose-sword-down-walk-4.png", "rose-sword-down-walk-5.png", "rose-sword-down-attack-1.png", "rose-sword-down-attack-2.png",
+        "rose-sword-right-walk-1.png", "rose-sword-right-walk-2.png", "rose-sword-right-walk-3.png", "rose-sword-right-walk-4.png", "rose-sword-right-walk-5.png", "rose-sword-right-attack-1.png", "rose-sword-right-attack-2.png",
+        "rose-sword-up-walk-1.png", "rose-sword-up-walk-2.png", "rose-sword-up-walk-3.png", "rose-sword-up-walk-4.png", "rose-sword-up-walk-5.png", "rose-sword-up-attack-1.png", "rose-sword-up-attack-2.png",
+    ]), columns: 7);
+
+    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand];
 
     private readonly (int Graphic, string? FileName)[] _graphics;
 
