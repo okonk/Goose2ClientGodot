@@ -441,7 +441,14 @@ public partial class CharacterWindow : BaseWindow, IWindow
         var shown = plan.MissingNames.GetRange(0, Math.Min(4, plan.MissingNames.Count));
         int extra = plan.MissingNames.Count - shown.Count;
         string prompt = string.Join(", ", shown) + (extra > 0 ? $", …and {extra} more" : "");
-        GameManager.Instance.Hud!.Confirm.Open("Missing Items", prompt, "Equip what's possible", () => SendPlan(plan));
+        GameManager.Instance.Hud!.Confirm.Open("Missing Items", prompt, "Equip what's possible", () =>
+        {
+            var liveSets = GameManager.Instance.CharacterSettings.EquipmentSets;
+            int liveIndex = EquipmentSets.FindIndex(liveSets, name);
+            if (liveIndex < 0) return;
+            var fresh = EquipmentSets.Plan(liveSets[liveIndex], BuildEquippedSnapshots(), BuildInventorySnapshots());
+            SendPlan(fresh);
+        });
     }
 
     private void SendPlan(ApplyPlan plan)
