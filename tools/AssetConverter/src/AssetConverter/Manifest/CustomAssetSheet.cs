@@ -1693,6 +1693,7 @@ public sealed class CustomAssetSheet
     public static readonly CustomAssetSheet ItemIcons = new(30026, 32, 32, isTileSheet: false, Numbered(
     [
         "advent-calendar.png",
+        "rose-sword.png",
     ]));
 
     public static readonly CustomAssetSheet RoseSwordHand = new(30027, 72, 72, isTileSheet: false, Numbered(
