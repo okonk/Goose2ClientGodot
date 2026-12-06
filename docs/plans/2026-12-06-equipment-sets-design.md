@@ -78,23 +78,27 @@ The planner is pure: given the set's entries plus equipment and inventory snapsh
 
 - **Consumption:** a physical item satisfies at most one entry per pass (consumed as planned) —
   this is what makes two identical rings in one set work.
-- **Equipped items are never an equip target** — USE on an equipped slot unequips — except for the
-  wrong-ring-slot unequip case below.
-- **Ring rules:** the two ring entries are identified by the ring slot indices; right vs left is
-  derived from the layout's x-offsets.
-  1. *Unequip phase:* a ring entry whose matched item is equipped in the *other* ring slot than
-     the entry's saved slot → send an unequip USE for it first. This frees the right slot when a
-     non-set ring sits in it, and fixes rings worn in the wrong hole.
-  2. *Equip phase, ordered:* entries whose saved slot is the **right** ring slot go first, then
-     **left**. Given the server's rule (right empty → right; else left empty → left; else replace
-     left), this yields: the right-destined ring lands right when the right slot is free
-     (post-unequip-phase it is, unless the right-destined ring is already correctly worn), and the
-     left-destined ring then takes left (empty or replacing a non-set ring). The "replace left"
-     rule only ever fires on a non-set ring.
-  3. *Accepted limitation:* a set with a *left*-saved ring but *no* right-saved ring, applied while
-     the right slot is empty, lands in the right slot (server's placement choice). The player still
-     wears the set's rings; only the hole differs. Forcing the exact hole would mean equipping a
-     placeholder ring, which is worse.
+- **Equip commands target inventory slots only.** USE on an equipped slot unequips, so an equipped
+  item is never an equip target.
+- **Ring rules (revision v2, adopted during plan verification):** ring entries are identified by
+  the ring slot indices — 11 = left (x=50), 12 = right (x=118) per `CharacterEquipmentLayout`.
+  The server places a ring as: right empty → right; else left empty → left; else replace left.
+  1. *Satisfied in either hole:* a ring entry whose item is worn in **either** ring hole counts as
+     satisfied — hole identity is cosmetic. (An earlier draft unequipped wrong-hole rings and
+     re-equipped them in the same burst; that is impossible — after an unequip USE the item's new
+     inventory slot is only known from a server packet that cannot arrive mid-burst.)
+  2. *Blocker unequip (the only unequip):* free the right hole (unequip its occupant) when an
+     unsatisfied **right-destined** entry has an equip command **and** the right hole holds a ring
+     **and** (the left hole is occupied **or** a left-destined entry is unsatisfied). This is the
+     single case where a non-set equipped ring is displaced: leaving it would let the server's
+     "replace left" rule overwrite a set ring that just landed in the left hole. A lone
+     right-destined entry with an empty left hole is *not* unequipped — the ring lands left, worn
+     (cosmetic).
+  3. *Equip phase, ordered:* right-destined entries equip before left-destined ones, so with both
+     holes free each ring lands in its saved hole.
+  4. *Accepted limitations:* a left-saved ring with the right hole empty lands right (server
+     placement); a ring worn in the "other" hole stays there (satisfied). Forcing exact holes would
+     mean placeholder rings or multi-burst re-planning, both worse.
 - **Guards** (same semantics as double-click equip, checked once at apply start): dead → silent
   no-op; map with items disabled → chat "You can't use items in this map."
 - **Missing dialog:** if the missing list is non-empty → `ConfirmWindow` listing them
@@ -118,8 +122,12 @@ The planner is pure: given the set's entries plus equipment and inventory snapsh
      stray whitespace); unsuffixed names unchanged; a name merely containing "+" mid-string
      untouched.
   2. *Planner:* missing detection and dialog content; duplicate-key consumption; equipped items
-     never an equip target; wrong-ring-slot unequip-then-reequip; right-destined equip ordered
-     before left-destined; lone-left-ring limitation case.
+     never an equip target; ring satisfied in either hole; blocker-unequip matrix (right-destined
+     unsatisfied with an occupied right hole × {left hole occupied, left hole empty + left-destined
+     entry unsatisfied, left hole empty + no left entry}); the overwrite regression (both set rings
+     in inventory, non-set ring in the right hole, left hole empty); right-destined equip ordered
+     before left-destined; lone-left-ring limitation case; blocker unequip skipped when the
+     right-destined entry is missing.
   3. *Set store:* case-insensitive overwrite replaces in place; delete; empty-save refusal input.
 - Build/test gate: `dotnet build` + `dotnet test tests/Goose2Client.Tests` in the worktree. The
   clean baseline has one known pre-existing unrelated failure
