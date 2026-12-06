@@ -272,3 +272,68 @@ panels at every UI-scale factor, no overlap.
   `JsonOptions`; no mocks of the machinery under test.
 - **Excessive detail:** planner algorithm specified as ordered invariants + test matrix, not code;
   UI task specifies behavior and citations, leaving construction to the implementer.
+
+---
+
+## Follow-up amendments (user-approved, 2026-12-06)
+
+Two post-completion changes, approved by the user after the final whole-implementation review.
+Where an amendment conflicts with the pinned task text above, the amendment wins.
+
+### Amendment 1 — Blocker covers cross-hole ring-claim displacement (E4 edge)
+
+Final review found the Task 2 blocker (step 3) misses one configuration. Let the set hold a right
+ring (entry 12) and a left ring (entry 11). Suppose the right hole holds a non-set ring, the LEFT
+hole holds the right entry's ring (so the right entry is satisfied-in-either, claiming it from the
+left hole), and the left ring is in inventory. The left entry is then unsatisfied with a pending
+equip; the burst sends only `Equip(leftInv)`, and the server's replace-left rule clobbers the left
+hole's worn ring into inventory — the exact harm the blocker exists to prevent (design doc, Known
+limitations). The blocker's first conjunct (`rightPendingEquip`) is false here, so it never fires.
+
+Refined blocker condition — `Unequip(12)` fires iff `equipped[12]` is occupied AND either:
+
+- (unchanged) the right-destined entry produced a pending equip, and `equipped[11]` is occupied or
+  a left-destined entry is unsatisfied; or
+- (new) the right-destined entry was satisfied-in-either by claiming its ring from the LEFT hole,
+  AND the left-destined entry is unsatisfied with a pending equip.
+
+The new branch keys on the claim signature — the precise E4 harm — rather than any left-destined
+pending equip: a lone left-destined entry with the right hole occupied must keep the current
+behavior (the pending ring replace-lefts into the left hole, landing correctly). Accepted trade-off:
+in the E4 configuration the pending ring lands in the right hole instead — rings mirrored, but both
+set rings remain worn, which satisfied-in-either semantics treat as applied (hole identity is
+cosmetic, design doc §3); the alternative clobbers a set ring into inventory, breaking the set. Both
+outcomes are contrived and recoverable; the configuration is not fully achievable in one burst under
+the v2 model (the claimed ring would need an unequip-and-re-equip cycle the planner does not
+perform).
+
+Tests: the pinned blocker-matrix fact (Task 2 test 6) must pass UNCHANGED — all three of its cases
+are right-destined. Add facts: (a) E4 configuration (entries 12+11; worn left = right-entry key,
+worn right = non-set; inventory = left-entry key) → commands exactly `[Unequip(12), Equip(leftInv)]`,
+`MissingNames` empty; (b) lone left-destined entry, right hole occupied by a non-set ring, left hole
+occupied by a non-set ring, ring in inventory → no blocker, a single `Equip` command (pins the new
+branch's precision).
+
+Commit: `fix(equipment-sets): blocker covers cross-hole ring claim displacement`.
+
+### Amendment 2 — Missing-items dialog re-plans at OK (T6-O1 hardening)
+
+The dialog is non-modal and the Task 6 step 5 send loop reads live slots with plan-verbatim `!`
+null-forgiveness. If equipment changes between the dialog opening and OK (e.g. the player manually
+equips one of the items the dialog would equip), a command's source slot can be empty at OK time →
+`NullReferenceException`; Godot logs the error and the burst aborts mid-way (recoverable by re-apply,
+but wrong).
+
+Fix: the OK callback re-resolves and re-plans at OK time instead of sending the dialog-time plan.
+`OnApplyPressed` already captures the selected set's name; on OK: `FindIndex` that name against the
+live store (the same list instance the strip mutates, so a delete/overwrite behind the dialog is
+reflected), silent return if absent; rebuild both snapshot lists; `Plan(...)`; `SendPlan(fresh)` —
+all synchronously inside the callback, so plan time == send time and the `!` reads are safe by the
+same main-thread argument as the direct-send path. The prompt text stays as computed at press time
+(the dialog's job is to warn). `SendPlan` itself is unchanged — the plan-verbatim expressions stay.
+Guard re-checks at OK are out of scope: `NetworkClient.UseItem` already guards dead (silent) and
+items-disabled (chat line) per command (`NetworkClient.cs:23,213-218`). No new unit tests (the
+callback is Godot UI wiring, as in Task 6); verify via the manual checklist: open the dialog,
+manually equip a listed item, click OK → no error, the rest still equip.
+
+Commit: `fix(equipment-sets): missing-items dialog re-plans at OK`.
