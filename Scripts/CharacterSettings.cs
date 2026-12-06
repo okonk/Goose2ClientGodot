@@ -57,6 +57,8 @@ namespace Goose2Client
 
         public List<string> ChatTabs = new() { "Guild", "Group" };
 
+        public List<EquipmentSet> EquipmentSets = new();
+
         private readonly string? characterName;
 
         public CharacterSettings() { }
@@ -106,6 +108,7 @@ namespace Goose2Client
             this.Options = deserialized.Options;
             this.MountName = deserialized.MountName;
             this.ChatTabs = deserialized.ChatTabs;
+            this.EquipmentSets = deserialized.EquipmentSets ?? new();
 
             return true;
         }
@@ -123,6 +126,7 @@ namespace Goose2Client
             Options ??= new();
             MigrateLegacyRenderMode();
             ChatTabs ??= new List<string> { "Guild", "Group" };
+            if (EquipmentSets == null) EquipmentSets = new();
         }
 
         // Pre-slider setting: the bool "RenderMode" (true = Native1x) becomes the int
