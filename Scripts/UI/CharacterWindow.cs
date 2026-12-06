@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Godot;
 using Goose2Client;
 using Goose2Client.Network.Packets;
@@ -40,6 +42,14 @@ public partial class CharacterWindow : BaseWindow, IWindow
     private Label _earthResistText = null!;
     private Label _airResistText = null!;
     private Label _spiritResistText = null!;
+
+    private OptionButton _setDropdown = null!;
+    private Button _applyButton = null!;
+    private Button _deleteButton = null!;
+    private Button _saveAsButton = null!;
+    private LineEdit _nameInput = null!;
+    private Button _namingSaveButton = null!;
+    private Button _namingCancelButton = null!;
 
     public int WindowId => (int)WindowFrame;
     public WindowFrames WindowFrame => WindowFrames.Equipped;
@@ -95,6 +105,8 @@ public partial class CharacterWindow : BaseWindow, IWindow
             else
                 Visible = savedVisible;
         }
+
+        BuildSetStrip();
 
         ScaleRegister();
     }
@@ -158,5 +170,256 @@ public partial class CharacterWindow : BaseWindow, IWindow
         var p = (ExperienceBarPacket)o;
         _experienceText.Text = p.Experience.ToString("N0");
         _experienceSoldText.Text = p.ExperienceSold.ToString("N0");
+    }
+
+    public ItemStats? GetSlotStats(int slotIndex) => _slots[slotIndex].Stats;
+
+    private bool HasAnyEquipped()
+    {
+        for (int i = 0; i < EquippedSlotCount; i++)
+        {
+            if (GetSlotStats(i) != null)
+                return true;
+        }
+
+        return false;
+    }
+
+    private List<EquipmentSetEntry> BuildSaveEntries()
+    {
+        var entries = new List<EquipmentSetEntry>();
+        for (int i = 0; i < EquippedSlotCount; i++)
+        {
+            var stats = GetSlotStats(i);
+            if (stats == null)
+                continue;
+
+            entries.Add(new EquipmentSetEntry
+            {
+                SlotIndex = i,
+                Key = EquipmentSets.NormalizeKey(stats.Title, stats.Name, stats.Surname),
+                DisplayName = EquipmentSets.NormalizeDisplay(stats.Title, stats.Name, stats.Surname),
+                GraphicId = stats.GraphicId,
+            });
+        }
+
+        return entries;
+    }
+
+    private List<SlotSnapshot> BuildEquippedSnapshots()
+    {
+        var snapshots = new List<SlotSnapshot>(EquippedSlotCount);
+        for (int i = 0; i < EquippedSlotCount; i++)
+        {
+            var stats = GetSlotStats(i);
+            snapshots.Add(stats == null
+                ? new SlotSnapshot(i, null, "", 0)
+                : new SlotSnapshot(i, EquipmentSets.NormalizeKey(stats.Title, stats.Name, stats.Surname),
+                    EquipmentSets.NormalizeDisplay(stats.Title, stats.Name, stats.Surname), stats.GraphicId));
+        }
+
+        return snapshots;
+    }
+
+    private List<SlotSnapshot> BuildInventorySnapshots()
+    {
+        var inventory = GameManager.Instance.Hud!.Inventory;
+        var snapshots = new List<SlotSnapshot>(InventoryWindow.InventorySize);
+        for (int i = 0; i < InventoryWindow.InventorySize; i++)
+        {
+            var stats = inventory.GetSlot(i);
+            snapshots.Add(stats == null
+                ? new SlotSnapshot(i, null, "", 0)
+                : new SlotSnapshot(i, EquipmentSets.NormalizeKey(stats.Title, stats.Name, stats.Surname),
+                    EquipmentSets.NormalizeDisplay(stats.Title, stats.Name, stats.Surname), stats.GraphicId));
+        }
+
+        return snapshots;
+    }
+
+    private void BuildSetStrip()
+    {
+        _setDropdown = new OptionButton();
+        _setDropdown.Position = new Vector2(8, 218);
+        _setDropdown.Size = new Vector2(150, 26);
+        _setDropdown.ItemSelected += _ => UpdateSetButtons();
+        Content.AddChild(_setDropdown);
+
+        _applyButton = new Button();
+        _applyButton.Text = "Apply";
+        _applyButton.Position = new Vector2(164, 218);
+        _applyButton.Size = new Vector2(46, 26);
+        Content.AddChild(_applyButton);
+
+        _deleteButton = new Button();
+        _deleteButton.Text = "Delete";
+        _deleteButton.Position = new Vector2(216, 218);
+        _deleteButton.Size = new Vector2(52, 26);
+        _deleteButton.Pressed += OnDeletePressed;
+        Content.AddChild(_deleteButton);
+
+        _saveAsButton = new Button();
+        _saveAsButton.Text = "Save as…";
+        _saveAsButton.Position = new Vector2(274, 218);
+        _saveAsButton.Size = new Vector2(64, 26);
+        _saveAsButton.Pressed += OnSaveAsPressed;
+        Content.AddChild(_saveAsButton);
+
+        _nameInput = new LineEdit();
+        _nameInput.Position = new Vector2(8, 218);
+        _nameInput.Size = new Vector2(210, 26);
+        _nameInput.MaxLength = 24;
+        _nameInput.Visible = false;
+        _nameInput.TextSubmitted += _ => OnNamingSavePressed();
+        _nameInput.GuiInput += OnNameInputGuiInput;
+        Content.AddChild(_nameInput);
+
+        _namingSaveButton = new Button();
+        _namingSaveButton.Text = "Save";
+        _namingSaveButton.Position = new Vector2(224, 218);
+        _namingSaveButton.Size = new Vector2(56, 26);
+        _namingSaveButton.Visible = false;
+        _namingSaveButton.Pressed += OnNamingSavePressed;
+        Content.AddChild(_namingSaveButton);
+
+        _namingCancelButton = new Button();
+        _namingCancelButton.Text = "Cancel";
+        _namingCancelButton.Position = new Vector2(286, 218);
+        _namingCancelButton.Size = new Vector2(64, 26);
+        _namingCancelButton.Visible = false;
+        _namingCancelButton.Pressed += ExitNamingMode;
+        Content.AddChild(_namingCancelButton);
+
+        RebuildSetDropdown();
+    }
+
+    private void RebuildSetDropdown(string? selectName = null)
+    {
+        var sets = GameManager.Instance.CharacterSettings.EquipmentSets;
+        _setDropdown.Clear();
+
+        if (sets.Count == 0)
+        {
+            _setDropdown.AddItem("(no sets)");
+            _setDropdown.SetItemDisabled(0, true);
+        }
+        else
+        {
+            var names = new List<string>(sets.Count);
+            foreach (var set in sets)
+                names.Add(set.Name);
+
+            names.Sort((a, b) => string.Compare(a, b, StringComparison.OrdinalIgnoreCase));
+
+            int selectIndex = 0;
+            if (selectName != null)
+            {
+                for (int i = 0; i < names.Count; i++)
+                {
+                    if (string.Equals(names[i], selectName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        selectIndex = i;
+                        break;
+                    }
+                }
+            }
+
+            foreach (var name in names)
+                _setDropdown.AddItem(name);
+
+            _setDropdown.Selected = selectIndex;
+        }
+
+        UpdateSetButtons();
+    }
+
+    private void UpdateSetButtons()
+    {
+        bool hasRealSet = _setDropdown.Selected >= 0
+            && _setDropdown.Selected < _setDropdown.ItemCount
+            && !_setDropdown.IsItemDisabled(_setDropdown.Selected);
+        _applyButton.Disabled = !hasRealSet;
+        _deleteButton.Disabled = !hasRealSet;
+    }
+
+    private void OnSaveAsPressed()
+    {
+        if (!HasAnyEquipped())
+        {
+            GameManager.Instance.Hud!.Chat.AddChatLine("Nothing equipped to save.", ChatType.Server);
+            return;
+        }
+
+        EnterNamingMode();
+    }
+
+    private void EnterNamingMode()
+    {
+        _setDropdown.Visible = false;
+        _applyButton.Visible = false;
+        _deleteButton.Visible = false;
+        _saveAsButton.Visible = false;
+        _nameInput.Visible = true;
+        _namingSaveButton.Visible = true;
+        _namingCancelButton.Visible = true;
+        _nameInput.Text = "";
+        _nameInput.GrabFocus();
+    }
+
+    private void ExitNamingMode()
+    {
+        _nameInput.Visible = false;
+        _namingSaveButton.Visible = false;
+        _namingCancelButton.Visible = false;
+        _setDropdown.Visible = true;
+        _applyButton.Visible = true;
+        _deleteButton.Visible = true;
+        _saveAsButton.Visible = true;
+    }
+
+    private void OnNamingSavePressed()
+    {
+        string name = _nameInput.Text.Trim();
+        if (name.Length == 0)
+            return;
+
+        var sets = GameManager.Instance.CharacterSettings.EquipmentSets;
+        if (EquipmentSets.FindIndex(sets, name) >= 0)
+        {
+            GameManager.Instance.Hud!.Confirm.Open("Replace Set?", $"Replace set '{name}'?", "Replace", () => CommitSave(name));
+            return;
+        }
+
+        CommitSave(name);
+    }
+
+    private void CommitSave(string name)
+    {
+        var sets = GameManager.Instance.CharacterSettings.EquipmentSets;
+        EquipmentSets.SaveOrUpdate(sets, name, BuildSaveEntries());
+        GameManager.Instance.CharacterSettings.Save();
+        RebuildSetDropdown(selectName: name);
+        ExitNamingMode();
+    }
+
+    private void OnDeletePressed()
+    {
+        string name = _setDropdown.GetItemText(_setDropdown.Selected);
+        GameManager.Instance.Hud!.Confirm.Open("Delete Set?", $"Delete set '{name}'?", "Delete", () =>
+        {
+            var sets = GameManager.Instance.CharacterSettings.EquipmentSets;
+            EquipmentSets.Delete(sets, name);
+            GameManager.Instance.CharacterSettings.Save();
+            RebuildSetDropdown();
+        });
+    }
+
+    private void OnNameInputGuiInput(InputEvent @event)
+    {
+        if (@event is InputEventKey k && k.Pressed && k.Keycode == Key.Escape)
+        {
+            ExitNamingMode();
+            GetViewport().SetInputAsHandled();
+        }
     }
 }

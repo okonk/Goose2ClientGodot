@@ -10,7 +10,7 @@ layout_mode = 3
 offset_left = 0.0
 offset_top = 0.0
 offset_right = 400.0
-offset_bottom = 222.0
+offset_bottom = 252.0
 WindowName = "Character"
 
 [node name="Background" type="TextureRect" parent="."]
