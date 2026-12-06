@@ -147,8 +147,9 @@ public static class EquipmentSets
         }
 
         // Workaround: the server's replace-left equip path can clobber the left ring when
-        // the right ring slot is occupied, so unequip the right ring first.
-        if (equipped[RightRingSlot].Key != null &&
+        // the right ring slot is occupied, so unequip the right ring first, unless it already
+        // satisfies a set entry (consumed cross-hole) and must stay worn.
+        if (equipped[RightRingSlot].Key != null && !equippedConsumed[RightRingSlot] &&
             ((rightPendingEquip && (equipped[LeftRingSlot].Key != null || leftEntryUnsatisfied)) ||
              (rightClaimedLeftHole && leftPendingEquip)))
         {

@@ -252,6 +252,27 @@ public class EquipmentSetsTests
     }
 
     [Fact]
+    public void Plan_LeftRingWornInRightHole_NotUnequippedWhenRightRingEquips()
+    {
+        var set = Set(
+            Entry(11, "DesiredLeft", "DesiredLeft"),
+            Entry(12, "DesiredRight", "DesiredRight"));
+        var equipped = EmptyEquipped();
+        equipped[11] = EquippedSlot(11, "JunkRing");
+        equipped[12] = EquippedSlot(12, "DesiredLeft");
+        var inventory = EmptyInventory();
+        inventory[7] = InventorySlot(7, "DesiredRight");
+
+        var plan = EquipmentSets.Plan(set, equipped, inventory);
+
+        Assert.DoesNotContain(new ApplyCommand(12, ApplyCommandKind.Unequip), plan.Commands);
+        Assert.Equal(
+            new[] { new ApplyCommand(7, ApplyCommandKind.Equip) },
+            plan.Commands);
+        Assert.Empty(plan.MissingNames);
+    }
+
+    [Fact]
     public void Plan_LoneLeftRingEntry_BothHolesOccupied_EquipsWithoutBlocker()
     {
         var set = Set(Entry(11, "Gold Ring", "Gold Ring"));
