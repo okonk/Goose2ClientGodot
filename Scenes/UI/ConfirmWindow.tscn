@@ -68,20 +68,22 @@ mouse_filter = 2
 text = ""
 autowrap_mode = 3
 
-[node name="OkButton" type="Button" parent="Content"]
+[node name="Buttons" type="HBoxContainer" parent="Content"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 56.0
-offset_top = 104.0
-offset_right = 132.0
-offset_bottom = 126.0
-text = "OK"
-
-[node name="CancelButton" type="Button" parent="Content"]
-layout_mode = 2
-anchors_preset = 0
-offset_left = 140.0
+offset_left = 8.0
 offset_top = 104.0
 offset_right = 212.0
 offset_bottom = 126.0
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="OkButton" type="Button" parent="Content/Buttons"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+text = "OK"
+
+[node name="CancelButton" type="Button" parent="Content/Buttons"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
 text = "Cancel"

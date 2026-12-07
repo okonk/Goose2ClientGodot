@@ -9,6 +9,7 @@ public partial class ConfirmWindow : BaseWindow
 
     private Label _prompt = null!;
     private Button _okButton = null!;
+    private Control _buttons = null!;
     private Action? _onConfirm;
 
     public override void _Ready()
@@ -18,9 +19,10 @@ public partial class ConfirmWindow : BaseWindow
         Visible = false;
 
         _prompt = GetNode<Label>("Content/Prompt");
-        _okButton = GetNode<Button>("Content/OkButton");
+        _buttons = GetNode<Control>("Content/Buttons");
+        _okButton = GetNode<Button>("Content/Buttons/OkButton");
         _okButton.Pressed += Confirm;
-        GetNode<Button>("Content/CancelButton").Pressed += Cancel;
+        GetNode<Button>("Content/Buttons/CancelButton").Pressed += Cancel;
 
         UiScaleApplier.Instance!.ApplyFontSize(GetNode<Label>("TitleBar/TitleLabel"), 9);
         ScaleRegister();
@@ -32,9 +34,28 @@ public partial class ConfirmWindow : BaseWindow
         _prompt.Text = prompt;
         _okButton.Text = okText;
         _onConfirm = onConfirm;
+        Relayout();
         Visible = true;
         Activate();
         _okButton.GrabFocus();
+    }
+
+    public override void Relayout()
+    {
+        base.Relayout();
+        float factor = UiScaleApplier.Instance!.Factor;
+        int lines = Math.Max(1, _prompt.GetLineCount());
+        float textHeight = lines * _prompt.GetLineHeight()
+            + (lines - 1) * _prompt.GetThemeConstant("line_spacing");
+
+        float promptBottom = _prompt.OffsetTop + textHeight;
+        float buttonsTop = promptBottom + UiScale.ScaleSize(8, factor);
+        float buttonsBottom = buttonsTop + UiScale.ScaleSize(22, factor);
+
+        _prompt.OffsetBottom = promptBottom;
+        _buttons.OffsetTop = buttonsTop;
+        _buttons.OffsetBottom = buttonsBottom;
+        Size = new Vector2(Size.X, buttonsBottom + UiScale.ScaleSize(6, factor));
     }
 
     public void Cancel()
