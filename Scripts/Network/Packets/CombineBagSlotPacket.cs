@@ -59,6 +59,7 @@ namespace Goose2Client.Network.Packets
                 CurrencyName = p.LengthRemaining() > 0 ? p.GetString() : null,
                 ExtraStats = p.LengthRemaining() > 0 ? p.GetString() : null,
                 MinExperience = p.LengthRemaining() > 0 ? p.GetInt64() : 0,
+                IsBound = p.LengthRemaining() > 0 ? p.GetInt32() == 1 : false,
             };
         }
     }

@@ -142,11 +142,32 @@ public partial class EnchantWindow : BaseWindow, IWindow
 
     private void EnchantPressed()
     {
-        if (_state.BreakPercent > 0 && GameManager.Instance.Hud?.Confirm is { } confirm)
+        var target = _state.ItemSlot == 0 ? null : GameManager.Instance.Hud?.Inventory.GetSlot(_state.ItemSlot - 1);
+        var willBind = target is { IsBound: false };
+        var risky = _state.BreakPercent > 0;
+
+        if ((willBind || risky) && GameManager.Instance.Hud?.Confirm is { } confirm)
         {
-            confirm.Open("No Protection",
-                $"{_state.BreakPercent}% chance to fail. Without protection the item will be destroyed.\n\nEnchant anyway?",
-                "Enchant", SendConfirm);
+            string title, prompt;
+            if (risky && willBind)
+            {
+                title = "Enchant Warning";
+                prompt = $"{_state.BreakPercent}% chance to fail. Without protection the item will be destroyed.\n"
+                    + "This item is unbound. Enchanting it will bind it, so it can no longer be dropped or shared.\n\n"
+                    + "Enchant anyway?";
+            }
+            else if (risky)
+            {
+                title = "No Protection";
+                prompt = $"{_state.BreakPercent}% chance to fail. Without protection the item will be destroyed.\n\nEnchant anyway?";
+            }
+            else
+            {
+                title = "Will be Bound";
+                prompt = "This item is unbound. Enchanting it will bind it, so it can no longer be dropped or shared.\n\n"
+                    + "Enchant anyway?";
+            }
+            confirm.Open(title, prompt, "Enchant", SendConfirm);
             return;
         }
         SendConfirm();

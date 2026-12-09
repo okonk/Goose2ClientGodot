@@ -64,6 +64,10 @@ namespace Goose2Client.Network.Packets
         /// extra stats, so an older server leaves this 0.</summary>
         public long MinExperience { get; set; }
 
+        /// <summary>True when this item instance is bound (bound on pickup/equip, or by an
+        /// enchant). Appended after MinExperience, so an older server leaves this false.</summary>
+        public bool IsBound { get; set; }
+
         public override string Prefix { get; } = "SIS";
 
         public override object Parse(PacketParser p)
@@ -123,6 +127,7 @@ namespace Goose2Client.Network.Packets
             pkt.CurrencyName = p.LengthRemaining() > 0 ? p.GetString() : null;
             pkt.ExtraStats = p.LengthRemaining() > 0 ? p.GetString() : null;
             pkt.MinExperience = p.LengthRemaining() > 0 ? p.GetInt64() : 0;
+            pkt.IsBound = p.LengthRemaining() > 0 ? p.GetInt32() == 1 : false;
         }
     }
 }

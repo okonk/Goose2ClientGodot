@@ -282,12 +282,17 @@ namespace Goose2Client.UI
             };
         }
 
-        /// <summary>Returns comma-joined human-readable flag labels for the given flags.</summary>
-        public static string GetFlagsText(ItemFlags flags)
+        /// <summary>Returns comma-joined human-readable flag labels for the given flags.
+        /// A bound item shows "Bound" in place of its bind-on-equip/pickup flags.</summary>
+        public static string GetFlagsText(ItemFlags flags, bool isBound)
         {
             var parts = new List<string>();
+            if (isBound)
+                parts.Add("Bound");
             foreach (ItemFlags value in Enum.GetValues(typeof(ItemFlags)))
             {
+                if (isBound && (value == ItemFlags.BindOnPickup || value == ItemFlags.BindOnEquip))
+                    continue;
                 if (flags.HasFlag(value))
                     parts.Add(MapFlagLabel(value));
             }

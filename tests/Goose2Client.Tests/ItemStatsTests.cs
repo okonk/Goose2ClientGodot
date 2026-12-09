@@ -7,8 +7,8 @@ using Xunit;
 public class ItemStatsTests
 {
     /// <summary>An SIS body: 43 fields, slot number first, everything else zeroed. The fields
-    /// the server appends after GraphicA (currency name, extra stats, minimum experience) go in
-    /// <paramref name="trailing"/>.</summary>
+    /// the server appends after GraphicA (currency name, extra stats, minimum experience,
+    /// bound flag) go in <paramref name="trailing"/>.</summary>
     private static string InventorySlotBody(params string[] trailing)
     {
         var fields = Enumerable.Repeat("0", 43).ToArray();
@@ -216,5 +216,54 @@ public class ItemStatsTests
         var s = ItemStats.FromPacket(new InventorySlotPacket { MinExperience = 20_000_000 });
 
         Assert.Equal(20_000_000, s.MinExperience);
+    }
+
+    [Fact]
+    public void InventorySlot_reads_the_trailing_bound_flag()
+    {
+        var body = InventorySlotBody("gold", "400", "20000000", "1");
+
+        var p = (InventorySlotPacket)new InventorySlotPacket().Parse(new PacketParser("SIS" + body, "SIS"));
+
+        Assert.True(p.IsBound);
+    }
+
+    [Fact]
+    public void InventorySlot_without_a_bound_flag_reports_unbound()
+    {
+        var body = InventorySlotBody("gold", "400", "20000000");
+
+        var p = (InventorySlotPacket)new InventorySlotPacket().Parse(new PacketParser("SIS" + body, "SIS"));
+
+        Assert.False(p.IsBound);
+        Assert.Equal(20_000_000, p.MinExperience);
+    }
+
+    [Fact]
+    public void BankSlot_reads_the_trailing_bound_flag()
+    {
+        var body = InventorySlotBody("gold", "400", "20000000", "1");
+
+        var p = (BankSlotPacket)new BankSlotPacket().Parse(new PacketParser("SBS" + body, "SBS"));
+
+        Assert.True(p.IsBound);
+    }
+
+    [Fact]
+    public void CombineBagSlot_reads_the_trailing_bound_flag()
+    {
+        var body = InventorySlotBody("gold", "", "1500", "1");
+
+        var p = (CombineBagSlotPacket)new CombineBagSlotPacket().Parse(new PacketParser("SCS" + body, "SCS"));
+
+        Assert.True(p.IsBound);
+    }
+
+    [Fact]
+    public void FromPacket_copies_the_bound_flag()
+    {
+        var s = ItemStats.FromPacket(new InventorySlotPacket { IsBound = true });
+
+        Assert.True(s.IsBound);
     }
 }

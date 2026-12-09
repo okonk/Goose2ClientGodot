@@ -256,4 +256,20 @@ public class ItemTooltipTextTests
 
         Assert.True(levelIndex < expIndex, $"level at {levelIndex} should precede experience at {expIndex}");
     }
+
+    [Fact]
+    public void GetFlagsText_bound_item_shows_bound_in_place_of_bind_flags()
+    {
+        var text = ItemTooltipText.GetFlagsText(ItemFlags.BindOnPickup | ItemFlags.BreakOnDeath, isBound: true);
+
+        Assert.Equal("Bound, Break on Death", text);
+    }
+
+    [Fact]
+    public void GetFlagsText_unbound_item_keeps_its_bind_flags()
+    {
+        var text = ItemTooltipText.GetFlagsText(ItemFlags.BindOnEquip | ItemFlags.BindOnPickup, isBound: false);
+
+        Assert.Equal("Bind on Pickup, Bind on Equip", text);
+    }
 }

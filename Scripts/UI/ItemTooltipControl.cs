@@ -34,7 +34,7 @@ namespace Goose2Client.UI
 
             _nameLabel.Text = $"{stats.Title} {stats.Name} {stats.Surname}".Trim();
             _typeLabel.Text = ItemTooltipText.GetItemTypeText(stats);
-            _flagsLabel.Text = ItemTooltipText.GetFlagsText(stats.Flags);
+            _flagsLabel.Text = ItemTooltipText.GetFlagsText(stats.Flags, stats.IsBound);
 
             // Clear existing stat lines
             foreach (Node child in _statsVBox.GetChildren())

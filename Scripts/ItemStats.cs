@@ -62,6 +62,10 @@ namespace Goose2Client
         /// no gate. Never present on a map object or on an item from an older server.</summary>
         public long MinExperience { get; set; }
 
+        /// <summary>True when this item instance is bound (bound on pickup/equip, or by an
+        /// enchant). Never set on a map object or on an item from an older server.</summary>
+        public bool IsBound { get; set; }
+
         public static ItemStats FromPacket(InventorySlotPacket packet)
         {
             return new ItemStats
@@ -112,6 +116,7 @@ namespace Goose2Client
                 CurrencyName = packet.CurrencyName,
                 ExtraStats = ParseExtraStats(packet.ExtraStats),
                 MinExperience = packet.MinExperience,
+                IsBound = packet.IsBound,
             };
         }
 
