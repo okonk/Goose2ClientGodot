@@ -156,6 +156,20 @@ public static class EquipmentSets
             plan.Commands.Add(new ApplyCommand(RightRingSlot, ApplyCommandKind.Unequip));
         }
 
+        var slotsInSet = new HashSet<int>(set.Entries.Count);
+        foreach (var entry in set.Entries)
+        {
+            slotsInSet.Add(entry.SlotIndex);
+        }
+
+        for (int i = 0; i < equipped.Count; i++)
+        {
+            if (!slotsInSet.Contains(i) && equipped[i].Key != null && !equippedConsumed[i])
+            {
+                plan.Commands.Add(new ApplyCommand(i, ApplyCommandKind.Unequip));
+            }
+        }
+
         plan.Commands.AddRange(pendingEquips);
         return plan;
     }

@@ -273,7 +273,7 @@ public class EquipmentSetsTests
     }
 
     [Fact]
-    public void Plan_LoneLeftRingEntry_BothHolesOccupied_EquipsWithoutBlocker()
+    public void Plan_LoneLeftRingEntry_BothHolesOccupied_UnequipsUntrackedRightThenEquips()
     {
         var set = Set(Entry(11, "Gold Ring", "Gold Ring"));
         var equipped = EmptyEquipped();
@@ -284,15 +284,18 @@ public class EquipmentSetsTests
 
         var plan = EquipmentSets.Plan(set, equipped, inventory);
 
-        Assert.DoesNotContain(new ApplyCommand(12, ApplyCommandKind.Unequip), plan.Commands);
         Assert.Equal(
-            new[] { new ApplyCommand(9, ApplyCommandKind.Equip) },
+            new[]
+            {
+                new ApplyCommand(12, ApplyCommandKind.Unequip),
+                new ApplyCommand(9, ApplyCommandKind.Equip),
+            },
             plan.Commands);
         Assert.Empty(plan.MissingNames);
     }
 
     [Fact]
-    public void Plan_RightRingMissing_BlockerSkippedNoCommands()
+    public void Plan_RightRingMissing_UnequipsUntrackedLeftRingNoEquip()
     {
         var set = Set(Entry(12, "RightGhost", "RightGhost"));
         var equipped = EmptyEquipped();
@@ -302,8 +305,64 @@ public class EquipmentSetsTests
 
         var plan = EquipmentSets.Plan(set, equipped, inventory);
 
-        Assert.Empty(plan.Commands);
+        Assert.Equal(
+            new[] { new ApplyCommand(11, ApplyCommandKind.Unequip) },
+            plan.Commands);
         Assert.Contains("RightGhost", plan.MissingNames);
+    }
+
+    [Fact]
+    public void Plan_SlotNotInSet_OccupiedSlotUnequipped()
+    {
+        var set = Set(Entry(5, "Steel Sword", "Steel Sword"));
+        var equipped = EmptyEquipped();
+        equipped[0] = EquippedSlot(0, "Old Helm");
+        equipped[5] = EquippedSlot(5, "Steel Sword");
+        var inventory = EmptyInventory();
+
+        var plan = EquipmentSets.Plan(set, equipped, inventory);
+
+        Assert.Equal(
+            new[] { new ApplyCommand(0, ApplyCommandKind.Unequip) },
+            plan.Commands);
+        Assert.Empty(plan.MissingNames);
+    }
+
+    [Fact]
+    public void Plan_SlotNotInSet_EmptySlotEmitsNoUnequip()
+    {
+        var set = Set(Entry(5, "Steel Sword", "Steel Sword"));
+        var equipped = EmptyEquipped();
+        equipped[5] = EquippedSlot(5, "Steel Sword");
+        var inventory = EmptyInventory();
+
+        var plan = EquipmentSets.Plan(set, equipped, inventory);
+
+        Assert.Empty(plan.Commands);
+        Assert.Empty(plan.MissingNames);
+    }
+
+    [Fact]
+    public void Plan_UnequipsEmitBeforeEquips()
+    {
+        var set = Set(Entry(5, "New Sword", "New Sword"));
+        var equipped = EmptyEquipped();
+        equipped[0] = EquippedSlot(0, "Old Helm");
+        equipped[1] = EquippedSlot(1, "Old Shield");
+        var inventory = EmptyInventory();
+        inventory[3] = InventorySlot(3, "New Sword");
+
+        var plan = EquipmentSets.Plan(set, equipped, inventory);
+
+        Assert.Equal(
+            new[]
+            {
+                new ApplyCommand(0, ApplyCommandKind.Unequip),
+                new ApplyCommand(1, ApplyCommandKind.Unequip),
+                new ApplyCommand(3, ApplyCommandKind.Equip),
+            },
+            plan.Commands);
+        Assert.Empty(plan.MissingNames);
     }
 
     [Fact]
