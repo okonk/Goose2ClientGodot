@@ -1704,7 +1704,13 @@ public sealed class CustomAssetSheet
         "rose-sword-up-walk-1.png", "rose-sword-up-walk-2.png", "rose-sword-up-walk-3.png", "rose-sword-up-walk-4.png", "rose-sword-up-walk-5.png", "rose-sword-up-attack-1.png", "rose-sword-up-attack-2.png",
     ]), columns: 7);
 
-    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand];
+    public static readonly CustomAssetSheet StoneStatues = new(30028, 32, 32, isTileSheet: true, Numbered(
+    [
+        "statue-stone-flame.png",
+        "statue-stone-imp.png",
+    ]));
+
+    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues];
 
     private readonly (int Graphic, string? FileName)[] _graphics;
 
