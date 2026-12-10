@@ -1710,7 +1710,45 @@ public sealed class CustomAssetSheet
         "statue-stone-imp.png",
     ]));
 
-    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues];
+    public static readonly CustomAssetSheet SnowGround = new(30029, 32, 32, isTileSheet: true, Numbered(
+    [
+        "snow-edge-tl-1.png", "snow-edge-t-1.png", "snow-edge-tr-1.png", "snow-edge-inner-br-1.png", "snow-edge-inner-bl-1.png", "snow-edge-tl-2.png", "snow-edge-t-2.png", "snow-edge-tr-2.png", "snow-edge-inner-br-2.png", "snow-edge-inner-bl-2.png",
+        "snow-edge-l-1.png", "snow-edge-c-1.png", "snow-edge-r-1.png", "snow-edge-inner-tr-1.png", "snow-edge-inner-tl-1.png", "snow-edge-l-2.png", "snow-edge-c-2.png", "snow-edge-r-2.png", "snow-edge-inner-tr-2.png", "snow-edge-inner-tl-2.png",
+        "snow-edge-bl-1.png", "snow-edge-b-1.png", "snow-edge-br-1.png", "snow-edge-diag-tl-br-1.png", "snow-edge-diag-tr-bl-1.png", "snow-edge-bl-2.png", "snow-edge-b-2.png", "snow-edge-br-2.png", "snow-edge-diag-tl-br-2.png", "snow-edge-diag-tr-bl-2.png",
+        "snow-edge-tl-3.png", "snow-edge-t-3.png", "snow-edge-tr-3.png", "snow-edge-inner-br-3.png", "snow-edge-inner-bl-3.png", "snow-dusting-1.png", "snow-dusting-2.png", "snow-dusting-3.png", null, null,
+        "snow-edge-l-3.png", "snow-edge-c-3.png", "snow-edge-r-3.png", "snow-edge-inner-tr-3.png", "snow-edge-inner-tl-3.png", "snow-patchy-1.png", "snow-patchy-2.png", "snow-patchy-3.png", null, null,
+        "snow-edge-bl-3.png", "snow-edge-b-3.png", "snow-edge-br-3.png", "snow-edge-diag-tl-br-3.png", "snow-edge-diag-tr-bl-3.png", "snow-mostly-1.png", "snow-mostly-2.png", "snow-mostly-3.png", null, null,
+        "snow-grass-dusting-1.png", "snow-grass-dusting-2.png", "snow-grass-dusting-3.png", "snow-grass-patchy-1.png", "snow-grass-patchy-2.png", "snow-grass-patchy-3.png", "snow-grass-mostly-1.png", "snow-grass-mostly-2.png", "snow-grass-mostly-3.png", null,
+        "snow-cobble-dusting-1.png", "snow-cobble-dusting-2.png", "snow-cobble-dusting-3.png", "snow-cobble-patchy-1.png", "snow-cobble-patchy-2.png", "snow-cobble-patchy-3.png", "snow-cobble-mostly-1.png", "snow-cobble-mostly-2.png", "snow-cobble-mostly-3.png", null,
+        "snow-dirt-dusting-1.png", "snow-dirt-dusting-2.png", "snow-dirt-dusting-3.png", "snow-dirt-patchy-1.png", "snow-dirt-patchy-2.png", "snow-dirt-patchy-3.png", "snow-dirt-mostly-1.png", "snow-dirt-mostly-2.png", "snow-dirt-mostly-3.png", null,
+    ]), columns: 10);
+
+    public static readonly CustomAssetSheet SnowProps = new(30030, 32, 32, isTileSheet: true, Numbered(
+    [
+        "snow-roof-top-60.png", "snow-roof-top-61.png", "snow-roof-top-62.png", "snow-roof-top-50.png", "snow-roof-top-51.png", null, null, null, null, null,
+        "snow-roof-tl.png", "snow-roof-t.png", "snow-roof-tr.png", "snow-roof-c-2.png", "snow-roof-c-3.png", "snow-roof-c-4.png", "snow-roof-c-5.png", "snow-roof-c-6.png", null, null,
+        "snow-roof-l.png", "snow-roof-c.png", "snow-roof-r.png", "snow-roof-t-2.png", "snow-roof-b-2.png", "snow-roof-l-2.png", "snow-roof-r-2.png", null, null, null,
+        "snow-roof-bl.png", "snow-roof-b.png", "snow-roof-br.png", null, null, null, null, null, null, null,
+        "snow-barrel-light.png", "snow-barrel-medium.png", "snow-barrel-heavy.png", "snow-tub-light.png", "snow-tub-medium.png", "snow-tub-heavy.png", null, null, null, null,
+        "snow-fence-light-2.png", "snow-fence-light-3.png", "snow-fence-light-12.png", "snow-fence-light-13.png", "snow-fence-light-14.png", "snow-fence-light-15.png", "snow-fence-light-16.png", null, null, null,
+        "snow-fence-medium-2.png", "snow-fence-medium-3.png", "snow-fence-medium-12.png", "snow-fence-medium-13.png", "snow-fence-medium-14.png", "snow-fence-medium-15.png", "snow-fence-medium-16.png", null, null, null,
+        "snow-fence-heavy-2.png", "snow-fence-heavy-3.png", "snow-fence-heavy-12.png", "snow-fence-heavy-13.png", "snow-fence-heavy-14.png", "snow-fence-heavy-15.png", "snow-fence-heavy-16.png", null, null, null,
+    ]), columns: 10);
+
+    public static readonly CustomAssetSheet SnowTrees = new(30031, 160, 160, isTileSheet: true, Numbered(
+    [
+        "snow-tree-850424-light.png", "snow-tree-850424-medium.png", "snow-tree-850424-heavy.png",
+        "snow-tree-850425-light.png", "snow-tree-850425-medium.png", "snow-tree-850425-heavy.png",
+        "snow-tree-850426-light.png", "snow-tree-850426-medium.png", "snow-tree-850426-heavy.png",
+        "snow-tree-850427-light.png", "snow-tree-850427-medium.png", "snow-tree-850427-heavy.png",
+        "snow-tree-850428-light.png", "snow-tree-850428-medium.png", "snow-tree-850428-heavy.png",
+        "snow-tree-850429-light.png", "snow-tree-850429-medium.png", "snow-tree-850429-heavy.png",
+        "snow-tree-850430-light.png", "snow-tree-850430-medium.png", "snow-tree-850430-heavy.png",
+        "snow-tree-850431-light.png", "snow-tree-850431-medium.png", "snow-tree-850431-heavy.png",
+        "snow-bonsai-light.png", "snow-bonsai-medium.png", "snow-bonsai-heavy.png",
+    ]), columns: 3);
+
+    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees];
 
     private readonly (int Graphic, string? FileName)[] _graphics;
 
