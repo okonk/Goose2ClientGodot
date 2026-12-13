@@ -41,6 +41,7 @@ public partial class ChatWindow : BaseWindow
     private readonly Dictionary<string, Action<string, string?>> _commandHandlers = new();
     private readonly List<string> _inputHistory = new();
     private int _historyIndex = 0;
+    private readonly XpTracker _xpTracker = new();
 
     public override void _Ready()
     {
@@ -81,6 +82,7 @@ public partial class ChatWindow : BaseWindow
         GameManager.Instance.PacketManager.Listen<ServerMessagePacket>(OnServerMessage);
         GameManager.Instance.PacketManager.Listen<TellPacket>(OnTell);
         GameManager.Instance.PacketManager.Listen<NoticePacket>(OnNotice);
+        GameManager.Instance.PacketManager.Listen<ExperienceBarPacket>(OnExperienceBar);
         _listenersRegistered = true;
 
         // Input signals
@@ -101,6 +103,7 @@ public partial class ChatWindow : BaseWindow
         // Command handlers
         _commandHandlers["/quit"] = OnQuitCommand;
         _commandHandlers["/hairdye"] = OnHairdyeCommand;
+        _commandHandlers["/xp"] = OnXpCommand;
 
         var applier = UiScaleApplier.Instance!;
         applier.ApplyFontSize(_chatLog, 12, new StringName("normal_font_size"));
@@ -120,6 +123,7 @@ public partial class ChatWindow : BaseWindow
         GameManager.Instance.PacketManager.Remove<ServerMessagePacket>(OnServerMessage);
         GameManager.Instance.PacketManager.Remove<TellPacket>(OnTell);
         GameManager.Instance.PacketManager.Remove<NoticePacket>(OnNotice);
+        GameManager.Instance.PacketManager.Remove<ExperienceBarPacket>(OnExperienceBar);
     }
 
     private void OnChat(object o)
@@ -154,6 +158,12 @@ public partial class ChatWindow : BaseWindow
     {
         var p = (NoticePacket)o;
         _log.AddNotice(p.Text, p.Type);
+    }
+
+    private void OnExperienceBar(object o)
+    {
+        var p = (ExperienceBarPacket)o;
+        _xpTracker.Observe(p.Experience, p.ExperienceSold);
     }
 
     private void OnCharacterUpdated(Character.Character c)
@@ -431,5 +441,10 @@ public partial class ChatWindow : BaseWindow
             return;
         }
         GameManager.Instance.NetworkClient.Command($"{command} {arguments}");
+    }
+
+    private void OnXpCommand(string command, string? arguments)
+    {
+        AddChatLine(_xpTracker.Command(arguments, DateTime.UtcNow), ChatType.Server);
     }
 }
