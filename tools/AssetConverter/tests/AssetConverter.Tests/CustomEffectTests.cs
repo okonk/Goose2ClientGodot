@@ -63,13 +63,30 @@ public class CustomEffectTests
     }
 
     [Fact]
+    public void MagmaRoar_PlaysTheTauntFramesRecolouredRedAtTheTauntSpeed()
+    {
+        var anim = CustomEffect.MagmaRoar.BuildAnimation();
+
+        Assert.Equal(900004, CustomEffect.MagmaRoar.Id);
+        Assert.Equal("900004", anim.Name);
+        Assert.Equal(8f, anim.Speed);
+        Assert.Equal(Enumerable.Range(1, 4), anim.Frames.Select(f => f.Frame.Index));
+        Assert.Equal(Enumerable.Range(0, 4).Select(i => i * 48), anim.Frames.Select(f => f.Frame.X));
+        Assert.All(anim.Frames, f =>
+        {
+            Assert.Equal("res://Assets/Sprites/sheets/30032.png", f.TexturePath);
+            Assert.Equal((0, 48, 48), (f.Frame.Y, f.Frame.W, f.Frame.H));
+        });
+    }
+
+    [Fact]
     public void WriteAll_WritesEffectSpriteFrames()
     {
         string root = Path.Combine(Path.GetTempPath(), $"custom-effect-{Guid.NewGuid():N}");
 
         try
         {
-            Assert.Equal(3, CustomEffect.WriteAll(root));
+            Assert.Equal(4, CustomEffect.WriteAll(root));
 
             string tres = File.ReadAllText(Path.Combine(root, "Assets", "Sprites", "Effects", "900001", "animations.tres"));
             Assert.Contains("path=\"res://Assets/Sprites/sheets/30022.png\"", tres);

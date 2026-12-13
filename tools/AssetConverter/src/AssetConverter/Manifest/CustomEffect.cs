@@ -10,8 +10,9 @@ public sealed class CustomEffect
     public static readonly CustomEffect BossTarget = new(IdBase + 1, CustomAssetSheet.BossTarget, fps: 12);
     public static readonly CustomEffect Shield = new(IdBase + 2, CustomAssetSheet.Shield, fps: 12);
     public static readonly CustomEffect SafeTarget = new(IdBase + 3, CustomAssetSheet.SafeTarget, fps: 12);
+    public static readonly CustomEffect MagmaRoar = new(IdBase + 4, CustomAssetSheet.MagmaRoar, fps: 8);
 
-    public static readonly IReadOnlyList<CustomEffect> All = [BossTarget, Shield, SafeTarget];
+    public static readonly IReadOnlyList<CustomEffect> All = [BossTarget, Shield, SafeTarget, MagmaRoar];
 
     private CustomEffect(int id, CustomAssetSheet sheet, float fps)
     {

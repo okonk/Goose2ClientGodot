@@ -1748,7 +1748,15 @@ public sealed class CustomAssetSheet
         "snow-bonsai-light.png", "snow-bonsai-medium.png", "snow-bonsai-heavy.png",
     ]), columns: 3);
 
-    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees];
+    public static readonly CustomAssetSheet MagmaRoar = new(30032, 48, 48, isTileSheet: false, Numbered(
+    [
+        "magma-roar-01.png",
+        "magma-roar-02.png",
+        "magma-roar-03.png",
+        "magma-roar-04.png",
+    ]));
+
+    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees, MagmaRoar];
 
     private readonly (int Graphic, string? FileName)[] _graphics;
 
