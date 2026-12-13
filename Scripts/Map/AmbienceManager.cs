@@ -20,7 +20,8 @@ public partial class AmbienceManager : Node2D
     public event Action? WeatherChanged;
     internal CanvasModulate TintNode { get; private set; } = null!;
 
-    internal GpuParticles2D? _rain, _snow;
+    internal GpuParticles2D? _rain;
+    internal SnowEffect? _snow;
     private GpuParticles2D? _storm;
     internal ColorRect? _fog;
     private ColorRect? _flash;
@@ -29,6 +30,8 @@ public partial class AmbienceManager : Node2D
     private const float LightningMinInterval = 5f;
     private const float LightningMaxInterval = 15f;
     private static Texture2D? _particleTexture;
+    private static readonly Color FogHaze = new(0.5f, 0.5f, 0.5f);
+    private static readonly Color SnowHaze = new(0.9f, 0.93f, 1f);
 
     public override void _Ready()
     {
@@ -67,7 +70,9 @@ public partial class AmbienceManager : Node2D
     {
         var size = GetViewport().GetVisibleRect().Size;
         _rain = CreateWeatherParticles(camera, "Rain", 800f, new Color(0.63f, 0.77f, 1f, 0.7f), size);
-        _snow = CreateWeatherParticles(camera, "Snow", 150f, new Color(1f, 1f, 1f, 0.8f), size);
+        _snow = new SnowEffect { Name = "Snow" };
+        camera.AddChild(_snow);
+        _snow.Setup(size);
         _storm = CreateWeatherParticles(camera, "Storm", 1200f, new Color(0.5f, 0.6f, 0.8f, 0.8f), size);
 
         var layer = new CanvasLayer { Layer = 100 };
@@ -149,7 +154,9 @@ public partial class AmbienceManager : Node2D
         if (_fog == null) return;
         _weatherTween?.Kill();
         _weatherTween = CreateTween();
-        _weatherTween.TweenProperty(_fog, "color:a", weather == WeatherType.Fog ? 0.3f : 0f, 2.0f);
+        var haze = weather == WeatherType.Snow ? SnowHaze : FogHaze;
+        _fog.Color = new Color(haze, _fog.Color.A);
+        _weatherTween.TweenProperty(_fog, "color:a", weather switch { WeatherType.Fog => 0.3f, WeatherType.Snow => 0.07f, _ => 0f }, 2.0f);
 
         var rain = _rain!;
         var snow = _snow!;
