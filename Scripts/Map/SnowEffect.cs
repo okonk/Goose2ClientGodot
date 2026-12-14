@@ -4,13 +4,13 @@ namespace Goose2Client.Map;
 
 public partial class SnowEffect : Node2D
 {
-    private readonly record struct Layer(string Name, int Amount, float Speed, float Alpha, bool ScreenSpace, float Sway, string[] Flakes);
+    private readonly record struct Layer(string Name, int Amount, float Speed, float Alpha, float Sway, string[] Flakes);
 
     private static readonly Layer[] Layers =
     [
-        new("Far", 260, 20f, 0.7f, true, 5f, [Dot]),
-        new("Mid", 200, 34f, 0.9f, false, 9f, [Dot, Plus, Blob]),
-        new("Near", 60, 55f, 1f, false, 14f, [Blob, Star, BigStar, BigBlob]),
+        new("Far", 260, 20f, 0.7f, 5f, [Dot]),
+        new("Mid", 200, 34f, 0.9f, 9f, [Dot, Plus, Blob]),
+        new("Near", 60, 55f, 1f, 14f, [Blob, Star, BigStar, BigBlob]),
     ];
 
     private const string Dot = "##\n##";
@@ -126,7 +126,7 @@ public partial class SnowEffect : Node2D
             Amount = Mathf.Max(1, Mathf.RoundToInt(layer.Amount * viewSize.X * viewSize.Y / BaseArea)),
             Lifetime = lifetime,
             Preprocess = lifetime,
-            LocalCoords = layer.ScreenSpace,
+            LocalCoords = false,
             VisibilityRect = new Rect2(-viewSize.X - drift, -64, viewSize.X * 2 + drift * 2, viewSize.Y + 256),
             Texture = CreateFlakeStrip(layer.Flakes),
             Material = FlakeMaterial(layer.Flakes.Length),
