@@ -17,6 +17,22 @@ public class CustomPartTests
     }
 
     [Fact]
+    public void ChristmasTrees_AreBodies20001To20005LoopingEveryFrameSlowly()
+    {
+        CustomPart[] trees = [CustomPart.ChristmasTree1, CustomPart.ChristmasTree2, CustomPart.ChristmasTree3, CustomPart.ChristmasTree4, CustomPart.ChristmasTree5];
+        for (int stage = 1; stage <= trees.Length; stage++)
+        {
+            var resource = trees[stage - 1].BuildResource();
+            int frames = stage == 1 ? 1 : 3;
+            Assert.Equal((AnimationType.Body, 20000 + stage, 30035 + stage), (resource.Type, resource.Id, trees[stage - 1].Sheet.SheetNumber));
+            var idle = Assert.Single(resource.Animations, a => a.Name == "idle-down");
+            Assert.Equal(Enumerable.Range(1, frames), idle.Frames.Select(f => f.Frame.Index));
+            Assert.Equal(CustomPart.ChristmasTreeFps, idle.Speed);
+        }
+        Assert.Equal(8f, Assert.Single(CustomPart.RuneTable.BuildResource().Animations, a => a.Name == "idle-down").Speed);
+    }
+
+    [Fact]
     public void RoseSword_BuildsOneHandWeaponClipsFromSheetRows()
     {
         var resource = CustomPart.RoseSword.BuildResource();

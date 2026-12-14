@@ -159,7 +159,7 @@ public class CustomAssetSheetTests
     [Fact]
     public void TileSheetNumbers_ExcludeIcons()
     {
-        Assert.Equal(new[] { 30001, 30002, 30003, 30004, 30005, 30006, 30007, 30008, 30009, 30010, 30011, 30012, 30013, 30014, 30015, 30018, 30019, 30020, 30021, 30024, 30028, 30029, 30030, 30031 }, CustomAssetSheet.TileSheetNumbers);
+        Assert.Equal(new[] { 30001, 30002, 30003, 30004, 30005, 30006, 30007, 30008, 30009, 30010, 30011, 30012, 30013, 30014, 30015, 30018, 30019, 30020, 30021, 30024, 30028, 30029, 30030, 30031, 30033, 30034, 30035 }, CustomAssetSheet.TileSheetNumbers);
         Assert.False(CustomAssetSheet.Icons.IsTileSheet);
     }
 

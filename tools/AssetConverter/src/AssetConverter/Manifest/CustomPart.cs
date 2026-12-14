@@ -12,24 +12,34 @@ public sealed class CustomPart
 
     public static readonly CustomPart RoseSword = new(AnimationType.Hand, 10061, CustomAssetSheet.RoseSwordHand, RoseSwordClips);
 
-    public static readonly IReadOnlyList<CustomPart> All = [RuneTable, RoseSword];
+    public const float ChristmasTreeFps = 2.5f;
+
+    public static readonly CustomPart ChristmasTree1 = new(AnimationType.Body, 20001, CustomAssetSheet.ChristmasTree1Body, RuneTableClips, ChristmasTreeFps);
+    public static readonly CustomPart ChristmasTree2 = new(AnimationType.Body, 20002, CustomAssetSheet.ChristmasTree2Body, RuneTableClips, ChristmasTreeFps);
+    public static readonly CustomPart ChristmasTree3 = new(AnimationType.Body, 20003, CustomAssetSheet.ChristmasTree3Body, RuneTableClips, ChristmasTreeFps);
+    public static readonly CustomPart ChristmasTree4 = new(AnimationType.Body, 20004, CustomAssetSheet.ChristmasTree4Body, RuneTableClips, ChristmasTreeFps);
+    public static readonly CustomPart ChristmasTree5 = new(AnimationType.Body, 20005, CustomAssetSheet.ChristmasTree5Body, RuneTableClips, ChristmasTreeFps);
+
+    public static readonly IReadOnlyList<CustomPart> All = [RuneTable, RoseSword, ChristmasTree1, ChristmasTree2, ChristmasTree3, ChristmasTree4, ChristmasTree5];
 
     private static readonly string[] BodyClipBases = ["idle", "idle-no-equip", "idle-equip", "walk", "walk-no-equip", "walk-equip"];
 
     private readonly Func<CustomPart, IEnumerable<(string Clip, AnimationDirection Direction, int[] Graphics)>> _clips;
 
     private CustomPart(AnimationType type, int id, CustomAssetSheet sheet,
-        Func<CustomPart, IEnumerable<(string Clip, AnimationDirection Direction, int[] Graphics)>> clips)
+        Func<CustomPart, IEnumerable<(string Clip, AnimationDirection Direction, int[] Graphics)>> clips, float fps = 8f)
     {
         Type = type;
         Id = id;
         Sheet = sheet;
         _clips = clips;
+        Fps = fps;
     }
 
     public AnimationType Type { get; }
     public int Id { get; }
     public CustomAssetSheet Sheet { get; }
+    public float Fps { get; }
 
     private static IEnumerable<(string, AnimationDirection, int[])> RuneTableClips(CustomPart part)
     {
@@ -59,7 +69,8 @@ public sealed class CustomPart
         var animations = _clips(this)
             .Select(c => new SpriteFramesAnimationSpec(
                 $"{c.Clip}-{AnimationNaming.DirectionName(c.Direction)}",
-                c.Graphics.Select(g => new SpriteFrameSpec(Sheet.SheetNumber, texturePath, Sheet.CreateFrame(g))).ToList()))
+                c.Graphics.Select(g => new SpriteFrameSpec(Sheet.SheetNumber, texturePath, Sheet.CreateFrame(g))).ToList(),
+                Speed: Fps))
             .ToList();
 
         string key = $"{Type}-{Id}";
