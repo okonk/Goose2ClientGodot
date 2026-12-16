@@ -1762,6 +1762,9 @@ public sealed class CustomAssetSheet
         "xmas-present-blue.png", "xmas-toy-blocks.png", "xmas-toy-car.png", "xmas-teddy-bear.png", "xmas-crate-open.png", "xmas-stocking-red.png", "xmas-stocking-green.png", "xmas-lights-a.png", "xmas-lights-b.png", "xmas-santa-figurine.png",
         "xmas-snow-globe.png", "xmas-paint-pots.png", "xmas-toy-parts.png", "xmas-nightcap-pegs.png", "xmas-gift-tags.png", "xmas-wreath.png", "xmas-garland.png", "xmas-mistletoe.png", "xmas-birch-switches.png", "xmas-coal-pile.png",
         "xmas-torn-present.png", "xmas-dark-icicles.png", "xmas-cave-icicles.png", "xmas-small-drift.png",
+        "xmas-elf-skull.png", "xmas-broken-teddy.png", "xmas-broken-toy-car.png", "xmas-broken-drum.png", "xmas-tabletop-tree.png",
+        "xmas-blood-splat.png", "xmas-blood-trail.png", "xmas-gnawed-bone.png", "xmas-bone-scatter.png", "xmas-bloody-cleaver.png", "xmas-spilt-grog.png", "xmas-goblin-rubbish.png", "xmas-horned-skull.png",
+        "xmas-frost-wall-right.png", "xmas-frost-wall.png", "xmas-frost-wall-left.png", "xmas-frost-floor.png", "xmas-frost-rock.png", "xmas-goblin-tracks-n.png", "xmas-goblin-tracks-e.png", "xmas-goblin-tracks-ne.png", "xmas-goblin-tracks-nw.png", "xmas-bear-tracks.png", "xmas-drag-marks.png", "xmas-torn-sack.png", "xmas-buried-present.png", "xmas-claw-marks.png", "xmas-boarded-window.png", "xmas-scorch-mark.png", "xmas-broken-lantern.png", "xmas-icing-trim.png", "xmas-gumdrop-bush.png", "xmas-peppermint-stone.png", "xmas-candy-tray.png", "xmas-bauble-stand.png", "xmas-mittens-line.png", "xmas-cocoa-pot.png",
     ]), columns: 10);
 
     public static readonly CustomAssetSheet ChristmasProps = new(30034, 64, 64, isTileSheet: true, Numbered(
@@ -1770,13 +1773,24 @@ public sealed class CustomAssetSheet
         "xmas-present-sack.png", "xmas-letters-mailbox.png", "xmas-naughty-list-lectern.png", "xmas-santa-s-desk.png", "xmas-workbench.png", "xmas-nutcracker.png", "xmas-toy-shelf.png", "xmas-bunk-bed.png", "xmas-wardrobe.png", "xmas-ribbon-rack.png",
         "xmas-wrapping-table.png", "xmas-fireplace.png", "xmas-globe.png", "xmas-armchair.png", "xmas-candy-banner.png", "xmas-wall-chains.png", "xmas-coal-heap.png", "xmas-frozen-elf.png", "xmas-signpost.png", "xmas-snow-drift.png",
         "xmas-stolen-loot.png", "xmas-goblin-banner.png", "xmas-weapon-rack.png", "xmas-stewpot.png", "xmas-santa-girl-closed.png", "xmas-santa-girl-open.png", "xmas-keep-out-sign.png", "xmas-coal-crate-blonde.png",
+        "xmas-bunk-bed-blue.png", "xmas-dead-elf.png", "xmas-dead-elf-red.png", "xmas-elf-bones.png", "xmas-broken-nutcracker.png", "xmas-broken-toys-pile.png",
+        "xmas-potted-tree.png", "xmas-tree-with-presents.png", "xmas-toppled-tree.png", "xmas-broken-toy-train.png",
+        "xmas-skull-pike.png", "xmas-bone-totem.png", "xmas-skull-pile.png", "xmas-butcher-block.png", "xmas-meat-rack.png", "xmas-hide-rack.png", "xmas-blood-pool.png", "xmas-carcass.png", "xmas-bloody-sack.png",
+        "xmas-smashed-door.png", "xmas-spilled-presents.png", "xmas-feed-trough.png", "xmas-gingerbread-sign.png", "xmas-snowbank.png",
     ]), columns: 10);
+
+    public static readonly CustomAssetSheet GoblinTents = new(30041, 248, 212, isTileSheet: true, Numbered(
+    [
+        "xmas-goblin-tent-a.png", "xmas-goblin-tent-b.png", "xmas-goblin-tent-c.png",
+        "xmas-warchief-tent.png", "xmas-ice-arch.png",
+    ]), columns: 3);
 
     public static readonly CustomAssetSheet ChristmasLarge = new(30035, 160, 96, isTileSheet: true, Numbered(
     [
         "xmas-conveyor-crane.png", "xmas-workshop-sign.png", "xmas-iron-cage.png", "xmas-caged-elf.png",
         "xmas-broken-cart.png", "xmas-boardroom-table.png", "xmas-boardroom-table-festive.png", "xmas-boardroom-table-short.png",
         "xmas-naughty-list.png", "xmas-naughty-list-blank.png", "xmas-naughty-list-all-blonde.png",
+        "xmas-frozen-door.png", "xmas-krampus-throne.png", "xmas-sleigh.png", "xmas-ice-cave-mouth.png", "xmas-bear-den-mouth.png", "xmas-lake-island.png",
     ]), columns: 4);
 
     public static readonly CustomAssetSheet ChristmasTree1Body = new(30036, 90, 116, isTileSheet: false, Numbered(
@@ -1812,7 +1826,7 @@ public sealed class CustomAssetSheet
         "body-xmas-tree-5-3.png",
     ]));
 
-    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees, MagmaRoar, ChristmasSmall, ChristmasProps, ChristmasLarge, ChristmasTree1Body, ChristmasTree2Body, ChristmasTree3Body, ChristmasTree4Body, ChristmasTree5Body];
+    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees, MagmaRoar, ChristmasSmall, ChristmasProps, ChristmasLarge, ChristmasTree1Body, ChristmasTree2Body, ChristmasTree3Body, ChristmasTree4Body, ChristmasTree5Body, GoblinTents];
 
     private readonly (int Graphic, string? FileName)[] _graphics;
 
