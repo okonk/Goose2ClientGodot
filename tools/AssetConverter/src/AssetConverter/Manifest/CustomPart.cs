@@ -20,7 +20,11 @@ public sealed class CustomPart
     public static readonly CustomPart ChristmasTree4 = new(AnimationType.Body, 20004, CustomAssetSheet.ChristmasTree4Body, RuneTableClips, ChristmasTreeFps);
     public static readonly CustomPart ChristmasTree5 = new(AnimationType.Body, 20005, CustomAssetSheet.ChristmasTree5Body, RuneTableClips, ChristmasTreeFps);
 
-    public static readonly IReadOnlyList<CustomPart> All = [RuneTable, RoseSword, ChristmasTree1, ChristmasTree2, ChristmasTree3, ChristmasTree4, ChristmasTree5];
+    public static readonly CustomPart HouseTree = new(AnimationType.Body, 20006, CustomAssetSheet.HouseTreeBody, RuneTableClips);
+    public static readonly CustomPart HouseTreeDamaged = new(AnimationType.Body, 20007, CustomAssetSheet.HouseTreeDamagedBody, RuneTableClips);
+    public static readonly CustomPart HouseTreeWrecked = new(AnimationType.Body, 20008, CustomAssetSheet.HouseTreeWreckedBody, RuneTableClips);
+
+    public static readonly IReadOnlyList<CustomPart> All = [RuneTable, RoseSword, ChristmasTree1, ChristmasTree2, ChristmasTree3, ChristmasTree4, ChristmasTree5, HouseTree, HouseTreeDamaged, HouseTreeWrecked];
 
     private static readonly string[] BodyClipBases = ["idle", "idle-no-equip", "idle-equip", "walk", "walk-no-equip", "walk-equip"];
 

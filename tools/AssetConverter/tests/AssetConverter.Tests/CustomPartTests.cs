@@ -33,6 +33,20 @@ public class CustomPartTests
     }
 
     [Fact]
+    public void HouseTrees_AreSingleFrameBodies20006To20008On64x64Sheets()
+    {
+        CustomPart[] trees = [CustomPart.HouseTree, CustomPart.HouseTreeDamaged, CustomPart.HouseTreeWrecked];
+        for (int i = 0; i < trees.Length; i++)
+        {
+            var resource = trees[i].BuildResource();
+            Assert.Equal((AnimationType.Body, 20006 + i, 30042 + i), (resource.Type, resource.Id, trees[i].Sheet.SheetNumber));
+            var idle = Assert.Single(resource.Animations, a => a.Name == "idle-down");
+            var frame = Assert.Single(idle.Frames).Frame;
+            Assert.Equal((64, 64), (frame.W, frame.H));
+        }
+    }
+
+    [Fact]
     public void RoseSword_BuildsOneHandWeaponClipsFromSheetRows()
     {
         var resource = CustomPart.RoseSword.BuildResource();
