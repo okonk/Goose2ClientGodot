@@ -29,6 +29,7 @@
       <MenuItem x:Name="ViewMenu" Header="_View">
         <MenuItem x:Name="GridMenuItem" Header="Grid" ToggleType="CheckBox" IsChecked="{Binding ShowGrid, Mode=TwoWay}" />
         <MenuItem x:Name="BlockedMenuItem" Header="Blocked" ToggleType="CheckBox" IsChecked="{Binding ShowBlocked, Mode=TwoWay}" />
+        <MenuItem x:Name="NightPreviewMenuItem" Header="Night preview" ToggleType="CheckBox" IsChecked="{Binding NightPreview, Mode=TwoWay}" />
         <Separator />
         <MenuItem x:Name="ThemeMenuItem" Header="_Theme">
           <MenuItem x:Name="DarkThemeMenuItem" Header="Dark" Tag="Dark" ToggleType="Radio" GroupName="EditorTheme" Click="OnThemeSelected" />
@@ -173,6 +174,7 @@
             <ToggleButton x:Name="TerrainTool" Classes="tool" Tag="Terrain" Content="{StaticResource IconTerrain}" ToolTip.Tip="Terrain (T)" Checked="OnToolChecked" Unchecked="OnToolUnchecked" />
             <Rectangle Classes="toolSeparator" />
             <ToggleButton x:Name="BlockedTool" Classes="tool" Tag="Blocked" Content="{StaticResource IconBlocked}" ToolTip.Tip="Blocked (X)" Checked="OnToolChecked" Unchecked="OnToolUnchecked" />
+            <ToggleButton x:Name="LightTool" Classes="tool" Tag="Light" Content="{StaticResource IconLight}" ToolTip.Tip="Light (L)" Checked="OnToolChecked" Unchecked="OnToolUnchecked" />
             <Rectangle Classes="toolSeparator" />
             <ToggleButton x:Name="SpawnTool" Classes="tool" Tag="Spawn" Content="{StaticResource IconSpawn}" ToolTip.Tip="Spawn" Checked="OnGameToolChecked" Unchecked="OnGameToolUnchecked" />
             <ToggleButton x:Name="WarpTool" Classes="tool" Tag="Warp" Content="{StaticResource IconWarp}" ToolTip.Tip="Warp" Checked="OnGameToolChecked" Unchecked="OnGameToolUnchecked" />
@@ -213,11 +215,18 @@
                       Checked="OnLayerVisibilityChanged" Unchecked="OnLayerVisibilityChanged" />
           </Grid>
         </Border>
-        <Border x:Name="Layer4Row" Classes="row last" Tag="4" Background="Transparent" PointerPressed="OnLayerRowPressed">
+        <Border x:Name="Layer4Row" Classes="row" Tag="4" Background="Transparent" PointerPressed="OnLayerRowPressed">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock x:Name="Layer4Label" Text="Roof (4)" VerticalAlignment="Center" />
             <CheckBox x:Name="Layer4VisibleCheck" Tag="4" Grid.Column="1" VerticalAlignment="Center"
                       Checked="OnLayerVisibilityChanged" Unchecked="OnLayerVisibilityChanged" />
+          </Grid>
+        </Border>
+        <Border x:Name="LightsRow" Classes="row last" Background="Transparent" PointerPressed="OnLightsRowPressed">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="LightsLabel" Text="Lights" VerticalAlignment="Center" />
+            <CheckBox x:Name="LightsVisibleCheck" Grid.Column="1" VerticalAlignment="Center" IsChecked="True"
+                      Checked="OnLightsVisibilityChanged" Unchecked="OnLightsVisibilityChanged" />
           </Grid>
         </Border>
         </StackPanel>
@@ -278,6 +287,40 @@
               <TextBox x:Name="WarpDestinationY" Width="58" />
             </StackPanel>
             <Button x:Name="WarpUseSelectedTileButton" Content="Use Selected Tile" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" IsEnabled="False" Click="OnUseSelectedTile" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <StackPanel x:Name="LightProperties" Spacing="0" IsVisible="False">
+        <TextBlock Text="LIGHT" Classes="section" Margin="2,0,0,6" />
+        <Border Classes="card" Padding="10,8">
+          <StackPanel Spacing="8">
+            <TextBlock x:Name="LightModeText" FontSize="11" TextWrapping="Wrap" Text="Placing new lights" />
+            <TextBlock Text="Preset" Classes="muted" FontSize="11" />
+            <ComboBox x:Name="LightPresetCombo" HorizontalAlignment="Stretch" SelectionChanged="OnLightPresetChanged" />
+            <TextBlock Text="Radius" Classes="muted" FontSize="11" />
+            <Grid ColumnDefinitions="*,Auto">
+              <Slider x:Name="LightRadiusSlider" Minimum="16" Maximum="512" VerticalAlignment="Center" />
+              <TextBox x:Name="LightRadiusText" Grid.Column="1" Width="58" Margin="6,0,0,0" />
+            </Grid>
+            <TextBlock Text="Intensity %" Classes="muted" FontSize="11" />
+            <Grid ColumnDefinitions="*,Auto">
+              <Slider x:Name="LightIntensitySlider" Minimum="0" Maximum="100" VerticalAlignment="Center" />
+              <TextBox x:Name="LightIntensityText" Grid.Column="1" Width="58" Margin="6,0,0,0" />
+            </Grid>
+            <TextBlock Text="Colour" Classes="muted" FontSize="11" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Border x:Name="LightColorSwatch" Width="24" Height="24" CornerRadius="3" BorderThickness="1" BorderBrush="#80000000" />
+              <TextBox x:Name="LightColorText" Width="90" />
+            </StackPanel>
+            <WrapPanel x:Name="LightQuickColors" />
+            <TextBlock Text="Flicker %" Classes="muted" FontSize="11" />
+            <Slider x:Name="LightFlickerSlider" Minimum="0" Maximum="100" />
+            <TextBlock Text="Group" Classes="muted" FontSize="11" />
+            <AutoCompleteBox x:Name="LightGroupBox" FilterMode="StartsWith" MinimumPrefixLength="0" Watermark="none" />
+            <CheckBox x:Name="LightNightOnlyCheck" Content="Night only" Click="OnLightFlagClicked" />
+            <CheckBox x:Name="LightStartsOffCheck" Content="Starts off" Click="OnLightFlagClicked" />
+            <TextBlock Text="Preview darkness" Classes="muted" FontSize="11" Margin="0,6,0,0" />
+            <Slider x:Name="LightPreviewDarknessSlider" Minimum="0" Maximum="0.8" />
           </StackPanel>
         </Border>
       </StackPanel>

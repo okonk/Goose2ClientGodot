@@ -16,7 +16,9 @@ public sealed record MapRenderOptions(
     IReadOnlyList<GameDataMarkerInput>? WarpMarkers = null,
     bool PreviewMode = false,
     IReadOnlyList<NpcAppearanceGroup>? NpcPreviews = null,
-    bool ShowNames = false)
+    bool ShowNames = false,
+    IReadOnlyList<LightMarkerInput>? LightMarkers = null,
+    NightPreviewOptions? NightPreview = null)
 {
     public static MapRenderOptions Default { get; } = new(MapLayerVisibility.All, false, false, null, null);
 }
@@ -27,6 +29,10 @@ public readonly record struct GameDataMarkerInput(
     bool Selected,
     string Diagnostic,
     string? Name = null);
+
+public readonly record struct LightMarkerInput(int Index, MapLight Light, bool Selected, bool ShowRing);
+
+public sealed record NightPreviewOptions(IReadOnlyList<MapLight> Lights, double Darkness, uint Tint, double TimeSeconds);
 
 public readonly record struct BlockPreview(MapTileRectangle Rectangle, bool Blocked);
 

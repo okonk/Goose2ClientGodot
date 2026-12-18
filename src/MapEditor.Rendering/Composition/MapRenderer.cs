@@ -93,6 +93,14 @@ public sealed class MapRenderer
             }
         }
 
+        if (options.NightPreview is { } night)
+        {
+            (int width, int height) = NightLightMap.SizeFor(viewport.ViewportSize);
+            uint[] pixels = NightLightMap.Build(night.Lights, viewport.VisibleWorldRect, width, height, night.Darkness, night.Tint, night.TimeSeconds);
+            sink.DrawLightMap(new LightMapDrawOperation(
+                new RenderRect(0, 0, viewport.ViewportSize.Width, viewport.ViewportSize.Height), width, height, pixels));
+        }
+
         if (options.ShowBlocked)
         {
             for (int y = ranges.VisibleCells.MinY; y <= ranges.VisibleCells.MaxY; y++)
@@ -134,6 +142,7 @@ public sealed class MapRenderer
             DrawMarkers(options.SpawnMarkers, GameDataMarkerKind.Spawn, document, viewport, sink, null, options.ShowNames);
         }
         DrawMarkers(options.WarpMarkers, GameDataMarkerKind.Warp, document, viewport, sink, null, options.ShowNames);
+        DrawLightMarkers(options.LightMarkers, viewport, sink);
 
         if (options.SelectedTile is { } selected)
         {
@@ -161,6 +170,35 @@ public sealed class MapRenderer
             DrawRectangleFill(document, viewport, preview.Rectangle,
                 preview.Blocked ? MapRenderPalette.BlockPreviewFill : MapRenderPalette.UnblockPreviewFill,
                 CellOverlayKind.BlockPreview, sink);
+        }
+    }
+
+    private const double LightMarkerScreenRadius = 8;
+
+    private static void DrawLightMarkers(IReadOnlyList<LightMarkerInput>? markers, ViewportTransform viewport, IMapDrawSink sink)
+    {
+        if (markers is null)
+        {
+            return;
+        }
+
+        RenderRect visible = viewport.VisibleWorldRect;
+        foreach (LightMarkerInput marker in markers)
+        {
+            MapLight light = marker.Light;
+            double margin = Math.Max(LightMarkerScreenRadius / viewport.Scale, marker.ShowRing ? light.Radius : 0);
+            if (light.X + margin < visible.X || light.X - margin > visible.X + visible.Width ||
+                light.Y + margin < visible.Y || light.Y - margin > visible.Y + visible.Height)
+            {
+                continue;
+            }
+
+            sink.DrawLightMarker(new LightMarkerDrawOperation(
+                marker.Index,
+                viewport.WorldToScreen(new RenderPoint(light.X, light.Y)),
+                new RenderColor((byte)(light.Color >> 24), (byte)(light.Color >> 16), (byte)(light.Color >> 8), 0xFF),
+                marker.Selected,
+                marker.ShowRing ? light.Radius * viewport.Scale : null));
         }
     }
 

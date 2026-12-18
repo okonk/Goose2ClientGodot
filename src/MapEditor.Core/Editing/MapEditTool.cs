@@ -9,5 +9,6 @@ public enum MapEditTool
     Select,
     MultiSelect,
     FloodFill,
-    Terrain
+    Terrain,
+    Light
 }

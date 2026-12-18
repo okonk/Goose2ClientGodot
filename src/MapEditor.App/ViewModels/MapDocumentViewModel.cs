@@ -26,7 +26,7 @@ internal enum EditorRefresh
 
 internal sealed record TerrainChoice(Guid Id, string Name, TerrainColor Color, TerrainGraphicDefinition? Representative);
 
-internal sealed class MapDocumentViewModel : ViewModelBase, ITerrainDocumentReconciler, IDisposable
+internal sealed partial class MapDocumentViewModel : ViewModelBase, ITerrainDocumentReconciler, IDisposable
 {
     private const string UntitledName = "Untitled";
     private static readonly Delegate[] EmptyDelegates = Array.Empty<Delegate>();
@@ -134,7 +134,7 @@ internal sealed class MapDocumentViewModel : ViewModelBase, ITerrainDocumentReco
         get => _activeTool;
         set
         {
-            if (value < MapEditTool.Pencil || value > MapEditTool.Terrain)
+            if (value < MapEditTool.Pencil || value > MapEditTool.Light)
             {
                 throw new ArgumentOutOfRangeException(nameof(value));
             }
@@ -155,6 +155,7 @@ internal sealed class MapDocumentViewModel : ViewModelBase, ITerrainDocumentReco
                 Refresh(EditorRefresh.Canvas);
             }
 
+            OnActiveToolChanging(value);
             SetField(ref _activeTool, value);
         }
     }
@@ -554,7 +555,7 @@ internal sealed class MapDocumentViewModel : ViewModelBase, ITerrainDocumentReco
             return _clipboard.Current switch
             {
                 { Kind: EditorClipboardKind.Tiles, Tiles: { } clip } => new MapTileRectangle(x, y, clip.Width, clip.Height),
-                { Kind: EditorClipboardKind.Spawn or EditorClipboardKind.Warp } => new MapTileRectangle(x, y, 1, 1),
+                { Kind: EditorClipboardKind.Spawn or EditorClipboardKind.Warp or EditorClipboardKind.Light } => new MapTileRectangle(x, y, 1, 1),
                 _ => null
             };
         }
@@ -582,12 +583,22 @@ internal sealed class MapDocumentViewModel : ViewModelBase, ITerrainDocumentReco
             return;
         }
 
+        if (_activeTool == MapEditTool.Light)
+        {
+            if (SelectedLightValue is { } light)
+            {
+                _clipboard.Current = EditorClipboardPayload.FromLight(light);
+            }
+
+            return;
+        }
+
         if (SelectionRectangle is not { } rect)
         {
             return;
         }
 
-        _clipboard.Current = EditorClipboardPayload.FromTiles(TileClipboard.Capture(_session.Document, _session.SelectedLayers, rect));
+        _clipboard.Current = EditorClipboardPayload.FromTiles(TileClipboard.Capture(_session.Document, _session.SelectedLayers, rect, LightsSelected));
     }
 
     public void CutSelection()
@@ -613,6 +624,13 @@ internal sealed class MapDocumentViewModel : ViewModelBase, ITerrainDocumentReco
                 state.SelectedWarp = null;
                 session.Edits.RemoveWarpAt(warpIndex);
             }
+            return;
+        }
+
+        if (_activeTool == MapEditTool.Light)
+        {
+            CopySelection();
+            RemoveSelectedLight();
             return;
         }
 
@@ -645,14 +663,61 @@ internal sealed class MapDocumentViewModel : ViewModelBase, ITerrainDocumentReco
             patch[layer] = new MapTileLayer[t.Width * t.Height];
         }
 
-        _session.ApplyLayerPatch(t.X, t.Y, t.Width, t.Height, patch);
+        _session.ApplyLayerPatch(t.X, t.Y, t.Width, t.Height, patch, LightsSelected ? LightsOutside(t) : null);
         CancelPasteMode();
         Refresh(EditorRefresh.Canvas | EditorRefresh.Commands | EditorRefresh.Title);
     }
 
+    public EditorClipboardKind? PasteKind => _pasteMode ? _clipboard.Current?.Kind : null;
+
+    public IReadOnlyList<MapLight>? PasteGhostLights
+        => _pasteMode && _clipboard.Current is { Kind: EditorClipboardKind.Tiles, Tiles.Lights: { } lights } && HoverX is { } x && HoverY is { } y
+            ? OffsetLights(lights, x, y)
+            : null;
+
+    public void PasteLightAt(int x, int y)
+    {
+        if (_clipboard.Current is { Kind: EditorClipboardKind.Light, Light: { } light } && Session.Document.ContainsPixel(x, y))
+        {
+            int index = Session.AddLight(light with { X = x, Y = y });
+            AfterLightEdit(index);
+        }
+
+        CancelPasteMode();
+    }
+
+    private List<MapLight> LightsOutside(MapTileRectangle rect)
+    {
+        var kept = new List<MapLight>(_session.Document.Lights.Count);
+        foreach (MapLight light in _session.Document.Lights)
+        {
+            if (!TileClipboard.LightInRect(light, rect))
+            {
+                kept.Add(light);
+            }
+        }
+
+        return kept;
+    }
+
+    private List<MapLight> OffsetLights(IReadOnlyList<MapLight> lights, int tileX, int tileY)
+    {
+        var placed = new List<MapLight>(lights.Count);
+        foreach (MapLight light in lights)
+        {
+            MapLight moved = light with { X = light.X + tileX * MapDocument.TilePixels, Y = light.Y + tileY * MapDocument.TilePixels };
+            if (_session.Document.ContainsPixel(moved.X, moved.Y))
+            {
+                placed.Add(moved);
+            }
+        }
+
+        return placed;
+    }
+
     public void BeginPasteMode()
     {
-        if (_clipboard.Current is { Kind: EditorClipboardKind.Tiles })
+        if (_clipboard.Current is { Kind: EditorClipboardKind.Tiles or EditorClipboardKind.Light })
         {
             PasteMode = true;
             Refresh(EditorRefresh.Canvas);
@@ -741,7 +806,14 @@ internal sealed class MapDocumentViewModel : ViewModelBase, ITerrainDocumentReco
                 sub[targets[i]] = slice;
             }
 
-            _session.ApplyLayerPatch(d.X, d.Y, d.Width, d.Height, sub);
+            List<MapLight>? lights = null;
+            if (clip.Lights is { } clipLights)
+            {
+                lights = LightsOutside(d);
+                lights.AddRange(OffsetLights(clipLights, x, y));
+            }
+
+            _session.ApplyLayerPatch(d.X, d.Y, d.Width, d.Height, sub, lights);
         }
     }
 
@@ -758,6 +830,7 @@ internal sealed class MapDocumentViewModel : ViewModelBase, ITerrainDocumentReco
             return false;
         }
 
+        ReconcileLightSelection();
         Refresh(EditorRefresh.Canvas | EditorRefresh.Commands | EditorRefresh.Title);
         return true;
     }
@@ -769,6 +842,7 @@ internal sealed class MapDocumentViewModel : ViewModelBase, ITerrainDocumentReco
             return false;
         }
 
+        ReconcileLightSelection();
         Refresh(EditorRefresh.Canvas | EditorRefresh.Commands | EditorRefresh.Title);
         return true;
     }

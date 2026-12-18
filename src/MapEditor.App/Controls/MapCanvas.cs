@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Rendering;
+using Avalonia.Threading;
 using MapEditor.App.Rendering;
 using MapEditor.App.ViewModels;
 using MapEditor.Core;
@@ -27,6 +28,8 @@ internal sealed class MapCanvas : Control, ICustomHitTest
     private bool _spaceDown;
     private RectDrag? _rectDrag;
     private MarkerDrag? _markerDrag;
+    private LightDrag? _lightDrag;
+    private readonly LightMapSurface _lightMapSurface = new();
     private IPointer? _capturedPointer;
     private Point _lastPanPosition;
     private Window? _hoverWindow;
@@ -34,6 +37,24 @@ internal sealed class MapCanvas : Control, ICustomHitTest
     private bool _disposed;
 
     private readonly record struct MarkerDrag(GameDataMarkerKind Kind, int Index, MapTileCoordinate Current);
+
+    private enum LightDragMode
+    {
+        New,
+        Move,
+        Resize
+    }
+
+    private readonly record struct LightDrag(LightDragMode Mode, int Index, int X, int Y, int Radius, double GrabX, double GrabY);
+
+    private DispatcherTimer? _flickerTimer;
+    private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
+    private Cursor? _lightCursorPlace;
+    private Cursor? _lightCursorMove;
+    private Cursor? _lightCursorResize;
+
+    private const double LightHitScreenRadius = 8;
+    private const double LightRingScreenTolerance = 5;
 
     public MapCanvas(MapDocumentViewModel viewModel, AssetContextController assets)
     {
@@ -55,6 +76,7 @@ internal sealed class MapCanvas : Control, ICustomHitTest
         }
 
         _disposed = true;
+        _flickerTimer?.Stop();
         FinishInteraction(commit: false);
         _terrainCancellation?.Dispose();
         _viewModel.CanvasInvalidated -= OnCanvasInvalidated;
@@ -121,6 +143,18 @@ internal sealed class MapCanvas : Control, ICustomHitTest
             }
         }
 
+        if (_lightDrag is not null)
+        {
+            if (commit)
+            {
+                CommitLightDrag();
+            }
+            else
+            {
+                CancelLightDrag();
+            }
+        }
+
         _capturedPointer?.Capture(null);
         _capturedPointer = null;
         _viewModel.CancelPasteMode();
@@ -154,7 +188,7 @@ internal sealed class MapCanvas : Control, ICustomHitTest
     {
         AssetContext context = _assets.Current;
         using IDisposable clip = target.PushClip(new Rect(Bounds.Size));
-        context.Renderer.Render(BuildRenderRequest(), new AvaloniaMapDrawSink(target, context.TintCache));
+        context.Renderer.Render(BuildRenderRequest(), new AvaloniaMapDrawSink(target, context.TintCache, _lightMapSurface));
     }
 
     public override void Render(DrawingContext context)
@@ -177,7 +211,7 @@ internal sealed class MapCanvas : Control, ICustomHitTest
         InvalidateVisual();
     }
 
-    internal bool IsGestureActive => _stroking || _terrainStroke || _panning || _rectDrag is not null || _markerDrag is not null;
+    internal bool IsGestureActive => _stroking || _terrainStroke || _panning || _rectDrag is not null || _markerDrag is not null || _lightDrag is not null;
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
@@ -195,6 +229,21 @@ internal sealed class MapCanvas : Control, ICustomHitTest
             if (_spaceDown)
             {
                 BeginPan(point.Position);
+            }
+            else if (_viewModel.PasteKind == EditorClipboardKind.Light)
+            {
+                RenderPoint world = WorldAt(point.Position);
+                if (InsideMap(world))
+                {
+                    (int x, int y) = PlaceLight(world, e.KeyModifiers);
+                    _viewModel.PasteLightAt(x, y);
+                }
+                else
+                {
+                    _viewModel.CancelPasteMode();
+                }
+
+                e.Handled = true;
             }
             else if (_viewModel.PasteMode)
             {
@@ -285,6 +334,12 @@ internal sealed class MapCanvas : Control, ICustomHitTest
             return;
         }
 
+        if (_lightDrag is not null)
+        {
+            UpdateLightDrag(position, e.KeyModifiers);
+            return;
+        }
+
         if (_markerDrag is { } markerDrag)
         {
             if (TileAt(position) is { } markerTile)
@@ -339,6 +394,8 @@ internal sealed class MapCanvas : Control, ICustomHitTest
 
     private void UpdateHover(Point position)
     {
+        UpdateLightCursor(position);
+
         MapTileCoordinate? tile = Bounds.Contains(position) ? TileAt(position) : null;
         int? hoverX = null;
         int? hoverY = null;
@@ -375,6 +432,7 @@ internal sealed class MapCanvas : Control, ICustomHitTest
 
         CommitMarkerDrag();
         CommitRectDrag();
+        CommitLightDrag();
         _panning = false;
         e.Pointer.Capture(null);
         _capturedPointer = null;
@@ -401,6 +459,7 @@ internal sealed class MapCanvas : Control, ICustomHitTest
 
         CancelMarkerDrag();
         CancelRectDrag();
+        CancelLightDrag();
         _stroking = false;
         _eyedropperStroke = false;
         _terrainStroke = false;
@@ -511,6 +570,9 @@ internal sealed class MapCanvas : Control, ICustomHitTest
                 break;
             case MapEditTool.Terrain:
                 BeginTerrainPress(position, modifiers);
+                break;
+            case MapEditTool.Light:
+                BeginLightPress(position, modifiers);
                 break;
             default:
                 BeginStroke(position);
@@ -749,10 +811,248 @@ internal sealed class MapCanvas : Control, ICustomHitTest
             BlockPreview: blockPreview,
             SpawnMarkers: BuildSpawnMarkers(),
             WarpMarkers: BuildWarpMarkers(),
+            LightMarkers: BuildLightMarkers(),
+            NightPreview: BuildNightPreview(),
             PreviewMode: _viewModel.GameData?.PreviewMode ?? false,
             NpcPreviews: BuildNpcPreviews(),
             ShowNames: _viewModel.GameData?.ShowNames ?? false);
         return new MapRenderRequest(session.Document, _viewport, options);
+    }
+
+    private IReadOnlyList<LightMarkerInput>? BuildLightMarkers()
+    {
+        if (!_viewModel.ShowLights)
+        {
+            return null;
+        }
+
+        var lights = _viewModel.Session.Document.Lights;
+        bool lightTool = _viewModel.ActiveTool == MapEditTool.Light && _viewModel.GameData?.ActiveTool is null or GameDataTool.None;
+        var markers = new List<LightMarkerInput>(lights.Count + 1);
+        for (int i = 0; i < lights.Count; i++)
+        {
+            bool dragging = _lightDrag is { Mode: not LightDragMode.New } drag && drag.Index == i;
+            bool selected = _viewModel.SelectedLight == i;
+            markers.Add(new LightMarkerInput(i, EffectiveLight(i), selected, lightTool && (selected || dragging)));
+        }
+
+        if (_lightDrag is { Mode: LightDragMode.New } newDrag)
+        {
+            markers.Add(new LightMarkerInput(-1, DraggedLight(newDrag), true, true));
+        }
+
+        if (_viewModel.PasteGhostLights is { } ghosts)
+        {
+            foreach (MapLight ghost in ghosts)
+            {
+                markers.Add(new LightMarkerInput(-1, ghost, false, false));
+            }
+        }
+
+        return markers;
+    }
+
+    private NightPreviewOptions? BuildNightPreview()
+    {
+        if (!_viewModel.NightPreview)
+        {
+            UpdateFlickerTimer(false);
+            return null;
+        }
+
+        var lights = _viewModel.Session.Document.Lights;
+        var effective = new List<MapLight>(lights.Count + 1);
+        for (int i = 0; i < lights.Count; i++)
+        {
+            effective.Add(EffectiveLight(i));
+        }
+
+        if (_lightDrag is { Mode: LightDragMode.New } newDrag)
+        {
+            effective.Add(DraggedLight(newDrag));
+        }
+
+        if (_viewModel.PasteGhostLights is { } ghosts)
+        {
+            effective.AddRange(ghosts);
+        }
+
+        UpdateFlickerTimer(effective.Exists(light => light.Flicker > 0 && (light.Flags & MapLightFlags.StartsOff) == 0));
+        return new NightPreviewOptions(effective, _viewModel.PreviewDarkness, MapDocumentViewModel.PreviewTint, _clock.Elapsed.TotalSeconds);
+    }
+
+    private MapLight EffectiveLight(int index)
+    {
+        MapLight light = _viewModel.Session.Document.Lights[index];
+        if (_lightDrag is { Mode: not LightDragMode.New } drag && drag.Index == index)
+        {
+            return DraggedLight(drag);
+        }
+
+        return _viewModel.SelectedLight == index && _viewModel.PendingLight is { } pending
+            ? pending with { X = light.X, Y = light.Y }
+            : light;
+    }
+
+    internal bool IsFlickerTimerRunning => _flickerTimer?.IsEnabled == true;
+
+    private void UpdateFlickerTimer(bool needed)
+    {
+        if (needed && !_disposed)
+        {
+            if (_flickerTimer is null)
+            {
+                _flickerTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(66) };
+                _flickerTimer.Tick += (_, _) => Invalidate();
+            }
+
+            if (!_flickerTimer.IsEnabled)
+            {
+                _flickerTimer.Start();
+            }
+        }
+        else if (_flickerTimer is { IsEnabled: true })
+        {
+            _flickerTimer.Stop();
+        }
+    }
+
+    private MapLight DraggedLight(LightDrag drag)
+    {
+        MapLight template = drag.Mode == LightDragMode.New ? _viewModel.NewLight : _viewModel.Session.Document.Lights[drag.Index];
+        return template with { X = drag.X, Y = drag.Y, Radius = (ushort)drag.Radius };
+    }
+
+    private RenderPoint WorldAt(Point position) => _viewport.ScreenToWorld(new RenderPoint(position.X, position.Y));
+
+    private bool InsideMap(RenderPoint world)
+        => _viewModel.Session.Document.ContainsPixel((int)Math.Floor(world.X), (int)Math.Floor(world.Y));
+
+    private (int X, int Y) PlaceLight(RenderPoint world, KeyModifiers modifiers)
+    {
+        (int x, int y) = LightHitTest.Snap(world, modifiers.HasFlag(KeyModifiers.Shift) ? 1 : LightPresets.SnapStep);
+        MapDocument document = _viewModel.Session.Document;
+        return (Math.Clamp(x, 0, document.Width * MapDocument.TilePixels - 1),
+            Math.Clamp(y, 0, document.Height * MapDocument.TilePixels - 1));
+    }
+
+    private void BeginLightPress(Point position, KeyModifiers modifiers)
+    {
+        RenderPoint world = WorldAt(position);
+        var lights = _viewModel.Session.Document.Lights;
+        double scale = _viewport.Scale;
+        if (_viewModel.SelectedLightValue is { } selected && _viewModel.SelectedLight is { } selectedIndex &&
+            LightHitTest.IsOnRing(selected, world, LightRingScreenTolerance / scale))
+        {
+            _lightDrag = new LightDrag(LightDragMode.Resize, selectedIndex, selected.X, selected.Y, selected.Radius, 0, 0);
+        }
+        else if (LightHitTest.FindLightAt(lights, world, LightHitScreenRadius / scale) is { } hit)
+        {
+            MapLight light = lights[hit];
+            _viewModel.SelectedLight = hit;
+            _lightDrag = new LightDrag(LightDragMode.Move, hit, light.X, light.Y, light.Radius, world.X - light.X, world.Y - light.Y);
+        }
+        else if (InsideMap(world))
+        {
+            _viewModel.SelectedLight = null;
+            (int x, int y) = PlaceLight(world, modifiers);
+            _lightDrag = new LightDrag(LightDragMode.New, -1, x, y, _viewModel.NewLight.Radius, 0, 0);
+        }
+
+        Invalidate();
+    }
+
+    private void UpdateLightDrag(Point position, KeyModifiers modifiers)
+    {
+        if (_lightDrag is not { } drag)
+        {
+            return;
+        }
+
+        RenderPoint world = WorldAt(position);
+        if (drag.Mode == LightDragMode.Resize)
+        {
+            double dx = world.X - drag.X;
+            double dy = world.Y - drag.Y;
+            int radius = (int)Math.Round(Math.Sqrt(dx * dx + dy * dy));
+            _lightDrag = drag with { Radius = Math.Clamp(radius, LightPresets.MinRadius, LightPresets.MaxRadius) };
+        }
+        else
+        {
+            (int x, int y) = PlaceLight(new RenderPoint(world.X - drag.GrabX, world.Y - drag.GrabY), modifiers);
+            _lightDrag = drag with { X = x, Y = y };
+        }
+
+        Invalidate();
+    }
+
+    private void CommitLightDrag()
+    {
+        if (_lightDrag is not { } drag)
+        {
+            return;
+        }
+
+        _lightDrag = null;
+        switch (drag.Mode)
+        {
+            case LightDragMode.New:
+                _viewModel.AddLightAt(drag.X, drag.Y);
+                break;
+            case LightDragMode.Move:
+                _viewModel.MoveLight(drag.Index, drag.X, drag.Y);
+                break;
+            case LightDragMode.Resize:
+                _viewModel.ResizeLight(drag.Index, drag.Radius);
+                break;
+        }
+
+        Invalidate();
+    }
+
+    private void CancelLightDrag()
+    {
+        if (_lightDrag is null)
+        {
+            return;
+        }
+
+        _lightDrag = null;
+        Invalidate();
+    }
+
+    private void UpdateLightCursor(Point position)
+    {
+        if (_viewModel.ActiveTool != MapEditTool.Light || _lightDrag is not null || _panning)
+        {
+            if (_viewModel.ActiveTool != MapEditTool.Light && Cursor is not null)
+            {
+                Cursor = null;
+            }
+
+            return;
+        }
+
+        RenderPoint world = WorldAt(position);
+        double scale = _viewport.Scale;
+        Cursor cursor;
+        if (_viewModel.SelectedLightValue is { } selected && LightHitTest.IsOnRing(selected, world, LightRingScreenTolerance / scale))
+        {
+            cursor = _lightCursorResize ??= new Cursor(StandardCursorType.SizeWestEast);
+        }
+        else if (LightHitTest.FindLightAt(_viewModel.Session.Document.Lights, world, LightHitScreenRadius / scale) is not null)
+        {
+            cursor = _lightCursorMove ??= new Cursor(StandardCursorType.Hand);
+        }
+        else
+        {
+            cursor = _lightCursorPlace ??= new Cursor(StandardCursorType.Cross);
+        }
+
+        if (!ReferenceEquals(Cursor, cursor))
+        {
+            Cursor = cursor;
+        }
     }
 
     private IReadOnlyList<GameDataMarkerInput>? BuildSpawnMarkers()

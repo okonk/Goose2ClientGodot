@@ -1,14 +1,16 @@
+using System.Collections.Generic;
 using MapEditor.Core;
 
 namespace MapEditor.App.ViewModels;
 
 internal sealed class TileClipboard
 {
-    private TileClipboard(int width, int height, MapTileLayer[]?[] layers)
+    private TileClipboard(int width, int height, MapTileLayer[]?[] layers, IReadOnlyList<MapLight>? lights)
     {
         Width = width;
         Height = height;
         Layers = layers;
+        Lights = lights;
     }
 
     public int Width { get; }
@@ -17,7 +19,9 @@ internal sealed class TileClipboard
 
     public MapTileLayer[]?[] Layers { get; }
 
-    public static TileClipboard Capture(MapDocument document, byte selectedLayers, MapTileRectangle rect)
+    public IReadOnlyList<MapLight>? Lights { get; }
+
+    public static TileClipboard Capture(MapDocument document, byte selectedLayers, MapTileRectangle rect, bool includeLights = false)
     {
         if (rect.Width <= 0 || rect.Height <= 0 || rect.X < 0 || rect.Y < 0 ||
             rect.X + rect.Width > document.Width || rect.Y + rect.Height > document.Height)
@@ -45,6 +49,29 @@ internal sealed class TileClipboard
             layers[layer] = data;
         }
 
-        return new TileClipboard(rect.Width, rect.Height, layers);
+        List<MapLight>? lights = null;
+        if (includeLights)
+        {
+            int originX = rect.X * MapDocument.TilePixels;
+            int originY = rect.Y * MapDocument.TilePixels;
+            lights = new List<MapLight>();
+            foreach (MapLight light in document.Lights)
+            {
+                if (LightInRect(light, rect))
+                {
+                    lights.Add(light with { X = light.X - originX, Y = light.Y - originY });
+                }
+            }
+        }
+
+        return new TileClipboard(rect.Width, rect.Height, layers, lights);
+    }
+
+    public static bool LightInRect(MapLight light, MapTileRectangle rect)
+    {
+        int tileX = Math.DivRem(light.X, MapDocument.TilePixels).Quotient;
+        int tileY = Math.DivRem(light.Y, MapDocument.TilePixels).Quotient;
+        return light.X >= 0 && light.Y >= 0 &&
+            tileX >= rect.X && tileX < rect.X + rect.Width && tileY >= rect.Y && tileY < rect.Y + rect.Height;
     }
 }

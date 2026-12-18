@@ -20,7 +20,15 @@ public sealed class RecordingMapDrawTarget : IMapDrawTarget
 
     public sealed record TextDraw(string Text, Point Center, double FontSize, Brush Fill, Brush? Stroke);
 
+    public sealed record EllipseDraw(Brush? Fill, Pen? Stroke, Point Center, double Radius);
+
+    public sealed record MultipliedDraw(Bitmap Image, Rect Destination);
+
     public List<ImageDraw> Images { get; } = new();
+
+    public List<EllipseDraw> Ellipses { get; } = new();
+
+    public List<MultipliedDraw> Multiplied { get; } = new();
 
     public List<LineDraw> Lines { get; } = new();
 
@@ -46,6 +54,12 @@ public sealed class RecordingMapDrawTarget : IMapDrawTarget
 
     public void DrawText(string text, Point center, double fontSize, Brush fill, Brush? stroke)
         => Texts.Add(new TextDraw(text, center, fontSize, fill, stroke));
+
+    public void DrawEllipse(Brush? fill, Pen? stroke, Point center, double radius)
+        => Ellipses.Add(new EllipseDraw(fill, stroke, center, radius));
+
+    public void DrawMultiplied(Bitmap bitmap, Rect destinationRect)
+        => Multiplied.Add(new MultipliedDraw(bitmap, destinationRect));
 
     public IDisposable PushClip(Rect rect)
     {

@@ -29,7 +29,7 @@ using Xunit;
 
 namespace MapEditor.App.Tests;
 
-public class MapCanvasTests
+public partial class MapCanvasTests
 {
     private const int CanvasWidth = 300;
     private const int CanvasHeight = 200;
@@ -1378,6 +1378,10 @@ public class MapCanvasTests
         public void DrawPolygon(Brush fill, Pen? stroke, IReadOnlyList<Point> points) => throw new InvalidOperationException("sink failure");
 
         public void DrawText(string text, Point center, double fontSize, Brush fill, Brush? stroke) => throw new InvalidOperationException("sink failure");
+
+        public void DrawEllipse(Brush? fill, Pen? stroke, Point center, double radius) => throw new InvalidOperationException("sink failure");
+
+        public void DrawMultiplied(Bitmap bitmap, Rect destinationRect) => throw new InvalidOperationException("sink failure");
 
         public IDisposable PushClip(Rect rect) => throw new InvalidOperationException("sink failure");
     }

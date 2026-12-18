@@ -4,7 +4,8 @@ internal enum EditorClipboardKind
 {
     Tiles,
     Spawn,
-    Warp
+    Warp,
+    Light
 }
 
 internal sealed class EditorClipboardPayload
@@ -44,6 +45,11 @@ internal sealed class EditorClipboardPayload
     public int? WarpDestinationY { get; }
 
     public string? SourceSpreadsheetId { get; }
+
+    public MapEditor.Core.MapLight? Light { get; private init; }
+
+    public static EditorClipboardPayload FromLight(MapEditor.Core.MapLight light)
+        => new(EditorClipboardKind.Light, null, null, null, null, null, null, null) { Light = light };
 
     public static EditorClipboardPayload FromTiles(TileClipboard tiles)
         => new(EditorClipboardKind.Tiles, tiles, null, null, null, null, null, null);

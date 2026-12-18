@@ -289,7 +289,8 @@ public sealed class MapEditSession
         }
     }
 
-    public bool ApplyLayerPatch(int originX, int originY, int width, int height, MapTileLayer[]?[] layerTiles)
+    public bool ApplyLayerPatch(int originX, int originY, int width, int height, MapTileLayer[]?[] layerTiles,
+        IReadOnlyList<MapLight>? lights = null)
     {
         if (HasActiveGesture)
         {
@@ -313,6 +314,11 @@ public sealed class MapEditSession
             {
                 throw new ArgumentException(nameof(layerTiles));
             }
+        }
+
+        if (lights is not null)
+        {
+            ValidateLights(lights);
         }
 
         var changes = new MapEditChangeBuffer<MapLayerChange>();
@@ -340,13 +346,160 @@ public sealed class MapEditSession
             }
         }
 
-        if (changes.Count == 0)
+        MapLight[]? lightsBefore = null;
+        MapLight[]? lightsAfter = null;
+        if (lights is not null && !LightsEqual(lights))
+        {
+            lightsBefore = _document.Lights.ToArray();
+            lightsAfter = new MapLight[lights.Count];
+            for (int i = 0; i < lights.Count; i++)
+            {
+                lightsAfter[i] = lights[i];
+            }
+
+            _document.Lights.Clear();
+            _document.Lights.AddRange(lightsAfter);
+        }
+
+        if (lightsAfter is null)
+        {
+            if (changes.Count == 0)
+            {
+                return false;
+            }
+
+            PushLayerCommand(changes);
+            return true;
+        }
+
+        var lightsCommand = new MapLightsCommand(lightsBefore!, lightsAfter, 0, 0);
+        MapEditCommand[] parts = changes.Count == 0
+            ? new MapEditCommand[] { lightsCommand }
+            : new MapEditCommand[] { new MapLayerChangesCommand(changes, 0, 0), lightsCommand };
+        int beforeStateId = _currentStateId;
+        int afterStateId = _nextStateId++;
+        _currentStateId = afterStateId;
+        _history.PushUndo(new MapCompoundCommand(parts, beforeStateId, afterStateId));
+        return true;
+    }
+
+    public int AddLight(MapLight light)
+    {
+        ThrowIfGesture();
+        ValidateLight(light);
+        var after = new MapLight[_document.Lights.Count + 1];
+        _document.Lights.CopyTo(after);
+        after[^1] = light;
+        PushLights(after);
+        return after.Length - 1;
+    }
+
+    public bool UpdateLight(int index, MapLight light)
+    {
+        ThrowIfGesture();
+        ValidateLightIndex(index);
+        ValidateLight(light);
+        if (_document.Lights[index] == light)
         {
             return false;
         }
 
-        PushLayerCommand(changes);
+        MapLight[] after = _document.Lights.ToArray();
+        after[index] = light;
+        PushLights(after);
         return true;
+    }
+
+    public bool RemoveLight(int index)
+    {
+        ThrowIfGesture();
+        ValidateLightIndex(index);
+        var after = new List<MapLight>(_document.Lights);
+        after.RemoveAt(index);
+        PushLights(after.ToArray());
+        return true;
+    }
+
+    public bool ReplaceLights(IReadOnlyList<MapLight> lights)
+    {
+        ThrowIfGesture();
+        ArgumentNullException.ThrowIfNull(lights);
+        ValidateLights(lights);
+        if (LightsEqual(lights))
+        {
+            return false;
+        }
+
+        var after = new MapLight[lights.Count];
+        for (int i = 0; i < lights.Count; i++)
+        {
+            after[i] = lights[i];
+        }
+
+        PushLights(after);
+        return true;
+    }
+
+    private void PushLights(MapLight[] after)
+    {
+        MapLight[] before = _document.Lights.ToArray();
+        _document.Lights.Clear();
+        _document.Lights.AddRange(after);
+        int beforeStateId = _currentStateId;
+        int afterStateId = _nextStateId++;
+        _currentStateId = afterStateId;
+        _history.PushUndo(new MapLightsCommand(before, after, beforeStateId, afterStateId));
+    }
+
+    private bool LightsEqual(IReadOnlyList<MapLight> lights)
+    {
+        if (lights.Count != _document.Lights.Count)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < lights.Count; i++)
+        {
+            if (lights[i] != _document.Lights[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private void ValidateLights(IReadOnlyList<MapLight> lights)
+    {
+        foreach (MapLight light in lights)
+        {
+            ValidateLight(light);
+        }
+    }
+
+    private void ValidateLight(MapLight light)
+    {
+        ArgumentNullException.ThrowIfNull(light);
+        if (!_document.ContainsPixel(light.X, light.Y))
+        {
+            throw new ArgumentOutOfRangeException(nameof(light));
+        }
+    }
+
+    private void ValidateLightIndex(int index)
+    {
+        if (index < 0 || index >= _document.Lights.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
+    }
+
+    private void ThrowIfGesture()
+    {
+        if (HasActiveGesture)
+        {
+            throw new InvalidOperationException();
+        }
     }
 
     public bool ApplyBlockedPatch(MapTileRectangle rect, bool blocked)
@@ -439,7 +592,34 @@ public sealed class MapEditSession
             }
         }
 
+        MapLight[]? resizedLights = null;
+        if (_document.Lights.Count > 0)
+        {
+            MapLight[] lightsBefore = _document.Lights.ToArray();
+            int dx = -window.X * MapDocument.TilePixels;
+            int dy = -window.Y * MapDocument.TilePixels;
+            var lightsAfter = new List<MapLight>(lightsBefore.Length);
+            foreach (MapLight light in lightsBefore)
+            {
+                MapLight moved = light with { X = light.X + dx, Y = light.Y + dy };
+                if (moved.X >= 0 && moved.Y >= 0 &&
+                    moved.X < window.Width * MapDocument.TilePixels && moved.Y < window.Height * MapDocument.TilePixels)
+                {
+                    lightsAfter.Add(moved);
+                }
+            }
+
+            resizedLights = lightsAfter.ToArray();
+            command.SetLights(lightsBefore, resizedLights);
+        }
+
         _document.ResizeTo(window);
+        if (resizedLights is not null)
+        {
+            _document.Lights.Clear();
+            _document.Lights.AddRange(resizedLights);
+        }
+
         _currentStateId = afterStateId;
         _history.PushUndo(command);
         Resized?.Invoke(command.TransformFor(reverse: false));

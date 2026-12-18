@@ -18,6 +18,7 @@
   <StreamGeometry x:Key="IconTerrain">M3 20 L9.5 6 L13 13 L15.5 9 L21 20 Z M16 5 A2 2 0 1 1 20 5 A2 2 0 1 1 16 5</StreamGeometry>
   <StreamGeometry x:Key="IconSpawn">M9 7 A3 3 0 1 1 15 7 A3 3 0 1 1 9 7 M5.5 20 C5.5 15.5 8.2 13.5 12 13.5 C15.8 13.5 18.5 15.5 18.5 20</StreamGeometry>
   <StreamGeometry x:Key="IconWarp">M4 8 H15 M12 5 L15 8 L12 11 M20 16 H9 M12 13 L9 16 L12 19</StreamGeometry>
+  <StreamGeometry x:Key="IconLight">M12 3 A6 6 0 0 1 15.5 13.9 V16.5 H8.5 V13.9 A6 6 0 0 1 12 3 Z M9 19 H15 M10 21.5 H14</StreamGeometry>
   <StreamGeometry x:Key="IconClose">M6 6 L18 18 M18 6 L6 18</StreamGeometry>
 
   <!--

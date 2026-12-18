@@ -19,4 +19,8 @@ public interface IMapDrawSink
     void DrawNpcSpawnAnchor(in NpcSpawnAnchorDrawOperation operation);
 
     void DrawNpcName(in NpcNameDrawOperation operation);
+
+    void DrawLightMarker(in LightMarkerDrawOperation operation);
+
+    void DrawLightMap(in LightMapDrawOperation operation);
 }

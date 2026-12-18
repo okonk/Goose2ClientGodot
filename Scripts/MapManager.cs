@@ -33,6 +33,8 @@ public partial class MapManager : Node2D
     private bool _listenersRegistered;
     public AmbienceManager Ambience { get; private set; } = null!;
 
+    public MapLightLayer MapLights { get; private set; } = null!;
+
     // A fast double-click sends two LCs before the first MKW lands; the server treats the
     // second as a fresh open and strands the first window. Drop same-tile repeats.
     private const int LcDedupMs = 500;
@@ -103,6 +105,10 @@ public partial class MapManager : Node2D
         MoveChild(_objectLayer, _characterRoot.GetIndex());
         _objectLayer.Setup(_map, 2, _cache);
 
+        MapLights = new MapLightLayer(Ambience) { Name = "MapLights" };
+        AddChild(MapLights);
+        MapLights.Setup(_map);
+
         GroundZones = new Goose2Client.Map.GroundZoneLayer { Name = "GroundZones", ZIndex = 12, HidesZones = HidesZones };
         AddChild(GroundZones);
 
@@ -132,6 +138,8 @@ public partial class MapManager : Node2D
         pm.Listen<ZoneDeletePacket>(OnZoneDelete);
         pm.Listen<CastPacket>(OnCast);
         pm.Listen<SeeInvisiblePacket>(OnSeeInvisible);
+        pm.Listen<LightGroupPacket>(OnLightGroup);
+        pm.Listen<LightPacket>(OnLight);
         _listenersRegistered = true;
 
         GameManager.Instance.CurrentMapManager = this;
@@ -175,6 +183,21 @@ public partial class MapManager : Node2D
         pm.Remove<ZoneDeletePacket>(OnZoneDelete);
         pm.Remove<CastPacket>(OnCast);
         pm.Remove<SeeInvisiblePacket>(OnSeeInvisible);
+        pm.Remove<LightGroupPacket>(OnLightGroup);
+        pm.Remove<LightPacket>(OnLight);
+    }
+
+    private void OnLight(object packetObj)
+    {
+        var p = (LightPacket)packetObj;
+        if (_characters.TryGetValue(p.LoginId, out var c))
+            EntityLight.Apply(c, Ambience, p.Radius, p.Intensity, p.Color, p.Flicker, p.LoginId);
+    }
+
+    private void OnLightGroup(object packetObj)
+    {
+        var p = (LightGroupPacket)packetObj;
+        MapLights.SetGroup(p.Group, p.On);
     }
 
     private bool HidesZones(int x, int y) =>

@@ -8,7 +8,8 @@ public enum MapFormatError
     UnsupportedEditorVersion,
     InvalidDimensions,
     OversizedDimensions,
-    LengthMismatch
+    LengthMismatch,
+    InvalidSection
 }
 
 public sealed class MapFormatException : IOException

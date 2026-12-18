@@ -211,7 +211,7 @@ public class MainWindowTests : IDisposable
         Assert.Equal(MapEditTool.Pencil, ViewModel.ActiveTool);
 
         Assert.Equal(
-            new[] { "SelectTool", "MultiSelectTool", "EyedropperTool", "PencilTool", "EraserTool", "FloodFillTool", "TerrainTool", "BlockedTool", "SpawnTool", "WarpTool" },
+            new[] { "SelectTool", "MultiSelectTool", "EyedropperTool", "PencilTool", "EraserTool", "FloodFillTool", "TerrainTool", "BlockedTool", "LightTool", "SpawnTool", "WarpTool" },
             Find<Border>("Toolbar").GetVisualDescendants().OfType<ToggleButton>().Select(toggle => toggle.Name).ToArray());
 
         Find<ToggleButton>("EraserTool").IsChecked = true;
@@ -472,6 +472,132 @@ public class MainWindowTests : IDisposable
         Window.KeyPressQwerty(PhysicalKey.X, RawInputModifiers.None);
         Assert.Equal(MapEditTool.Blocked, ViewModel.ActiveTool);
         Assert.True(Find<ToggleButton>("BlockedTool").IsChecked);
+    }
+
+    [AvaloniaFact]
+    public void LKey_SelectsLightToolAndTheLightsRow()
+    {
+        Window.KeyPressQwerty(PhysicalKey.L, RawInputModifiers.None);
+
+        Assert.Equal(MapEditTool.Light, ViewModel.ActiveTool);
+        Assert.True(Find<ToggleButton>("LightTool").IsChecked);
+        Assert.True(ViewModel.LightsSelected);
+        Assert.NotEqual(Brushes.Transparent, Find<Border>("LightsRow").Background);
+    }
+
+    [AvaloniaFact]
+    public void LightKeys_DeleteDuplicateNudgeAndDeselect()
+    {
+        ViewModel.Session.Document.Lights.Add(new MapLight(40, 40, 100, 200, 0, 0xFFFFFFFFu, MapLightFlags.NightOnly, null));
+        Window.KeyPressQwerty(PhysicalKey.L, RawInputModifiers.None);
+        ViewModel.SelectedLight = 0;
+
+        Window.KeyPressQwerty(PhysicalKey.ArrowRight, RawInputModifiers.None);
+        Assert.Equal(48, ViewModel.Session.Document.Lights[0].X);
+        Window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.Shift);
+        Assert.Equal(41, ViewModel.Session.Document.Lights[0].Y);
+
+        Window.KeyPressQwerty(PhysicalKey.D, RawInputModifiers.Control);
+        Assert.Equal(2, ViewModel.Session.Document.Lights.Count);
+        Assert.Equal(1, ViewModel.SelectedLight);
+
+        Window.KeyPressQwerty(PhysicalKey.Delete, RawInputModifiers.None);
+        Assert.Single(ViewModel.Session.Document.Lights);
+
+        ViewModel.SelectedLight = 0;
+        Window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        Assert.Null(ViewModel.SelectedLight);
+    }
+
+    [AvaloniaFact]
+    public void LightPanel_ShowsOnlyWithTheLightToolAndFollowsTheSelection()
+    {
+        Assert.False(Find<StackPanel>("LightProperties").IsVisible);
+        ViewModel.Session.Document.Lights.Add(new MapLight(40, 40, 80, 204, 38, 0xFF9A40FFu, MapLightFlags.NightOnly, "camp"));
+
+        Window.KeyPressQwerty(PhysicalKey.L, RawInputModifiers.None);
+        Assert.True(Find<StackPanel>("LightProperties").IsVisible);
+        Assert.False(Find<StackPanel>("RightPanel").IsVisible);
+        Assert.Equal("Lamp", Find<ComboBox>("LightPresetCombo").SelectedItem);
+
+        ViewModel.SelectedLight = 0;
+        Assert.Equal("Torch", Find<ComboBox>("LightPresetCombo").SelectedItem);
+        Assert.Equal("80", Find<TextBox>("LightRadiusText").Text);
+        Assert.Equal("#ff9a40", Find<TextBox>("LightColorText").Text);
+        Assert.Equal("camp", Find<AutoCompleteBox>("LightGroupBox").Text);
+
+        Window.KeyPressQwerty(PhysicalKey.P, RawInputModifiers.None);
+        Assert.False(Find<StackPanel>("LightProperties").IsVisible);
+        Assert.True(Find<StackPanel>("RightPanel").IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void LightPanel_SliderAndPresetEditsApplyToTheSelectedLight()
+    {
+        ViewModel.Session.Document.Lights.Add(new MapLight(40, 40, 112, 230, 0, 0xFFCF80FFu, MapLightFlags.NightOnly, null));
+        Window.KeyPressQwerty(PhysicalKey.L, RawInputModifiers.None);
+        ViewModel.SelectedLight = 0;
+
+        Find<Slider>("LightRadiusSlider").Value = 200;
+        Assert.Equal(200, ViewModel.Session.Document.Lights[0].Radius);
+        Assert.Equal("Custom", Find<ComboBox>("LightPresetCombo").SelectedItem);
+
+        Find<ComboBox>("LightPresetCombo").SelectedItem = "Campfire";
+        Assert.Equal(144, ViewModel.Session.Document.Lights[0].Radius);
+        Assert.Equal("144", Find<TextBox>("LightRadiusText").Text);
+
+        Find<CheckBox>("LightNightOnlyCheck").IsChecked = false;
+        Find<CheckBox>("LightNightOnlyCheck").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(MapLightFlags.None, ViewModel.Session.Document.Lights[0].Flags);
+    }
+
+    [AvaloniaFact]
+    public void LightPanel_InvalidColourTextIsRejected()
+    {
+        ViewModel.Session.Document.Lights.Add(new MapLight(40, 40, 112, 230, 0, 0xFFCF80FFu, MapLightFlags.NightOnly, null));
+        Window.KeyPressQwerty(PhysicalKey.L, RawInputModifiers.None);
+        ViewModel.SelectedLight = 0;
+        TextBox colour = Find<TextBox>("LightColorText");
+
+        colour.Text = "#12345";
+        colour.Focus();
+        Window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Assert.Equal(0xFFCF80FFu, ViewModel.Session.Document.Lights[0].Color);
+        Assert.NotNull(colour.BorderBrush);
+
+        colour.Text = "40a0ff";
+        Window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Assert.Equal(0x40A0FFFFu, ViewModel.Session.Document.Lights[0].Color);
+    }
+
+    [AvaloniaFact]
+    public void CtrlShiftN_TogglesNightPreviewAndTheMenuCheck()
+    {
+        Window.KeyPressQwerty(PhysicalKey.N, RawInputModifiers.Control | RawInputModifiers.Shift);
+        Assert.True(ViewModel.NightPreview);
+        Assert.True(Find<MenuItem>("NightPreviewMenuItem").IsChecked);
+
+        Window.KeyPressQwerty(PhysicalKey.N, RawInputModifiers.Control | RawInputModifiers.Shift);
+        Assert.False(ViewModel.NightPreview);
+    }
+
+    [AvaloniaFact]
+    public void LightPanel_DarknessSliderDrivesThePreview()
+    {
+        Window.KeyPressQwerty(PhysicalKey.L, RawInputModifiers.None);
+        Assert.Equal(MapDocumentViewModel.DefaultPreviewDarkness, Find<Slider>("LightPreviewDarknessSlider").Value);
+
+        Find<Slider>("LightPreviewDarknessSlider").Value = 0.4;
+
+        Assert.Equal(0.4, ViewModel.PreviewDarkness);
+    }
+
+    [AvaloniaFact]
+    public void LightsRowEye_HidesLights()
+    {
+        Find<CheckBox>("LightsVisibleCheck").IsChecked = false;
+
+        Assert.False(ViewModel.ShowLights);
     }
 
     [AvaloniaFact]

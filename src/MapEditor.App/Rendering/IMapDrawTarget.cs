@@ -18,5 +18,9 @@ internal interface IMapDrawTarget
 
     void DrawText(string text, Point center, double fontSize, Brush fill, Brush? stroke);
 
+    void DrawEllipse(Brush? fill, Pen? stroke, Point center, double radius);
+
+    void DrawMultiplied(Bitmap bitmap, Rect destinationRect);
+
     IDisposable PushClip(Rect rect);
 }

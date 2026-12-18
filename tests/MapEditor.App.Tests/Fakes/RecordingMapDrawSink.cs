@@ -37,4 +37,10 @@ public sealed class RecordingMapDrawSink : IMapDrawSink
 
     public void DrawNpcName(in NpcNameDrawOperation operation)
         => _calls.Add(operation);
+
+    public void DrawLightMarker(in LightMarkerDrawOperation operation)
+        => _calls.Add(operation);
+
+    public void DrawLightMap(in LightMapDrawOperation operation)
+        => _calls.Add(operation);
 }

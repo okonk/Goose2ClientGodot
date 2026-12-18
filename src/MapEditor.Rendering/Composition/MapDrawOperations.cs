@@ -59,6 +59,20 @@ public readonly record struct GameDataMarkerDrawOperation(
     string Diagnostic,
     string? Name = null);
 
+public readonly record struct LightMarkerDrawOperation(
+    int Index,
+    RenderPoint Center,
+    RenderColor Color,
+    bool Selected,
+    double? RingRadius);
+
+// Pixels are opaque 0xAARRGGBB; the sink multiplies them over what is already drawn.
+public readonly record struct LightMapDrawOperation(
+    RenderRect Destination,
+    int Width,
+    int Height,
+    uint[] Pixels);
+
 public readonly record struct GridLineDrawOperation(
     RenderPoint Start,
     RenderPoint End,

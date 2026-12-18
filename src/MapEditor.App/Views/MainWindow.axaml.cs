@@ -103,6 +103,7 @@ internal partial class MainWindow : Window
         WarpDestinationY.KeyDown += OnWarpDestinationFieldKeyDown;
         WarpDestinationX.PropertyChanged += OnWarpDestinationFieldTextChanged;
         WarpDestinationY.PropertyChanged += OnWarpDestinationFieldTextChanged;
+        InitializeLightPanel();
         AddHandler(InputElement.PointerPressedEvent, OnWindowPointerPressed, RoutingStrategies.Tunnel);
         AddHandler(InputElement.PointerMovedEvent, OnWindowPointerMoved);
         AddHandler(InputElement.PointerReleasedEvent, OnWindowPointerReleased);
@@ -536,8 +537,24 @@ internal partial class MainWindow : Window
                     Document.CutSelection();
                     e.Handled = true;
                     break;
+                case Key.N when modifiers == (PrimaryModifier | KeyModifiers.Shift):
+                    Document.NightPreview = !Document.NightPreview;
+                    e.Handled = true;
+                    break;
+                case Key.D when modifiers == PrimaryModifier && e.Source is not TextBox:
+                    Document.DuplicateSelectedLight();
+                    e.Handled = true;
+                    break;
             }
 
+            return;
+        }
+
+        if (modifiers == KeyModifiers.Shift && e.Source is not TextBox && Document.SelectedLight is not null &&
+            e.Key is Key.Left or Key.Right or Key.Up or Key.Down)
+        {
+            NudgeSelectedLight(e.Key, 1);
+            e.Handled = true;
             return;
         }
 
@@ -551,6 +568,7 @@ internal partial class MainWindow : Window
             Canvas.FinishInteraction(commit: false);
             Document.CancelPasteMode();
             Document.ClearGameDataSelection();
+            Document.ClearLightSelection();
             e.Handled = true;
             return;
         }
@@ -591,6 +609,14 @@ internal partial class MainWindow : Window
                 Document.ActiveTool = MapEditTool.FloodFill;
                 e.Handled = true;
                 break;
+            case Key.L:
+                Document.ActiveTool = MapEditTool.Light;
+                e.Handled = true;
+                break;
+            case Key.Left or Key.Right or Key.Up or Key.Down when Document.SelectedLight is not null:
+                NudgeSelectedLight(e.Key, LightPresets.SnapStep);
+                e.Handled = true;
+                break;
             case Key.T:
                 if (Document.SelectedTerrainId is { } terrainId)
                 {
@@ -599,7 +625,11 @@ internal partial class MainWindow : Window
                 }
                 break;
             case Key.Delete:
-                if (Document.GameData!.SelectedSpawn is not null || Document.GameData!.SelectedWarp is not null)
+                if (Document.SelectedLight is not null)
+                {
+                    Document.RemoveSelectedLight();
+                }
+                else if (Document.GameData!.SelectedSpawn is not null || Document.GameData!.SelectedWarp is not null)
                 {
                     Document.RemoveSelectedGameData();
                 }
@@ -618,6 +648,18 @@ internal partial class MainWindow : Window
                 e.Handled = true;
                 break;
         }
+    }
+
+    private void NudgeSelectedLight(Key key, int step)
+    {
+        (int dx, int dy) = key switch
+        {
+            Key.Left => (-step, 0),
+            Key.Right => (step, 0),
+            Key.Up => (0, -step),
+            _ => (0, step),
+        };
+        Document.NudgeSelectedLight(dx, dy);
     }
 
     private static KeyModifiers PrimaryModifier => OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
@@ -707,6 +749,7 @@ internal partial class MainWindow : Window
         SaveCommand.HotKey = BuildShortcut(Key.S, KeyModifiers.None, isMac);
         SaveAsCommand.HotKey = BuildShortcut(Key.S, KeyModifiers.Shift, isMac);
         UndoCommand.HotKey = BuildShortcut(Key.Z, KeyModifiers.None, isMac);
+        NightPreviewMenuItem.InputGesture = BuildShortcut(Key.N, KeyModifiers.Shift, isMac);
         if (isMac)
         {
             RedoCommand.HotKey = BuildShortcut(Key.Z, KeyModifiers.Shift, isMac);
@@ -1508,6 +1551,14 @@ internal partial class MainWindow : Window
                 break;
             case nameof(MapDocumentViewModel.ActiveTool):
                 SyncToolButtons();
+                SyncRightPanel();
+                break;
+            case nameof(MapDocumentViewModel.CurrentLight):
+            case nameof(MapDocumentViewModel.SelectedLight):
+                if (LightProperties.IsVisible)
+                {
+                    SyncLightProperties();
+                }
                 break;
             case nameof(MapDocumentViewModel.SelectedLayers):
                 if ((Document.SelectedLayers & (1 << Document.LayerAnchor)) == 0)
@@ -1517,6 +1568,8 @@ internal partial class MainWindow : Window
                 SyncLayerRows();
                 break;
             case nameof(MapDocumentViewModel.LayerVisibility):
+            case nameof(MapDocumentViewModel.LightsSelected):
+            case nameof(MapDocumentViewModel.ShowLights):
                 SyncLayerRows();
                 break;
             case nameof(MapDocumentViewModel.Brush):
@@ -1549,6 +1602,7 @@ internal partial class MainWindow : Window
         MultiSelectTool.IsChecked = gameTool == GameDataTool.None && Document.ActiveTool == MapEditTool.MultiSelect;
         FloodFillTool.IsChecked = gameTool == GameDataTool.None && Document.ActiveTool == MapEditTool.FloodFill;
         TerrainTool.IsChecked = gameTool == GameDataTool.None && Document.ActiveTool == MapEditTool.Terrain;
+        LightTool.IsChecked = gameTool == GameDataTool.None && Document.ActiveTool == MapEditTool.Light;
         SpawnTool.IsChecked = gameTool == GameDataTool.Spawn;
         WarpTool.IsChecked = gameTool == GameDataTool.Warp;
     }
@@ -1601,9 +1655,16 @@ internal partial class MainWindow : Window
         bool showSpawn = state.ActiveTool == GameDataTool.Spawn;
         bool showWarp = state.ActiveTool == GameDataTool.Warp;
         bool warpWasVisible = WarpProperties.IsVisible;
-        RightPanel.IsVisible = !showSpawn && !showWarp;
+        bool showLight = state.ActiveTool == GameDataTool.None && Document.ActiveTool == MapEditTool.Light;
+        RightPanel.IsVisible = !showSpawn && !showWarp && !showLight;
         SpawnProperties.IsVisible = showSpawn;
         WarpProperties.IsVisible = showWarp;
+        LightProperties.IsVisible = showLight;
+        if (showLight)
+        {
+            SyncLightProperties();
+        }
+
         // Reassigning Items rebuilds the picker list (Clear + re-add), which re-enters the
         // ListBox selection model if it happens while a selection operation is still
         // committing (e.g. from the click that just changed the selection). The sources
@@ -1740,7 +1801,24 @@ internal partial class MainWindow : Window
             _layerRows[layer].Background = (selection & (1 << layer)) != 0 ? SelectedRowBrush : Brushes.Transparent;
             _layerVisibleChecks[layer].IsChecked = (visibility & (1 << layer)) != 0;
         }
+
+        LightsRow.Background = Document.LightsSelected ? SelectedRowBrush : Brushes.Transparent;
+        LightsVisibleCheck.IsChecked = Document.ShowLights;
     }
+
+    private void OnLightsRowPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        Document.LightsSelected = !Document.LightsSelected;
+        e.Handled = true;
+    }
+
+    private void OnLightsVisibilityChanged(object? sender, RoutedEventArgs e)
+        => Document.ShowLights = LightsVisibleCheck.IsChecked == true;
 
     private void SyncBrushFields()
     {

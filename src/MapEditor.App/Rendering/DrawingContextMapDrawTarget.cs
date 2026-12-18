@@ -66,6 +66,21 @@ internal sealed class DrawingContextMapDrawTarget : IMapDrawTarget
     private static FormattedText CreateFormattedText(string text, double fontSize, Brush brush)
         => new(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(FontFamily.Default), fontSize, brush);
 
+    public void DrawEllipse(Brush? fill, Pen? stroke, Point center, double radius)
+        => _context.DrawEllipse(fill, stroke, center, radius, radius);
+
+    public void DrawMultiplied(Bitmap bitmap, Rect destinationRect)
+    {
+        using (_context.PushRenderOptions(new RenderOptions
+        {
+            BitmapBlendingMode = BitmapBlendingMode.Multiply,
+            BitmapInterpolationMode = BitmapInterpolationMode.LowQuality
+        }))
+        {
+            _context.DrawImage(bitmap, new Rect(bitmap.Size), destinationRect);
+        }
+    }
+
     public IDisposable PushClip(Rect rect)
         => _context.PushClip(rect);
 }

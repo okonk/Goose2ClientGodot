@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace MapEditor.Core;
 
@@ -71,6 +72,7 @@ public sealed class MapDocument
 
     public const int LayerCount = 5;
     public const int BlockedFlag = 2;
+    public const int TilePixels = 32;
     public const int DefaultWidth = 100;
     public const int DefaultHeight = 100;
     public const int MinDimension = 1;
@@ -89,6 +91,13 @@ public sealed class MapDocument
     public int Height { get; private set; }
 
     public int TileCount => _tiles.Length;
+
+    public List<MapLight> Lights { get; } = new();
+
+    public bool ContainsPixel(int x, int y)
+        => x >= 0 && y >= 0 && x < (long)Width * TilePixels && y < (long)Height * TilePixels;
+
+    public List<MapSection> ExtraSections { get; } = new();
 
     internal MapDocument(short version, short editorVersion, int width, int height, MapTile[] tiles)
     {

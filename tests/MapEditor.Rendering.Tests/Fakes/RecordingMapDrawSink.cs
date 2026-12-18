@@ -44,6 +44,10 @@ public sealed class RecordingMapDrawSink : IMapDrawSink
 
     public void DrawNpcName(in NpcNameDrawOperation operation) => Record(operation);
 
+    public void DrawLightMarker(in LightMarkerDrawOperation operation) => Record(operation);
+
+    public void DrawLightMap(in LightMapDrawOperation operation) => Record(operation);
+
     private void Record(object operation)
     {
         if (_failure is not null)

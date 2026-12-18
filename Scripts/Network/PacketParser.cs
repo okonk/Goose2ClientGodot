@@ -24,6 +24,8 @@ namespace Goose2Client.Network
             return packet;
         }
 
+        public bool HasMore => index < packet.Length;
+
         public string GetRemaining()
         {
             if (index >= packet.Length)

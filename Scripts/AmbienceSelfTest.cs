@@ -44,7 +44,10 @@ internal static class AmbienceSelfTest
             return n;
         }
 
-        gm.CurrentMap = MapDocument.Create(4, 4);
+        var lightMap = MapDocument.Create(4, 4);
+        lightMap.Lights.Add(new MapLight(48, 48, 112, 255, 0, 0xFFCF80FFu, MapLightFlags.NightOnly, "camp"));
+        lightMap.Lights.Add(new MapLight(80, 80, 64, 255, 0, 0x8FC8FFFFu, MapLightFlags.StartsOff, "house1"));
+        gm.CurrentMap = lightMap;
         var mapScene = GD.Load<PackedScene>("res://Scenes/Map.tscn").Instantiate<SubViewport>();
         tree.Root.AddChild(mapScene);
         await Frame();
@@ -102,6 +105,36 @@ internal static class AmbienceSelfTest
         var light = mc!.GetNode<LocalPlayerLight>("Light");
         Assert(Mathf.Abs(light.Energy - 0.6f * 0.7f) < 0.001f, $"light energy {light.Energy} != 0.42");
         GD.Print($"[ambience_selftest] OK cave light energy {light.Energy}");
+
+        var mapLights = mm.MapLights.Lights;
+        Assert(mapLights.Count == 2, $"map light count {mapLights.Count} != 2");
+        Assert(ReferenceEquals(mapLights[0].GetViewport(), mapScene), "map lights are not in the map SubViewport");
+        Assert(mapLights[0].Position == new Vector2(48, 48), $"map light position {mapLights[0].Position}");
+        Assert(Mathf.Abs(mapLights[0].TextureScale - 112f * 1.7f / 128f) < 0.001f, $"map light scale {mapLights[0].TextureScale}");
+        Assert(Mathf.Abs(mapLights[0].Energy - 0.7f) < 0.001f, $"night-only light energy {mapLights[0].Energy} != 0.7");
+        Assert(!mapLights[1].Enabled, "starts-off light is enabled");
+        gm.PacketManager.Handle("MLGhouse1,1");
+        gm.PacketManager.Handle("MLGcamp,0");
+        await Frame();
+        Assert(mapLights[1].Enabled && Mathf.Abs(mapLights[1].Energy - 1f) < 0.001f, $"house1 light energy {mapLights[1].Energy} != 1");
+        Assert(!mapLights[0].Enabled, "camp light still on after MLGcamp,0");
+        GD.Print("[ambience_selftest] OK map lights: placed, night-only energy, MLG switches groups");
+
+        gm.PacketManager.Handle("LGT7,96,800,4290801919");
+        await Frame();
+        var entityLight = mc.GetNodeOrNull<EntityLight>(EntityLight.NodeName);
+        Assert(entityLight != null, "LGT did not give the local player an entity light");
+        Assert(Mathf.Abs(entityLight!.Energy - 0.8f * 0.7f) < 0.001f, $"entity light energy {entityLight.Energy} != 0.56");
+        Assert(light.Energy == 0, $"default light still on ({light.Energy}) under a server light");
+        gm.PacketManager.Handle("LGT8,64,500,4294967295");
+        gm.PacketManager.Handle("LGT7,0,0,0");
+        await Frame();
+        await Frame();
+        Assert(mc.GetNodeOrNull<EntityLight>(EntityLight.NodeName) == null, "LGT radius 0 did not remove the light");
+        Assert(Mathf.Abs(light.Energy - 0.42f) < 0.001f, $"default light not restored ({light.Energy})");
+        Assert(other!.GetNodeOrNull<EntityLight>(EntityLight.NodeName) != null, "other character has no entity light");
+        gm.PacketManager.Handle("LGT999,64,500,1");
+        GD.Print("[ambience_selftest] OK entity lights: LGT adds/removes, default light hands off and returns");
 
         mapScene.QueueFree();
         await Frame();

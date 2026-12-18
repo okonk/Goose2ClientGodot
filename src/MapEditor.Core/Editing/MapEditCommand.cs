@@ -7,6 +7,7 @@ internal abstract class MapEditCommand
     internal const long LayerSlotBytes = 32;
     internal const long FlagsSlotBytes = 24;
     internal const long ResizeSlotBytes = 56;
+    internal const long LightSlotBytes = 48;
 
     protected MapEditCommand(int beforeStateId, int afterStateId)
     {
@@ -94,6 +95,8 @@ internal sealed class MapResizeCommand : MapEditCommand
     private readonly int _newWidth;
     private readonly int _newHeight;
     private MapEditChangeBuffer<MapTileSnapshot>? _snapshots;
+    private MapLight[]? _lightsBefore;
+    private MapLight[]? _lightsAfter;
 
     public MapResizeCommand(MapTileRectangle window, int oldWidth, int oldHeight, int beforeStateId, int afterStateId)
         : base(beforeStateId, afterStateId)
@@ -111,15 +114,22 @@ internal sealed class MapResizeCommand : MapEditCommand
         snapshots.Append(snapshot);
     }
 
+    internal void SetLights(MapLight[] before, MapLight[] after)
+    {
+        _lightsBefore = before;
+        _lightsAfter = after;
+    }
+
     internal MapResizeTransform TransformFor(bool reverse)
         => reverse
             ? new MapResizeTransform(_window.X, _window.Y, _oldWidth, _oldHeight)
             : new MapResizeTransform(-_window.X, -_window.Y, _newWidth, _newHeight);
 
     internal override long AccountedSizeBytes
-        => _snapshots is { } snapshots
-            ? checked(BaseCommandBytes + snapshots.SegmentCount * SegmentBytes + snapshots.AllocatedSlotCount * ResizeSlotBytes)
-            : BaseCommandBytes;
+        => checked((_snapshots is { } snapshots
+                ? BaseCommandBytes + snapshots.SegmentCount * SegmentBytes + snapshots.AllocatedSlotCount * ResizeSlotBytes
+                : BaseCommandBytes)
+            + LightSlotBytes * ((_lightsBefore?.Length ?? 0) + (_lightsAfter?.Length ?? 0)));
 
     internal override void Replay(MapDocument document, bool reverse, bool before)
     {
@@ -147,6 +157,67 @@ internal sealed class MapResizeCommand : MapEditCommand
         else
         {
             document.ResizeTo(_window);
+        }
+
+        if ((reverse ? _lightsBefore : _lightsAfter) is { } lights)
+        {
+            document.Lights.Clear();
+            document.Lights.AddRange(lights);
+        }
+    }
+}
+
+internal sealed class MapLightsCommand : MapEditCommand
+{
+    private readonly MapLight[] _before;
+    private readonly MapLight[] _after;
+
+    public MapLightsCommand(MapLight[] before, MapLight[] after, int beforeStateId, int afterStateId)
+        : base(beforeStateId, afterStateId)
+    {
+        _before = before;
+        _after = after;
+    }
+
+    internal override long AccountedSizeBytes
+        => checked(BaseCommandBytes + LightSlotBytes * (_before.Length + _after.Length));
+
+    internal override void Replay(MapDocument document, bool reverse, bool before)
+    {
+        document.Lights.Clear();
+        document.Lights.AddRange(before ? _before : _after);
+    }
+}
+
+internal sealed class MapCompoundCommand : MapEditCommand
+{
+    private readonly MapEditCommand[] _parts;
+
+    public MapCompoundCommand(MapEditCommand[] parts, int beforeStateId, int afterStateId)
+        : base(beforeStateId, afterStateId)
+    {
+        _parts = parts;
+    }
+
+    internal override long AccountedSizeBytes
+    {
+        get
+        {
+            long total = BaseCommandBytes;
+            foreach (MapEditCommand part in _parts)
+            {
+                total = checked(total + part.AccountedSizeBytes);
+            }
+
+            return total;
+        }
+    }
+
+    internal override void Replay(MapDocument document, bool reverse, bool before)
+    {
+        for (int i = reverse ? _parts.Length - 1 : 0; reverse ? i >= 0 : i < _parts.Length; i += reverse ? -1 : 1)
+        {
+            _parts[i].Replay(document, reverse, before);
         }
     }
 }

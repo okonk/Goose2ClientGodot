@@ -4,7 +4,9 @@ namespace MapEditor.Core;
 
 public enum MapValidationError
 {
-    SheetOutOfRange
+    SheetOutOfRange,
+    InvalidLightGroup,
+    TooManyLightGroups
 }
 
 public sealed class MapValidationException : Exception
