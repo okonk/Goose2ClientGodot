@@ -51,6 +51,7 @@ internal partial class MainWindow
             if (!_syncingLight)
             {
                 Document.PreviewDarkness = LightPreviewDarknessSlider.Value;
+                Document.NightPreview = true;
             }
         };
         LightGroupBox.LostFocus += (_, _) => CommitLightGroup();

@@ -475,4 +475,27 @@ public partial class MapCanvasTests
 
         Assert.Equal(MapDocumentViewModel.MaxPreviewDarkness, harness.ViewModel.PreviewDarkness);
     }
+
+    [AvaloniaFact]
+    public void PreviewDarkness_ChangesTheRenderedLightMap()
+    {
+        using Harness harness = LightHarness(Lamp(40, 40));
+        harness.ViewModel.NightPreview = true;
+
+        harness.ViewModel.PreviewDarkness = 0.2;
+        uint light = FirstPixel(harness);
+        harness.ViewModel.PreviewDarkness = 0.8;
+        uint dark = FirstPixel(harness);
+
+        Assert.NotEqual(light, dark);
+    }
+
+    private static uint FirstPixel(Harness harness)
+    {
+        var target = new RecordingMapDrawTarget();
+        harness.Canvas.RenderMap(target);
+        var bitmap = (Avalonia.Media.Imaging.WriteableBitmap)Assert.Single(target.Multiplied).Image;
+        using var buffer = bitmap.Lock();
+        return (uint)System.Runtime.InteropServices.Marshal.ReadInt32(buffer.Address + buffer.RowBytes * (buffer.Size.Height - 1));
+    }
 }

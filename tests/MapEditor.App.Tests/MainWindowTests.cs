@@ -587,9 +587,13 @@ public class MainWindowTests : IDisposable
         Window.KeyPressQwerty(PhysicalKey.L, RawInputModifiers.None);
         Assert.Equal(MapDocumentViewModel.DefaultPreviewDarkness, Find<Slider>("LightPreviewDarknessSlider").Value);
 
+        Assert.False(ViewModel.NightPreview);
+
         Find<Slider>("LightPreviewDarknessSlider").Value = 0.4;
 
         Assert.Equal(0.4, ViewModel.PreviewDarkness);
+        Assert.True(ViewModel.NightPreview);
+        Assert.True(Find<MenuItem>("NightPreviewMenuItem").IsChecked);
     }
 
     [AvaloniaFact]
