@@ -1846,7 +1846,12 @@ public sealed class CustomAssetSheet
         "body-wanted-board.png",
     ]));
 
-    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees, MagmaRoar, ChristmasSmall, ChristmasProps, ChristmasLarge, ChristmasTree1Body, ChristmasTree2Body, ChristmasTree3Body, ChristmasTree4Body, ChristmasTree5Body, GoblinTents, HouseTreeBody, HouseTreeDamagedBody, HouseTreeWreckedBody, WantedBoardBody];
+    public static readonly CustomAssetSheet SantaBody = new(30046, 64, 64, isTileSheet: false, Numbered(
+    [
+        "body-santa.png",
+    ]));
+
+    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees, MagmaRoar, ChristmasSmall, ChristmasProps, ChristmasLarge, ChristmasTree1Body, ChristmasTree2Body, ChristmasTree3Body, ChristmasTree4Body, ChristmasTree5Body, GoblinTents, HouseTreeBody, HouseTreeDamagedBody, HouseTreeWreckedBody, WantedBoardBody, SantaBody];
 
     private readonly (int Graphic, string? FileName)[] _graphics;
 

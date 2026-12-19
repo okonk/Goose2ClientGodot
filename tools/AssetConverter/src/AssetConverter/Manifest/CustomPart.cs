@@ -26,7 +26,9 @@ public sealed class CustomPart
 
     public static readonly CustomPart WantedBoard = new(AnimationType.Body, 20009, CustomAssetSheet.WantedBoardBody, RuneTableClips);
 
-    public static readonly IReadOnlyList<CustomPart> All = [RuneTable, RoseSword, ChristmasTree1, ChristmasTree2, ChristmasTree3, ChristmasTree4, ChristmasTree5, HouseTree, HouseTreeDamaged, HouseTreeWrecked, WantedBoard];
+    public static readonly CustomPart Santa = new(AnimationType.Body, 20010, CustomAssetSheet.SantaBody, RuneTableClips);
+
+    public static readonly IReadOnlyList<CustomPart> All = [RuneTable, RoseSword, ChristmasTree1, ChristmasTree2, ChristmasTree3, ChristmasTree4, ChristmasTree5, HouseTree, HouseTreeDamaged, HouseTreeWrecked, WantedBoard, Santa];
 
     private static readonly string[] BodyClipBases = ["idle", "idle-no-equip", "idle-equip", "walk", "walk-no-equip", "walk-equip"];
 

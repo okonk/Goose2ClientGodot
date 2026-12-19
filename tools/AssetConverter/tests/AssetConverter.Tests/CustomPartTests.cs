@@ -56,6 +56,15 @@ public class CustomPartTests
     }
 
     [Fact]
+    public void Santa_IsSingleFrameBody20010On64x64Sheet()
+    {
+        var resource = CustomPart.Santa.BuildResource();
+        Assert.Equal((AnimationType.Body, 20010, 30046), (resource.Type, resource.Id, CustomPart.Santa.Sheet.SheetNumber));
+        var frame = Assert.Single(Assert.Single(resource.Animations, a => a.Name == "idle-down").Frames).Frame;
+        Assert.Equal((64, 64), (frame.W, frame.H));
+    }
+
+    [Fact]
     public void RoseSword_BuildsOneHandWeaponClipsFromSheetRows()
     {
         var resource = CustomPart.RoseSword.BuildResource();
