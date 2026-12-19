@@ -47,6 +47,15 @@ public class CustomPartTests
     }
 
     [Fact]
+    public void WantedBoard_IsSingleFrameBody20009On64x80Sheet()
+    {
+        var resource = CustomPart.WantedBoard.BuildResource();
+        Assert.Equal((AnimationType.Body, 20009, 30045), (resource.Type, resource.Id, CustomPart.WantedBoard.Sheet.SheetNumber));
+        var frame = Assert.Single(Assert.Single(resource.Animations, a => a.Name == "idle-down").Frames).Frame;
+        Assert.Equal((64, 80), (frame.W, frame.H));
+    }
+
+    [Fact]
     public void RoseSword_BuildsOneHandWeaponClipsFromSheetRows()
     {
         var resource = CustomPart.RoseSword.BuildResource();
