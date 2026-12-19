@@ -1857,7 +1857,15 @@ public sealed class CustomAssetSheet
         "xmas-item-teddy-bear.png", "xmas-item-gingerbread-man.png", "xmas-item-nutcracker.png", "xmas-item-broken-toy.png", "xmas-item-scroll.png", "xmas-item-letter.png",
     ]), columns: 6);
 
-    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees, MagmaRoar, ChristmasSmall, ChristmasProps, ChristmasLarge, ChristmasTree1Body, ChristmasTree2Body, ChristmasTree3Body, ChristmasTree4Body, ChristmasTree5Body, GoblinTents, HouseTreeBody, HouseTreeDamagedBody, HouseTreeWreckedBody, WantedBoardBody, SantaBody, ChristmasItems];
+    public static readonly CustomAssetSheet KrampusBody = new(30048, 64, 64, isTileSheet: false, Numbered(
+    [
+        "body-krampus-left-idle.png", "body-krampus-left-walk-1.png", "body-krampus-left-walk-2.png", "body-krampus-left-walk-3.png", "body-krampus-left-walk-4.png", "body-krampus-left-walk-5.png", null, "body-krampus-left-attack-1.png", "body-krampus-left-attack-2.png", "body-krampus-left-attack-3.png", "body-krampus-left-attack-4.png",
+        "body-krampus-down-idle.png", "body-krampus-down-walk-1.png", "body-krampus-down-walk-2.png", "body-krampus-down-walk-3.png", "body-krampus-down-walk-4.png", "body-krampus-down-walk-5.png", "body-krampus-down-walk-6.png", "body-krampus-down-attack-1.png", "body-krampus-down-attack-2.png", "body-krampus-down-attack-3.png", "body-krampus-down-attack-4.png",
+        "body-krampus-right-idle.png", "body-krampus-right-walk-1.png", "body-krampus-right-walk-2.png", "body-krampus-right-walk-3.png", "body-krampus-right-walk-4.png", "body-krampus-right-walk-5.png", null, "body-krampus-right-attack-1.png", "body-krampus-right-attack-2.png", "body-krampus-right-attack-3.png", "body-krampus-right-attack-4.png",
+        "body-krampus-up-idle.png", "body-krampus-up-walk-1.png", "body-krampus-up-walk-2.png", "body-krampus-up-walk-3.png", "body-krampus-up-walk-4.png", "body-krampus-up-walk-5.png", "body-krampus-up-walk-6.png", "body-krampus-up-attack-1.png", "body-krampus-up-attack-2.png", "body-krampus-up-attack-3.png", "body-krampus-up-attack-4.png",
+    ]), columns: 11);
+
+    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees, MagmaRoar, ChristmasSmall, ChristmasProps, ChristmasLarge, ChristmasTree1Body, ChristmasTree2Body, ChristmasTree3Body, ChristmasTree4Body, ChristmasTree5Body, GoblinTents, HouseTreeBody, HouseTreeDamagedBody, HouseTreeWreckedBody, WantedBoardBody, SantaBody, ChristmasItems, KrampusBody];
 
     private readonly (int Graphic, string? FileName)[] _graphics;
 

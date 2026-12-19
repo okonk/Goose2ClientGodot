@@ -14,6 +14,8 @@ public sealed class CustomPart
 
     public const float ChristmasTreeFps = 2.5f;
 
+    public const int KrampusAttackFrames = 4;
+
     public static readonly CustomPart ChristmasTree1 = new(AnimationType.Body, 20001, CustomAssetSheet.ChristmasTree1Body, RuneTableClips, ChristmasTreeFps);
     public static readonly CustomPart ChristmasTree2 = new(AnimationType.Body, 20002, CustomAssetSheet.ChristmasTree2Body, RuneTableClips, ChristmasTreeFps);
     public static readonly CustomPart ChristmasTree3 = new(AnimationType.Body, 20003, CustomAssetSheet.ChristmasTree3Body, RuneTableClips, ChristmasTreeFps);
@@ -28,7 +30,9 @@ public sealed class CustomPart
 
     public static readonly CustomPart Santa = new(AnimationType.Body, 20010, CustomAssetSheet.SantaBody, RuneTableClips);
 
-    public static readonly IReadOnlyList<CustomPart> All = [RuneTable, RoseSword, ChristmasTree1, ChristmasTree2, ChristmasTree3, ChristmasTree4, ChristmasTree5, HouseTree, HouseTreeDamaged, HouseTreeWrecked, WantedBoard, Santa];
+    public static readonly CustomPart Krampus = new(AnimationType.Body, 20011, CustomAssetSheet.KrampusBody, KrampusClips);
+
+    public static readonly IReadOnlyList<CustomPart> All = [RuneTable, RoseSword, ChristmasTree1, ChristmasTree2, ChristmasTree3, ChristmasTree4, ChristmasTree5, HouseTree, HouseTreeDamaged, HouseTreeWrecked, WantedBoard, Santa, Krampus];
 
     private static readonly string[] BodyClipBases = ["idle", "idle-no-equip", "idle-equip", "walk", "walk-no-equip", "walk-equip"];
 
@@ -65,6 +69,19 @@ public sealed class CustomPart
             yield return ("walk-equip", direction, Enumerable.Range(first, RoseSwordWalkFrames).ToArray());
             yield return ("idle-equip", direction, [first]);
             yield return ("attack-1hand", direction, Enumerable.Range(first + RoseSwordWalkFrames, RoseSwordAttackFrames).ToArray());
+        }
+    }
+
+    private static IEnumerable<(string, AnimationDirection, int[])> KrampusClips(CustomPart part)
+    {
+        foreach (AnimationDirection direction in Enum.GetValues<AnimationDirection>())
+        {
+            int first = (int)direction * part.Sheet.Columns + 1;
+            int walkFrames = direction is AnimationDirection.Down or AnimationDirection.Up ? 6 : 5;
+            int[] walk = Enumerable.Range(first + 1, walkFrames).ToArray();
+            foreach (string clip in BodyClipBases)
+                yield return (clip, direction, clip.StartsWith("idle") ? [first] : walk);
+            yield return ("attack", direction, Enumerable.Range(first + 7, KrampusAttackFrames).ToArray());
         }
     }
 
