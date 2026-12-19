@@ -1855,6 +1855,7 @@ public sealed class CustomAssetSheet
     [
         "xmas-item-sack.png", "xmas-item-skull-totem.png", "xmas-item-snowflake-key.png", "xmas-item-ham.png", "xmas-item-steak.png", "xmas-item-gift-sack.png",
         "xmas-item-teddy-bear.png", "xmas-item-gingerbread-man.png", "xmas-item-nutcracker.png", "xmas-item-broken-toy.png", "xmas-item-scroll.png", "xmas-item-letter.png",
+        "xmas-item-wreath.png",
     ]), columns: 6);
 
     public static readonly CustomAssetSheet KrampusBody = new(30048, 64, 64, isTileSheet: false, Numbered(
