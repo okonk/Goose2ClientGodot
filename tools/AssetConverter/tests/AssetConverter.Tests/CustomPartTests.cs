@@ -98,6 +98,22 @@ public class CustomPartTests
     }
 
     [Fact]
+    public void IllutiaChest10021_SeparatesEquipClipsFromNoEquip()
+    {
+        var resource = CustomPart.IllutiaChest10021.BuildResource();
+        Assert.Equal((AnimationType.Chest, 10029, 30051), (resource.Type, resource.Id, CustomPart.IllutiaChest10021.Sheet.SheetNumber));
+        Assert.Equal(68, resource.Animations.Count);
+
+        int[] Indexes(string name) => Assert.Single(resource.Animations, a => a.Name == name).Frames.Select(f => f.Frame.Index).ToArray();
+        Assert.Equal([34], Indexes("idle-down"));
+        Assert.Equal([35], Indexes("idle-equip-down"));
+        Assert.Equal([36, 37, 38, 39, 40], Indexes("walk-no-equip-down"));
+        Assert.Equal([41, 42, 43, 44, 45], Indexes("walk-equip-down"));
+        Assert.Equal([79, 80], Indexes("attack-right"));
+        Assert.Equal([128, 129, 130, 131, 132], Indexes("mounted-walk-up"));
+    }
+
+    [Fact]
     public void RoseSword_BuildsOneHandWeaponClipsFromSheetRows()
     {
         var resource = CustomPart.RoseSword.BuildResource();

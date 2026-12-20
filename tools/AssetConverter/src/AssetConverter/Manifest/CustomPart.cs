@@ -32,9 +32,11 @@ public sealed class CustomPart
 
     public static readonly CustomPart Krampus = new(AnimationType.Body, 20011, CustomAssetSheet.KrampusBody, KrampusClips);
 
-    public static readonly CustomPart KrampusHorns = new(AnimationType.Helm, 10030, CustomAssetSheet.KrampusHornsHelm, HumanHelmClips);
+    public static readonly CustomPart KrampusHorns = new(AnimationType.Helm, 10030, CustomAssetSheet.KrampusHornsHelm, part => HumanBodyClips(part, HumanHelmColumns));
 
-    public static readonly IReadOnlyList<CustomPart> All = [RuneTable, RoseSword, ChristmasTree1, ChristmasTree2, ChristmasTree3, ChristmasTree4, ChristmasTree5, HouseTree, HouseTreeDamaged, HouseTreeWrecked, WantedBoard, Santa, Krampus, KrampusHorns];
+    public static readonly CustomPart IllutiaChest10021 = new(AnimationType.Chest, 10029, CustomAssetSheet.IllutiaChest10021, part => HumanBodyClips(part, HumanChestColumns));
+
+    public static readonly IReadOnlyList<CustomPart> All = [RuneTable, RoseSword, ChristmasTree1, ChristmasTree2, ChristmasTree3, ChristmasTree4, ChristmasTree5, HouseTree, HouseTreeDamaged, HouseTreeWrecked, WantedBoard, Santa, Krampus, KrampusHorns, IllutiaChest10021];
 
     private static readonly string[] BodyClipBases = ["idle", "idle-no-equip", "idle-equip", "walk", "walk-no-equip", "walk-equip"];
 
@@ -52,6 +54,15 @@ public sealed class CustomPart
         (["death"], 1),
         (["mounted-idle"], 1),
         (["mounted-walk"], 5),
+    ];
+
+    private static readonly (string[] Clips, int Frames)[] HumanChestColumns =
+    [
+        (["idle", "idle-no-equip"], 1),
+        (["idle-equip"], 1),
+        (["walk", "walk-no-equip"], 5),
+        (["walk-equip"], 5),
+        .. HumanHelmColumns[2..],
     ];
 
     private readonly Func<CustomPart, IEnumerable<(string Clip, AnimationDirection Direction, int[] Graphics)>> _clips;
@@ -103,12 +114,12 @@ public sealed class CustomPart
         }
     }
 
-    private static IEnumerable<(string, AnimationDirection, int[])> HumanHelmClips(CustomPart part)
+    private static IEnumerable<(string, AnimationDirection, int[])> HumanBodyClips(CustomPart part, (string[] Clips, int Frames)[] columns)
     {
         foreach (AnimationDirection direction in Enum.GetValues<AnimationDirection>())
         {
             int graphic = (int)direction * part.Sheet.Columns + 1;
-            foreach ((string[] clips, int frames) in HumanHelmColumns)
+            foreach ((string[] clips, int frames) in columns)
             {
                 int[] graphics = Enumerable.Range(graphic, frames).ToArray();
                 foreach (string clip in clips)
