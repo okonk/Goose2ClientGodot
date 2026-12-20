@@ -1866,7 +1866,13 @@ public sealed class CustomAssetSheet
         "body-krampus-up-idle.png", "body-krampus-up-walk-1.png", "body-krampus-up-walk-2.png", "body-krampus-up-walk-3.png", "body-krampus-up-walk-4.png", "body-krampus-up-walk-5.png", "body-krampus-up-walk-6.png", "body-krampus-up-attack-1.png", "body-krampus-up-attack-2.png", "body-krampus-up-attack-3.png", "body-krampus-up-attack-4.png",
     ]), columns: 11);
 
-    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees, MagmaRoar, ChristmasSmall, ChristmasProps, ChristmasLarge, ChristmasTree1Body, ChristmasTree2Body, ChristmasTree3Body, ChristmasTree4Body, ChristmasTree5Body, GoblinTents, HouseTreeBody, HouseTreeDamagedBody, HouseTreeWreckedBody, WantedBoardBody, SantaBody, ChristmasItems, KrampusBody];
+    public static readonly CustomAssetSheet StoneDoubleDoor = new(30049, 32, 32, isTileSheet: true, Numbered(
+    [
+        "double-door-stone-top-0.png", "double-door-stone-top-1.png", "double-door-stone-top-2.png", "double-door-stone-top-3.png",
+        "double-door-stone-bottom-0.png", "double-door-stone-bottom-1.png", "double-door-stone-bottom-2.png", "double-door-stone-bottom-3.png",
+    ]), columns: 4);
+
+    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees, MagmaRoar, ChristmasSmall, ChristmasProps, ChristmasLarge, ChristmasTree1Body, ChristmasTree2Body, ChristmasTree3Body, ChristmasTree4Body, ChristmasTree5Body, GoblinTents, HouseTreeBody, HouseTreeDamagedBody, HouseTreeWreckedBody, WantedBoardBody, SantaBody, ChristmasItems, KrampusBody, StoneDoubleDoor];
 
     private readonly (int Graphic, string? FileName)[] _graphics;
 
