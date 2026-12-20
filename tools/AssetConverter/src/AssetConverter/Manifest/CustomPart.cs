@@ -32,9 +32,27 @@ public sealed class CustomPart
 
     public static readonly CustomPart Krampus = new(AnimationType.Body, 20011, CustomAssetSheet.KrampusBody, KrampusClips);
 
-    public static readonly IReadOnlyList<CustomPart> All = [RuneTable, RoseSword, ChristmasTree1, ChristmasTree2, ChristmasTree3, ChristmasTree4, ChristmasTree5, HouseTree, HouseTreeDamaged, HouseTreeWrecked, WantedBoard, Santa, Krampus];
+    public static readonly CustomPart KrampusHorns = new(AnimationType.Helm, 10030, CustomAssetSheet.KrampusHornsHelm, HumanHelmClips);
+
+    public static readonly IReadOnlyList<CustomPart> All = [RuneTable, RoseSword, ChristmasTree1, ChristmasTree2, ChristmasTree3, ChristmasTree4, ChristmasTree5, HouseTree, HouseTreeDamaged, HouseTreeWrecked, WantedBoard, Santa, Krampus, KrampusHorns];
 
     private static readonly string[] BodyClipBases = ["idle", "idle-no-equip", "idle-equip", "walk", "walk-no-equip", "walk-equip"];
+
+    private static readonly (string[] Clips, int Frames)[] HumanHelmColumns =
+    [
+        (["idle", "idle-no-equip", "idle-equip"], 1),
+        (["walk", "walk-no-equip", "walk-equip"], 5),
+        (["attack", "attack-no-equip"], 2),
+        (["attack-1hand"], 2),
+        (["attack-staff"], 2),
+        (["attack-2hand"], 2),
+        (["attack-bow"], 2),
+        (["cast"], 3),
+        (["kneel"], 1),
+        (["death"], 1),
+        (["mounted-idle"], 1),
+        (["mounted-walk"], 5),
+    ];
 
     private readonly Func<CustomPart, IEnumerable<(string Clip, AnimationDirection Direction, int[] Graphics)>> _clips;
 
@@ -82,6 +100,21 @@ public sealed class CustomPart
             foreach (string clip in BodyClipBases)
                 yield return (clip, direction, clip.StartsWith("idle") ? [first] : walk);
             yield return ("attack", direction, Enumerable.Range(first + 7, KrampusAttackFrames).ToArray());
+        }
+    }
+
+    private static IEnumerable<(string, AnimationDirection, int[])> HumanHelmClips(CustomPart part)
+    {
+        foreach (AnimationDirection direction in Enum.GetValues<AnimationDirection>())
+        {
+            int graphic = (int)direction * part.Sheet.Columns + 1;
+            foreach ((string[] clips, int frames) in HumanHelmColumns)
+            {
+                int[] graphics = Enumerable.Range(graphic, frames).ToArray();
+                foreach (string clip in clips)
+                    yield return (clip, direction, graphics);
+                graphic += frames;
+            }
         }
     }
 

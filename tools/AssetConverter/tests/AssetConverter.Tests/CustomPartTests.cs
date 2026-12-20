@@ -81,6 +81,23 @@ public class CustomPartTests
     }
 
     [Fact]
+    public void KrampusHorns_BuildsEveryHumanBodyClipFromSheetRows()
+    {
+        var resource = CustomPart.KrampusHorns.BuildResource();
+        Assert.Equal((AnimationType.Helm, 10030, 30050), (resource.Type, resource.Id, CustomPart.KrampusHorns.Sheet.SheetNumber));
+        Assert.Equal(68, resource.Animations.Count);
+
+        int[] Indexes(string name) => Assert.Single(resource.Animations, a => a.Name == name).Frames.Select(f => f.Frame.Index).ToArray();
+        Assert.Equal([1], Indexes("idle-left"));
+        Assert.Equal([28], Indexes("idle-equip-down"));
+        Assert.Equal([29, 30, 31, 32, 33], Indexes("walk-no-equip-down"));
+        Assert.Equal([61, 62], Indexes("attack-right"));
+        Assert.Equal([98, 99, 100], Indexes("cast-up"));
+        Assert.Equal([48], Indexes("death-down"));
+        Assert.Equal([104, 105, 106, 107, 108], Indexes("mounted-walk-up"));
+    }
+
+    [Fact]
     public void RoseSword_BuildsOneHandWeaponClipsFromSheetRows()
     {
         var resource = CustomPart.RoseSword.BuildResource();
