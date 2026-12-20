@@ -1860,11 +1860,11 @@ public sealed class CustomAssetSheet
 
     public static readonly CustomAssetSheet KrampusBody = new(30048, 64, 64, isTileSheet: false, Numbered(
     [
-        "body-krampus-left-idle.png", "body-krampus-left-walk-1.png", "body-krampus-left-walk-2.png", "body-krampus-left-walk-3.png", "body-krampus-left-walk-4.png", "body-krampus-left-walk-5.png", null, "body-krampus-left-attack-1.png", "body-krampus-left-attack-2.png", "body-krampus-left-attack-3.png", "body-krampus-left-attack-4.png",
-        "body-krampus-down-idle.png", "body-krampus-down-walk-1.png", "body-krampus-down-walk-2.png", "body-krampus-down-walk-3.png", "body-krampus-down-walk-4.png", "body-krampus-down-walk-5.png", "body-krampus-down-walk-6.png", "body-krampus-down-attack-1.png", "body-krampus-down-attack-2.png", "body-krampus-down-attack-3.png", "body-krampus-down-attack-4.png",
-        "body-krampus-right-idle.png", "body-krampus-right-walk-1.png", "body-krampus-right-walk-2.png", "body-krampus-right-walk-3.png", "body-krampus-right-walk-4.png", "body-krampus-right-walk-5.png", null, "body-krampus-right-attack-1.png", "body-krampus-right-attack-2.png", "body-krampus-right-attack-3.png", "body-krampus-right-attack-4.png",
-        "body-krampus-up-idle.png", "body-krampus-up-walk-1.png", "body-krampus-up-walk-2.png", "body-krampus-up-walk-3.png", "body-krampus-up-walk-4.png", "body-krampus-up-walk-5.png", "body-krampus-up-walk-6.png", "body-krampus-up-attack-1.png", "body-krampus-up-attack-2.png", "body-krampus-up-attack-3.png", "body-krampus-up-attack-4.png",
-    ]), columns: 11);
+        "body-krampus-left-idle.png", "body-krampus-left-walk-1.png", "body-krampus-left-walk-2.png", "body-krampus-left-walk-3.png", "body-krampus-left-walk-4.png", "body-krampus-left-walk-5.png", null, "body-krampus-left-attack-1.png", "body-krampus-left-attack-2.png",
+        "body-krampus-down-idle.png", "body-krampus-down-walk-1.png", "body-krampus-down-walk-2.png", "body-krampus-down-walk-3.png", "body-krampus-down-walk-4.png", "body-krampus-down-walk-5.png", "body-krampus-down-walk-6.png", "body-krampus-down-attack-1.png", "body-krampus-down-attack-2.png",
+        "body-krampus-right-idle.png", "body-krampus-right-walk-1.png", "body-krampus-right-walk-2.png", "body-krampus-right-walk-3.png", "body-krampus-right-walk-4.png", "body-krampus-right-walk-5.png", null, "body-krampus-right-attack-1.png", "body-krampus-right-attack-2.png",
+        "body-krampus-up-idle.png", "body-krampus-up-walk-1.png", "body-krampus-up-walk-2.png", "body-krampus-up-walk-3.png", "body-krampus-up-walk-4.png", "body-krampus-up-walk-5.png", "body-krampus-up-walk-6.png", "body-krampus-up-attack-1.png", "body-krampus-up-attack-2.png",
+    ]), columns: 9);
 
     public static readonly CustomAssetSheet StoneDoubleDoor = new(30049, 32, 32, isTileSheet: true, Numbered(
     [

@@ -72,12 +72,12 @@ public class CustomPartTests
         Assert.Equal(28, resource.Animations.Count);
 
         int[] Indexes(string name) => Assert.Single(resource.Animations, a => a.Name == name).Frames.Select(f => f.Frame.Index).ToArray();
-        Assert.Equal([12], Indexes("idle-down"));
-        Assert.Equal([12], Indexes("idle-no-equip-down"));
-        Assert.Equal([13, 14, 15, 16, 17, 18], Indexes("walk-down"));
+        Assert.Equal([10], Indexes("idle-down"));
+        Assert.Equal([10], Indexes("idle-no-equip-down"));
+        Assert.Equal([11, 12, 13, 14, 15, 16], Indexes("walk-down"));
         Assert.Equal([2, 3, 4, 5, 6], Indexes("walk-equip-left"));
-        Assert.Equal([30, 31, 32, 33], Indexes("attack-right"));
-        Assert.Equal([41, 42, 43, 44], Indexes("attack-up"));
+        Assert.Equal([26, 27], Indexes("attack-right"));
+        Assert.Equal([35, 36], Indexes("attack-up"));
     }
 
     [Fact]

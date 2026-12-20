@@ -14,7 +14,7 @@ public sealed class CustomPart
 
     public const float ChristmasTreeFps = 2.5f;
 
-    public const int KrampusAttackFrames = 4;
+    public const int KrampusAttackFrames = 2;
 
     public static readonly CustomPart ChristmasTree1 = new(AnimationType.Body, 20001, CustomAssetSheet.ChristmasTree1Body, RuneTableClips, ChristmasTreeFps);
     public static readonly CustomPart ChristmasTree2 = new(AnimationType.Body, 20002, CustomAssetSheet.ChristmasTree2Body, RuneTableClips, ChristmasTreeFps);
