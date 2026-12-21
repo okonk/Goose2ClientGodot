@@ -75,13 +75,17 @@ internal static class AmbienceSelfTest
         gm.PacketManager.Handle("AMB0,700,151587327,1321471,0,1440000,4");
         await Frame();
         Assert(amb.CurrentWeather == WeatherType.Snow, $"weather {amb.CurrentWeather} != Snow");
-        Assert(amb._snow!.Emitting && !amb._rain!.Emitting, "snow not emitting exclusively");
+        Assert(amb._snow!.Emitting && !amb._rain!.Emitting && !amb._blizzard!.Emitting, "snow not emitting exclusively");
+        gm.PacketManager.Handle("AMB0,700,151587327,1321471,0,1440000,5");
+        await Frame();
+        Assert(amb.CurrentWeather == WeatherType.Blizzard, $"weather {amb.CurrentWeather} != Blizzard");
+        Assert(amb._blizzard!.Emitting && !amb._snow!.Emitting && !amb._rain!.Emitting, "blizzard not emitting exclusively");
         gm.PacketManager.Handle("AMB0,700,151587327,1321471,0,1440000,2");
         var fogStart = Time.GetTicksMsec();
         while (Time.GetTicksMsec() - fogStart < 2200)
             await Frame();
         Assert(Mathf.Abs(amb._fog!.Color.A - 0.3f) < 0.01f, $"fog alpha {amb._fog.Color.A} != 0.3");
-        GD.Print($"[ambience_selftest] OK weather: rain/snow exclusive, fog alpha {amb._fog.Color.A}");
+        GD.Print($"[ambience_selftest] OK weather: rain/snow/blizzard exclusive, fog alpha {amb._fog.Color.A}");
 
         gm.PacketManager.Handle("MKC7,1,Mon,,,0,3,4,1,50,999998,255,0,0,255,0,0,0,999,0");
         gm.PacketManager.Handle("SUC7");

@@ -22,6 +22,7 @@ public partial class AmbienceManager : Node2D
 
     internal GpuParticles2D? _rain;
     internal SnowEffect? _snow;
+    internal SnowEffect? _blizzard;
     private GpuParticles2D? _storm;
     internal ColorRect? _fog;
     private ColorRect? _flash;
@@ -73,6 +74,9 @@ public partial class AmbienceManager : Node2D
         _snow = new SnowEffect { Name = "Snow" };
         camera.AddChild(_snow);
         _snow.Setup(size);
+        _blizzard = new SnowEffect { Name = "Blizzard", Style = SnowStyle.Blizzard };
+        camera.AddChild(_blizzard);
+        _blizzard.Setup(size);
         _storm = CreateWeatherParticles(camera, "Storm", 1200f, new Color(0.5f, 0.6f, 0.8f, 0.8f), size);
 
         var layer = new CanvasLayer { Layer = 100 };
@@ -154,15 +158,17 @@ public partial class AmbienceManager : Node2D
         if (_fog == null) return;
         _weatherTween?.Kill();
         _weatherTween = CreateTween();
-        var haze = weather == WeatherType.Snow ? SnowHaze : FogHaze;
+        var haze = weather is WeatherType.Snow or WeatherType.Blizzard ? SnowHaze : FogHaze;
         _fog.Color = new Color(haze, _fog.Color.A);
-        _weatherTween.TweenProperty(_fog, "color:a", weather switch { WeatherType.Fog => 0.3f, WeatherType.Snow => 0.07f, _ => 0f }, 2.0f);
+        _weatherTween.TweenProperty(_fog, "color:a", weather switch { WeatherType.Fog => 0.3f, WeatherType.Snow => 0.07f, WeatherType.Blizzard => 0.25f, _ => 0f }, 2.0f);
 
         var rain = _rain!;
         var snow = _snow!;
+        var blizzard = _blizzard!;
         var storm = _storm!;
         rain.Emitting = weather == WeatherType.Rain;
         snow.Emitting = weather == WeatherType.Snow;
+        blizzard.Emitting = weather == WeatherType.Blizzard;
         storm.Emitting = weather == WeatherType.Storm;
 
         if (weather != WeatherType.Storm)

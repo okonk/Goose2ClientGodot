@@ -39,6 +39,13 @@ public class MapAmbiencePacketTests
     }
 
     [Fact]
+    public void Amb_ParsesBlizzard()
+    {
+        var p = (MapAmbiencePacket)new MapAmbiencePacket().Parse(new PacketParser("AMB0,0,151587327,1321471,0,0,5", "AMB"));
+        Assert.Equal(WeatherType.Blizzard, p.Weather);
+    }
+
+    [Fact]
     public void Amb_UnknownWeather_IsClear()
     {
         var p = (MapAmbiencePacket)new MapAmbiencePacket().Parse(new PacketParser("AMB0,0,151587327,1321471,0,0,9", "AMB"));

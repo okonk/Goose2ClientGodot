@@ -2,26 +2,35 @@ using Godot;
 
 namespace Goose2Client.Map;
 
+public sealed record SnowStyle(SnowStyle.Layer[] Layers, float WindX, float Spread, float SwayPeriod)
+{
+    public readonly record struct Layer(string Name, int Amount, float Speed, float Alpha, float Sway, string[] Flakes);
+
+    public static readonly SnowStyle Gentle = new(
+    [
+        new("Far", 260, 20f, 0.7f, 5f, [SnowEffect.Dot]),
+        new("Mid", 200, 34f, 0.9f, 9f, [SnowEffect.Dot, SnowEffect.Plus, SnowEffect.Blob]),
+        new("Near", 60, 55f, 1f, 14f, [SnowEffect.Blob, SnowEffect.Star, SnowEffect.BigStar, SnowEffect.BigBlob]),
+    ], WindX: 0.22f, Spread: 12f, SwayPeriod: 3.5f);
+
+    // Amounts are spread over an emitter widened by the wind drift, so less than half land on screen.
+    public static readonly SnowStyle Blizzard = new(
+    [
+        new("Far", 900, 70f, 0.6f, 12f, [SnowEffect.Dot]),
+        new("Mid", 700, 120f, 0.85f, 20f, [SnowEffect.Dot, SnowEffect.Plus, SnowEffect.Blob]),
+        new("Near", 220, 190f, 1f, 30f, [SnowEffect.Blob, SnowEffect.Star, SnowEffect.BigStar, SnowEffect.BigBlob]),
+    ], WindX: 1.3f, Spread: 20f, SwayPeriod: 1.6f);
+}
+
 public partial class SnowEffect : Node2D
 {
-    private readonly record struct Layer(string Name, int Amount, float Speed, float Alpha, float Sway, string[] Flakes);
-
-    private static readonly Layer[] Layers =
-    [
-        new("Far", 260, 20f, 0.7f, 5f, [Dot]),
-        new("Mid", 200, 34f, 0.9f, 9f, [Dot, Plus, Blob]),
-        new("Near", 60, 55f, 1f, 14f, [Blob, Star, BigStar, BigBlob]),
-    ];
-
-    private const string Dot = "##\n##";
-    private const string Plus = ".#.\n###\n.#.";
-    private const string Blob = ".##.\n####\n####\n.##.";
-    private const string Star = "#.#\n.#.\n#.#";
-    private const string BigStar = "..#..\n#.#.#\n.###.\n#.#.#\n..#..";
-    private const string BigBlob = ".###.\n#####\n#####\n#####\n.###.";
+    internal const string Dot = "##\n##";
+    internal const string Plus = ".#.\n###\n.#.";
+    internal const string Blob = ".##.\n####\n####\n.##.";
+    internal const string Star = "#.#\n.#.\n#.#";
+    internal const string BigStar = "..#..\n#.#.#\n.###.\n#.#.#\n..#..";
+    internal const string BigBlob = ".###.\n#####\n#####\n#####\n.###.";
     private static readonly Color Rim = new(0.7f, 0.72f, 0.98f, 0.85f);
-    private const float WindX = 0.22f;
-    private const float SwayPeriod = 3.5f;
 
     private const float BaseArea = 640f * 360f;
 
@@ -57,6 +66,8 @@ public partial class SnowEffect : Node2D
     private bool _emitting;
     private Viewport? _viewport;
 
+    public SnowStyle Style { get; init; } = SnowStyle.Gentle;
+
     public bool Emitting
     {
         get => _emitting;
@@ -89,23 +100,24 @@ public partial class SnowEffect : Node2D
         _viewSize = viewSize;
         foreach (var old in _layers)
             old.QueueFree();
-        _layers = new GpuParticles2D[Layers.Length];
-        for (int i = 0; i < Layers.Length; i++)
+        _layers = new GpuParticles2D[Style.Layers.Length];
+        for (int i = 0; i < Style.Layers.Length; i++)
         {
-            _layers[i] = CreateLayer(Layers[i], viewSize);
+            _layers[i] = CreateLayer(Style, Style.Layers[i], viewSize);
             _layers[i].Emitting = _emitting;
             AddChild(_layers[i]);
         }
     }
 
-    private static GpuParticles2D CreateLayer(Layer layer, Vector2 viewSize)
+    private static GpuParticles2D CreateLayer(SnowStyle style, SnowStyle.Layer layer, Vector2 viewSize)
     {
-        var lifetime = (viewSize.Y + 96) / (layer.Speed * 0.85f);
-        var drift = WindX * layer.Speed * lifetime;
+        var direction = new Vector2(style.WindX, 1f).Normalized();
+        var lifetime = (viewSize.Y + 96) / (layer.Speed * 0.85f * direction.Y);
+        var drift = layer.Speed * direction.X * lifetime;
         var material = new ParticleProcessMaterial
         {
-            Direction = new Vector3(WindX, 1f, 0f),
-            Spread = 12f,
+            Direction = new Vector3(direction.X, direction.Y, 0f),
+            Spread = style.Spread,
             Gravity = Vector3.Zero,
             InitialVelocityMin = layer.Speed * 0.85f,
             InitialVelocityMax = layer.Speed * 1.15f,
@@ -114,7 +126,7 @@ public partial class SnowEffect : Node2D
             EmissionBoxExtents = new Vector3(viewSize.X * 0.6f + drift / 2f, 1f, 1f),
             DirectionalVelocityMin = layer.Sway * 0.6f,
             DirectionalVelocityMax = layer.Sway,
-            DirectionalVelocityCurve = SwayCurve(lifetime),
+            DirectionalVelocityCurve = SwayCurve(lifetime, style.SwayPeriod),
             AnimOffsetMin = 0f,
             AnimOffsetMax = 1f,
         };
@@ -142,10 +154,10 @@ public partial class SnowEffect : Node2D
         return material;
     }
 
-    private static CurveXyzTexture SwayCurve(float lifetime)
+    private static CurveXyzTexture SwayCurve(float lifetime, float swayPeriod)
     {
         var x = new Curve { MinValue = -1f, MaxValue = 1f, BakeResolution = 256 };
-        int cycles = Mathf.Max(1, Mathf.RoundToInt(lifetime / SwayPeriod));
+        int cycles = Mathf.Max(1, Mathf.RoundToInt(lifetime / swayPeriod));
         int points = cycles * 8;
         for (int i = 0; i <= points; i++)
         {
