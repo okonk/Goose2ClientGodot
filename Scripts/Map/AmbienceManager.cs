@@ -160,7 +160,7 @@ public partial class AmbienceManager : Node2D
         _weatherTween = CreateTween();
         var haze = weather is WeatherType.Snow or WeatherType.Blizzard ? SnowHaze : FogHaze;
         _fog.Color = new Color(haze, _fog.Color.A);
-        _weatherTween.TweenProperty(_fog, "color:a", weather switch { WeatherType.Fog => 0.3f, WeatherType.Snow => 0.07f, WeatherType.Blizzard => 0.25f, _ => 0f }, 2.0f);
+        _weatherTween.TweenProperty(_fog, "color:a", weather switch { WeatherType.Fog => 0.3f, WeatherType.Snow => 0.07f, WeatherType.Blizzard => 0.12f, _ => 0f }, 2.0f);
 
         var rain = _rain!;
         var snow = _snow!;
