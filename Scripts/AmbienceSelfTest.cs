@@ -117,6 +117,9 @@ internal static class AmbienceSelfTest
         Assert(Mathf.Abs(mapLights[0].TextureScale - 112f * 1.7f / 128f) < 0.001f, $"map light scale {mapLights[0].TextureScale}");
         Assert(Mathf.Abs(mapLights[0].Energy - 0.7f) < 0.001f, $"night-only light energy {mapLights[0].Energy} != 0.7");
         Assert(!mapLights[1].Enabled, "starts-off light is enabled");
+        foreach (var l in new PointLight2D[] { light, mapLights[0], mapLights[1] })
+            Assert(l.RangeLayerMin == LightMapOverlay.LightLayer && l.RangeLayerMax == LightMapOverlay.LightLayer,
+                $"{l.Name} lights the world directly instead of the light map");
         gm.PacketManager.Handle("MLGhouse1,1");
         gm.PacketManager.Handle("MLGcamp,0");
         await Frame();

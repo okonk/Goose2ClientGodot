@@ -19,6 +19,7 @@ public partial class LocalPlayerLight : PointLight2D
         Color = new Color(0xFFF0E0FF);
         Position = new Vector2(0, -24);
         Energy = 0;
+        LightMapOverlay.Target(this);
     }
 
     public override void _Process(double delta)

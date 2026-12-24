@@ -36,8 +36,9 @@ public partial class AmbienceManager : Node2D
 
     public override void _Ready()
     {
-        TintNode = new CanvasModulate { Name = "Tint", Color = Colors.White };
-        AddChild(TintNode);
+        var lightMap = new LightMapOverlay();
+        TintNode = lightMap.Tint;
+        AddChild(lightMap);
         GameManager.Instance.PacketManager.Listen<MapAmbiencePacket>(OnAmbience);
         _listening = true;
     }

@@ -25,6 +25,7 @@ public partial class EntityLight : PointLight2D
         Position = new Vector2(0, -24);
         Intensity = intensity;
         Energy = 0;
+        LightMapOverlay.Target(this);
     }
 
     public float Intensity { get; }

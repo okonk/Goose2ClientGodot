@@ -46,6 +46,7 @@ public partial class MapLightLayer : Node2D
                 Position = new Vector2(light.X, light.Y),
                 Energy = 0,
             };
+            LightMapOverlay.Target(node);
             AddChild(node);
             _nodes.Add(node);
         }
