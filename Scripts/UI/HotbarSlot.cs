@@ -137,7 +137,7 @@ namespace Goose2Client.UI
             }
             else if (ItemStats != null)
             {
-                TooltipManager.Instance.ShowTextTooltip(ItemStats.Name, this);
+                TooltipManager.Instance.ShowTextTooltip(ItemStats.FullName, this);
             }
         }
 

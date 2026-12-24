@@ -198,7 +198,7 @@ public partial class CharacterWindow : BaseWindow, IWindow
             {
                 SlotIndex = i,
                 Key = EquipmentSets.NormalizeKey(stats.Title, stats.Name, stats.Surname),
-                DisplayName = EquipmentSets.NormalizeDisplay(stats.Title, stats.Name, stats.Surname),
+                DisplayName = EquipmentSets.NormalizeDisplay(stats.Title, stats.Name, stats.Surname, stats.EnchantLevel),
                 GraphicId = stats.GraphicId,
             });
         }
@@ -215,7 +215,7 @@ public partial class CharacterWindow : BaseWindow, IWindow
             snapshots.Add(stats == null
                 ? new SlotSnapshot(i, null, "", 0)
                 : new SlotSnapshot(i, EquipmentSets.NormalizeKey(stats.Title, stats.Name, stats.Surname),
-                    EquipmentSets.NormalizeDisplay(stats.Title, stats.Name, stats.Surname), stats.GraphicId));
+                    EquipmentSets.NormalizeDisplay(stats.Title, stats.Name, stats.Surname, stats.EnchantLevel), stats.GraphicId));
         }
 
         return snapshots;
@@ -231,7 +231,7 @@ public partial class CharacterWindow : BaseWindow, IWindow
             snapshots.Add(stats == null
                 ? new SlotSnapshot(i, null, "", 0)
                 : new SlotSnapshot(i, EquipmentSets.NormalizeKey(stats.Title, stats.Name, stats.Surname),
-                    EquipmentSets.NormalizeDisplay(stats.Title, stats.Name, stats.Surname), stats.GraphicId));
+                    EquipmentSets.NormalizeDisplay(stats.Title, stats.Name, stats.Surname, stats.EnchantLevel), stats.GraphicId));
         }
 
         return snapshots;

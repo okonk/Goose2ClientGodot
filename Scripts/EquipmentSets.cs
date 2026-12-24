@@ -34,9 +34,12 @@ public static class EquipmentSets
             StripEnchantSuffix(surname.Trim()));
     }
 
-    public static string NormalizeDisplay(string title, string name, string surname)
+    public static string NormalizeDisplay(string title, string name, string surname, int enchantLevel = 0)
     {
-        return JoinParts(title.Trim(), name.Trim(), surname.Trim());
+        var display = JoinParts(title.Trim(), name.Trim(), surname.Trim());
+        return enchantLevel > 0
+            ? (display.Length > 0 ? $"{display} +{enchantLevel}" : $"+{enchantLevel}")
+            : display;
     }
 
     private static string StripEnchantSuffix(string part) => EnchantSuffix.Replace(part, "");
