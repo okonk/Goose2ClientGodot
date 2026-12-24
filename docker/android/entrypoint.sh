@@ -13,7 +13,7 @@ if [ ! -f "$KEYSTORE" ]; then
 fi
 
 mkdir -p "$HOME/.config/godot"
-cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
+cat > "$HOME/.config/godot/editor_settings-4.8.tres" <<EOF
 [gd_resource type="EditorSettings" format=3]
 
 [resource]

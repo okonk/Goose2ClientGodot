@@ -27,7 +27,7 @@ public static class Paths
     public static string SheetOverridesDir => Path.Combine(CustomAssetsDir, SheetOverride.DirectoryName);
     public static string AsperetaCompiledEnc => Path.Combine(AsperetaData, "compiled.enc");
 
-    // Resolved relative to the build output (bin/<config>/net10.0) so it is CWD-independent.
+    // Resolved relative to the build output (bin/<config>/net11.0) so it is CWD-independent.
     public static string ItemTileSheets
         => Environment.GetEnvironmentVariable("ITEM_TILE_SHEETS") is { Length: > 0 } v
             ? v

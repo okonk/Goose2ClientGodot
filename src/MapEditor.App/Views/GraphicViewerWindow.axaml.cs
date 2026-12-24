@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using MapEditor.App.Controls;
 using MapEditor.App.Rendering;
@@ -368,7 +369,7 @@ internal partial class GraphicViewerWindow : Window
             }
 
             using var stream = File.Create(path);
-            image.Bitmap.Save(stream);
+            image.Bitmap.Save(stream, PngBitmapEncoderOptions.Default);
             _lastExportFolder = Path.GetDirectoryName(path);
             return true;
         }

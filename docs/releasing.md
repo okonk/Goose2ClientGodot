@@ -22,7 +22,7 @@ The script looks for a Godot **mono** build at `/usr/bin/godot-mono` and honours
 ## Godot and export templates
 
 The engine and its export templates must be the same version, and the templates must be
-the **mono** set. The current pair is **4.7.2** (`4.7.2.stable.mono`). Install them from
+the **mono** set. The current pair is **4.8** (`4.8.stable.mono`). Install them from
 the editor: **Editor → Manage Export Templates**.
 
 `build.sh` checks this up front and names the missing directory, because a version

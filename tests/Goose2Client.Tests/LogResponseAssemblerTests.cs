@@ -243,7 +243,7 @@ namespace Goose2Client.Tests
             }
             int dataChar = canonical.EndsWith("==", StringComparison.Ordinal) ? canonical.Length - 3 : canonical.Length - 2;
             string noncanonical = canonical.Substring(0, dataChar) + (char)(canonical[dataChar] + 1) + canonical.Substring(dataChar + 1);
-            Assert.Equal(canonical, Convert.ToBase64String(Convert.FromBase64String(noncanonical)));
+            Assert.Throws<FormatException>(() => Convert.FromBase64String(noncanonical));
 
             var a = new LogResponseAssembler();
             int mid = noncanonical.Length / 2;

@@ -392,6 +392,12 @@ internal sealed class MapCanvas : Control, ICustomHitTest
         UpdateHover(e.GetPosition(this));
     }
 
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        UpdateHover(e.GetPosition(this));
+    }
+
     private void UpdateHover(Point position)
     {
         UpdateLightCursor(position);
@@ -516,7 +522,7 @@ internal sealed class MapCanvas : Control, ICustomHitTest
         }
     }
 
-    protected override void OnLostFocus(RoutedEventArgs e)
+    protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
         _spaceDown = false;

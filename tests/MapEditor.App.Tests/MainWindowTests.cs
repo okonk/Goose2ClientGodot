@@ -879,8 +879,8 @@ public class MainWindowTests : IDisposable
         Point otherTile = harness.Window.Canvas.TranslatePoint(new Point(16, 16), harness.Window)!.Value;
         harness.Window.MouseMove(otherTile, RawInputModifiers.None);
 
-        Assert.Equal(1, first.HoverX);
-        Assert.Equal(0, first.HoverY);
+        Assert.Null(first.HoverX);
+        Assert.Null(first.HoverY);
     }
 
     [AvaloniaFact]

@@ -1,6 +1,6 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0
+FROM mcr.microsoft.com/dotnet/sdk:11.0
 
-ARG GODOT_VERSION=4.7.2
+ARG GODOT_VERSION=4.8
 ARG ANDROID_CMDLINE_TOOLS=13114758
 ARG ANDROID_BUILD_TOOLS=36.1.0
 ARG ANDROID_PLATFORM=android-36
@@ -20,7 +20,7 @@ RUN mkdir -p $ANDROID_HOME/cmdline-tools \
  && mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest \
  && rm /tmp/cmdline.zip \
  && yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null \
- && $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "build-tools;${ANDROID_BUILD_TOOLS}" "platforms;${ANDROID_PLATFORM}" > /dev/null
+ && $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "build-tools;${ANDROID_BUILD_TOOLS}" "build-tools;35.0.0" "platforms;${ANDROID_PLATFORM}" > /dev/null
 
 RUN wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64.zip" -O /tmp/godot.zip \
  && unzip -q /tmp/godot.zip -d /opt \

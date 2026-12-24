@@ -9,7 +9,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 die() { echo "build-android.sh: $*" >&2; exit 1; }
 
 IMAGE="goose2-android-build"
-TEMPLATE_VERSION="4.7.2.stable.mono"
+TEMPLATE_VERSION="4.8.stable.mono"
 TEMPLATE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/$TEMPLATE_VERSION"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/goose2-android"
 OUT="build/android/Goose2Client.apk"

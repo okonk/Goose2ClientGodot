@@ -792,6 +792,18 @@ internal partial class MainWindow : Window
         Document.Redo();
     }
 
+    private void OnToolCheckedChanged(object? sender, RoutedEventArgs e)
+    {
+        if (sender is ToggleButton { IsChecked: true })
+        {
+            OnToolChecked(sender, e);
+        }
+        else
+        {
+            OnToolUnchecked(sender, e);
+        }
+    }
+
     private void OnToolChecked(object? sender, RoutedEventArgs e)
     {
         if (sender is ToggleButton { Tag: string name } && Enum.TryParse(name, out MapEditTool tool))
@@ -891,6 +903,18 @@ internal partial class MainWindow : Window
             tool == Document.ActiveTool)
         {
             ((ToggleButton)sender).IsChecked = true;
+        }
+    }
+
+    private void OnGameToolCheckedChanged(object? sender, RoutedEventArgs e)
+    {
+        if (sender is ToggleButton { IsChecked: true })
+        {
+            OnGameToolChecked(sender, e);
+        }
+        else
+        {
+            OnGameToolUnchecked(sender, e);
         }
     }
 

@@ -69,6 +69,11 @@ internal sealed class AvaloniaTintedSpriteCache : IDisposable
                     int offset = x * 4;
                     int output = outputOffset + offset;
                     int sourceAlpha = row[offset + 3];
+                    if (sourceAlpha == 0)
+                    {
+                        continue;
+                    }
+
                     // Skia decodes PNG sheets premultiplied; the client blend operates on straight RGB.
                     int b = Unpremultiply(row[offset], sourceAlpha);
                     int g = Unpremultiply(row[offset + 1], sourceAlpha);
@@ -103,7 +108,7 @@ internal sealed class AvaloniaTintedSpriteCache : IDisposable
     }
 
     private static int Unpremultiply(int premultiplied, int alpha)
-        => alpha == 0 ? 0 : (int)Math.Round((double)premultiplied * 255.0 / alpha, MidpointRounding.AwayFromZero);
+        => (int)Math.Round((double)premultiplied * 255.0 / alpha, MidpointRounding.AwayFromZero);
 
     // Locked client blend (Scripts/TintMaterial.cs): per-channel lerp of the source RGB toward the
     // tint RGB with the tint alpha as the factor; the source alpha is preserved exactly.

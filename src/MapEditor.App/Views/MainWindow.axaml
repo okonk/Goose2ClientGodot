@@ -164,20 +164,20 @@
         <Border x:Name="Toolbar" Classes="card" DockPanel.Dock="Top"
                 Padding="4" Margin="10,10,10,0" HorizontalAlignment="Left">
           <StackPanel Orientation="Horizontal" Spacing="2">
-            <ToggleButton x:Name="SelectTool" Classes="tool" Tag="Select" Content="{StaticResource IconSelect}" ToolTip.Tip="Select (V)" Checked="OnToolChecked" Unchecked="OnToolUnchecked" />
-            <ToggleButton x:Name="MultiSelectTool" Classes="tool" Tag="MultiSelect" Content="{StaticResource IconMultiSelect}" ToolTip.Tip="Multi-select (M)" Checked="OnToolChecked" Unchecked="OnToolUnchecked" />
+            <ToggleButton x:Name="SelectTool" Classes="tool" Tag="Select" Content="{StaticResource IconSelect}" ToolTip.Tip="Select (V)" IsCheckedChanged="OnToolCheckedChanged" />
+            <ToggleButton x:Name="MultiSelectTool" Classes="tool" Tag="MultiSelect" Content="{StaticResource IconMultiSelect}" ToolTip.Tip="Multi-select (M)" IsCheckedChanged="OnToolCheckedChanged" />
             <Rectangle Classes="toolSeparator" />
-            <ToggleButton x:Name="EyedropperTool" Classes="tool" Tag="Eyedropper" Content="{StaticResource IconEyedropper}" ToolTip.Tip="Eyedropper (I)" Checked="OnToolChecked" Unchecked="OnToolUnchecked" />
-            <ToggleButton x:Name="PencilTool" Classes="tool" Tag="Pencil" IsChecked="True" Content="{StaticResource IconPencil}" ToolTip.Tip="Pencil (P)" Checked="OnToolChecked" Unchecked="OnToolUnchecked" />
-            <ToggleButton x:Name="EraserTool" Classes="tool" Tag="Eraser" Content="{StaticResource IconEraser}" ToolTip.Tip="Eraser (E)" Checked="OnToolChecked" Unchecked="OnToolUnchecked" />
-            <ToggleButton x:Name="FloodFillTool" Classes="tool" Tag="FloodFill" Content="{StaticResource IconFloodFill}" ToolTip.Tip="Flood fill (B)" Checked="OnToolChecked" Unchecked="OnToolUnchecked" />
-            <ToggleButton x:Name="TerrainTool" Classes="tool" Tag="Terrain" Content="{StaticResource IconTerrain}" ToolTip.Tip="Terrain (T)" Checked="OnToolChecked" Unchecked="OnToolUnchecked" />
+            <ToggleButton x:Name="EyedropperTool" Classes="tool" Tag="Eyedropper" Content="{StaticResource IconEyedropper}" ToolTip.Tip="Eyedropper (I)" IsCheckedChanged="OnToolCheckedChanged" />
+            <ToggleButton x:Name="PencilTool" Classes="tool" Tag="Pencil" IsChecked="True" Content="{StaticResource IconPencil}" ToolTip.Tip="Pencil (P)" IsCheckedChanged="OnToolCheckedChanged" />
+            <ToggleButton x:Name="EraserTool" Classes="tool" Tag="Eraser" Content="{StaticResource IconEraser}" ToolTip.Tip="Eraser (E)" IsCheckedChanged="OnToolCheckedChanged" />
+            <ToggleButton x:Name="FloodFillTool" Classes="tool" Tag="FloodFill" Content="{StaticResource IconFloodFill}" ToolTip.Tip="Flood fill (B)" IsCheckedChanged="OnToolCheckedChanged" />
+            <ToggleButton x:Name="TerrainTool" Classes="tool" Tag="Terrain" Content="{StaticResource IconTerrain}" ToolTip.Tip="Terrain (T)" IsCheckedChanged="OnToolCheckedChanged" />
             <Rectangle Classes="toolSeparator" />
-            <ToggleButton x:Name="BlockedTool" Classes="tool" Tag="Blocked" Content="{StaticResource IconBlocked}" ToolTip.Tip="Blocked (X)" Checked="OnToolChecked" Unchecked="OnToolUnchecked" />
-            <ToggleButton x:Name="LightTool" Classes="tool" Tag="Light" Content="{StaticResource IconLight}" ToolTip.Tip="Light (L)" Checked="OnToolChecked" Unchecked="OnToolUnchecked" />
+            <ToggleButton x:Name="BlockedTool" Classes="tool" Tag="Blocked" Content="{StaticResource IconBlocked}" ToolTip.Tip="Blocked (X)" IsCheckedChanged="OnToolCheckedChanged" />
+            <ToggleButton x:Name="LightTool" Classes="tool" Tag="Light" Content="{StaticResource IconLight}" ToolTip.Tip="Light (L)" IsCheckedChanged="OnToolCheckedChanged" />
             <Rectangle Classes="toolSeparator" />
-            <ToggleButton x:Name="SpawnTool" Classes="tool" Tag="Spawn" Content="{StaticResource IconSpawn}" ToolTip.Tip="Spawn" Checked="OnGameToolChecked" Unchecked="OnGameToolUnchecked" />
-            <ToggleButton x:Name="WarpTool" Classes="tool" Tag="Warp" Content="{StaticResource IconWarp}" ToolTip.Tip="Warp" Checked="OnGameToolChecked" Unchecked="OnGameToolUnchecked" />
+            <ToggleButton x:Name="SpawnTool" Classes="tool" Tag="Spawn" Content="{StaticResource IconSpawn}" ToolTip.Tip="Spawn" IsCheckedChanged="OnGameToolCheckedChanged" />
+            <ToggleButton x:Name="WarpTool" Classes="tool" Tag="Warp" Content="{StaticResource IconWarp}" ToolTip.Tip="Warp" IsCheckedChanged="OnGameToolCheckedChanged" />
           </StackPanel>
         </Border>
         <Border x:Name="CanvasHost" Classes="sunken" Margin="10,8,10,10" ClipToBounds="True" />
@@ -191,42 +191,42 @@
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock x:Name="Layer0Label" Text="Ground (0)" VerticalAlignment="Center" />
             <CheckBox x:Name="Layer0VisibleCheck" Tag="0" Grid.Column="1" VerticalAlignment="Center"
-                      Checked="OnLayerVisibilityChanged" Unchecked="OnLayerVisibilityChanged" />
+                      IsCheckedChanged="OnLayerVisibilityChanged" />
           </Grid>
         </Border>
         <Border x:Name="Layer1Row" Classes="row" Tag="1" Background="Transparent" PointerPressed="OnLayerRowPressed">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock x:Name="Layer1Label" Text="Below Entities (1)" VerticalAlignment="Center" />
             <CheckBox x:Name="Layer1VisibleCheck" Tag="1" Grid.Column="1" VerticalAlignment="Center"
-                      Checked="OnLayerVisibilityChanged" Unchecked="OnLayerVisibilityChanged" />
+                      IsCheckedChanged="OnLayerVisibilityChanged" />
           </Grid>
         </Border>
         <Border x:Name="Layer2Row" Classes="row" Tag="2" Background="Transparent" PointerPressed="OnLayerRowPressed">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock x:Name="Layer2Label" Text="Entities (2)" VerticalAlignment="Center" />
             <CheckBox x:Name="Layer2VisibleCheck" Tag="2" Grid.Column="1" VerticalAlignment="Center"
-                      Checked="OnLayerVisibilityChanged" Unchecked="OnLayerVisibilityChanged" />
+                      IsCheckedChanged="OnLayerVisibilityChanged" />
           </Grid>
         </Border>
         <Border x:Name="Layer3Row" Classes="row" Tag="3" Background="Transparent" PointerPressed="OnLayerRowPressed">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock x:Name="Layer3Label" Text="Above Entities (3)" VerticalAlignment="Center" />
             <CheckBox x:Name="Layer3VisibleCheck" Tag="3" Grid.Column="1" VerticalAlignment="Center"
-                      Checked="OnLayerVisibilityChanged" Unchecked="OnLayerVisibilityChanged" />
+                      IsCheckedChanged="OnLayerVisibilityChanged" />
           </Grid>
         </Border>
         <Border x:Name="Layer4Row" Classes="row" Tag="4" Background="Transparent" PointerPressed="OnLayerRowPressed">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock x:Name="Layer4Label" Text="Roof (4)" VerticalAlignment="Center" />
             <CheckBox x:Name="Layer4VisibleCheck" Tag="4" Grid.Column="1" VerticalAlignment="Center"
-                      Checked="OnLayerVisibilityChanged" Unchecked="OnLayerVisibilityChanged" />
+                      IsCheckedChanged="OnLayerVisibilityChanged" />
           </Grid>
         </Border>
         <Border x:Name="LightsRow" Classes="row last" Background="Transparent" PointerPressed="OnLightsRowPressed">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock x:Name="LightsLabel" Text="Lights" VerticalAlignment="Center" />
             <CheckBox x:Name="LightsVisibleCheck" Grid.Column="1" VerticalAlignment="Center" IsChecked="True"
-                      Checked="OnLightsVisibilityChanged" Unchecked="OnLightsVisibilityChanged" />
+                      IsCheckedChanged="OnLightsVisibilityChanged" />
           </Grid>
         </Border>
         </StackPanel>
@@ -316,7 +316,7 @@
             <TextBlock Text="Flicker %" Classes="muted" FontSize="11" />
             <Slider x:Name="LightFlickerSlider" Minimum="0" Maximum="100" />
             <TextBlock Text="Group" Classes="muted" FontSize="11" />
-            <AutoCompleteBox x:Name="LightGroupBox" FilterMode="StartsWith" MinimumPrefixLength="0" Watermark="none" />
+            <AutoCompleteBox x:Name="LightGroupBox" FilterMode="StartsWith" MinimumPrefixLength="0" PlaceholderText="none" />
             <CheckBox x:Name="LightNightOnlyCheck" Content="Night only" Click="OnLightFlagClicked" />
             <CheckBox x:Name="LightStartsOffCheck" Content="Starts off" Click="OnLightFlagClicked" />
             <TextBlock Text="Preview darkness" Classes="muted" FontSize="11" Margin="0,6,0,0" />

@@ -103,7 +103,7 @@ public class SearchPickerControl<T> : UserControl
         set => SetValue(SearchTextProperty, value);
     }
 
-    protected override void OnGotFocus(GotFocusEventArgs e)
+    protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
         if (ReferenceEquals(e.Source, this) && !_searchBox.IsFocused)

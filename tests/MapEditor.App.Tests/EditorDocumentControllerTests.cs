@@ -543,8 +543,8 @@ public class EditorDocumentControllerTests : IDisposable
         await Until(() => rig.Dialogs.SheetDirtyShown == 1);
 
         Assert.Equal(0, rig.Dialogs.DirtyShown);
-        sheetGate.SetResult(SheetDirtyChoice.Discard);
         rig.Dialogs.DirtyResult = DirtyChoice.Discard;
+        sheetGate.SetResult(SheetDirtyChoice.Discard);
 
         Assert.True(await closing);
         Assert.DoesNotContain(document, rig.Workspace.Documents);
