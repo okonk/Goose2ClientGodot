@@ -5,7 +5,7 @@ namespace Goose2Client.UI
     /// <summary>Map item tooltip: name label + bind indicator label.</summary>
     public partial class MapItemTooltipControl : Control
     {
-        private Label _nameLabel = null!;
+        private ItemNameLabel _nameLabel = null!;
         private Label _bindLabel = null!;
 
         public ItemStats Item { get; private set; } = null!;
@@ -14,7 +14,7 @@ namespace Goose2Client.UI
 
         public override void _Ready()
         {
-            _nameLabel = GetNode<Label>("Name");
+            _nameLabel = GetNode<ItemNameLabel>("Name");
             _bindLabel = GetNode<Label>("Bind");
         }
 
@@ -24,9 +24,8 @@ namespace Goose2Client.UI
             _owner = owner;
             _shown = true;
 
-            _nameLabel.Text = $"{stats.Title} {stats.Name} {stats.Surname}".Trim();
-            if (stats.StackSize > 1)
-                _nameLabel.Text += $" ({stats.StackSize})";
+            _nameLabel.SetSegments(ItemNameParts.Segments(stats),
+                stats.StackSize > 1 ? $" ({stats.StackSize})" : "");
 
             _bindLabel.Visible = stats.Flags.HasFlag(ItemFlags.BindOnPickup);
         }

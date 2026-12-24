@@ -9,7 +9,7 @@ namespace Goose2Client.UI
     {
         private TextureRect _iconRect = null!;
         private Panel _iconBackground = null!;
-        private Label _nameLabel = null!;
+        private ItemNameLabel _nameLabel = null!;
         private Label _typeLabel = null!;
         private Label _flagsLabel = null!;
         private VBoxContainer _statsVBox = null!;
@@ -20,7 +20,7 @@ namespace Goose2Client.UI
         {
             _iconRect = GetNode<TextureRect>("Icon");
             _iconBackground = GetNode<Panel>("IconBackground");
-            _nameLabel = GetNode<Label>("Name");
+            _nameLabel = GetNode<ItemNameLabel>("Name");
             _typeLabel = GetNode<Label>("Type");
             _flagsLabel = GetNode<Label>("Flags");
             _statsVBox = GetNode<VBoxContainer>("StatsVBox");
@@ -32,7 +32,7 @@ namespace Goose2Client.UI
 
             Icon.Apply(_iconRect, stats.GraphicFile, stats.GraphicId, stats.GraphicR, stats.GraphicG, stats.GraphicB, stats.GraphicA);
 
-            _nameLabel.Text = $"{stats.Title} {stats.Name} {stats.Surname}".Trim();
+            _nameLabel.SetSegments(ItemNameParts.Segments(stats));
             _typeLabel.Text = ItemTooltipText.GetItemTypeText(stats);
             _flagsLabel.Text = ItemTooltipText.GetFlagsText(stats.Flags, stats.IsBound);
 
