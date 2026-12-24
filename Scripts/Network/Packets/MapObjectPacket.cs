@@ -23,6 +23,10 @@ namespace Goose2Client.Network.Packets
         public int GraphicB { get; set; }
         public int GraphicA { get; set; }
 
+        public string? TitleColor { get; set; }
+        public string? SurnameColor { get; set; }
+        public int EnchantLevel { get; set; }
+
         public override string Prefix { get; } = "DOB";
 
         public override object Parse(PacketParser p)
@@ -60,7 +64,20 @@ namespace Goose2Client.Network.Packets
                 packet.GraphicA = p.GetInt32();
             }
 
+            packet.TitleColor = ReadOptionalColor(p);
+            packet.SurnameColor = ReadOptionalColor(p);
+            packet.EnchantLevel = p.LengthRemaining() > 0 ? p.GetInt32() : 0;
+
             return packet;
+        }
+
+        private static string? ReadOptionalColor(PacketParser p)
+        {
+            if (p.LengthRemaining() == 0)
+                return null;
+
+            var token = p.GetString();
+            return token.Length == 0 ? null : token;
         }
     }
 }

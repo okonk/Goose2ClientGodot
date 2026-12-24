@@ -134,11 +134,106 @@ internal static class DragTintSelfTest
                 $"{path}: the preview shading parameter changed");
 
             viewport.GuiCancelDrag();
+
+            CheckGlow(slot, icon, slot is not SpellSlot, stats);
+
             node.QueueFree();
             await gm.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         }
 
         host.QueueFree();
+    }
+
+    private static void CheckGlow(Control slot, Control icon, bool expectGlow, ItemStats plain)
+    {
+        void Assert([System.Diagnostics.CodeAnalysis.DoesNotReturnIf(false)] bool cond, string msg)
+        {
+            if (!cond) throw new InvalidOperationException(msg);
+        }
+
+        var glowColor = new Color(0.9f, 0.2f, 0.6f, 1f);
+        var colored = new ItemStats { GraphicFile = 1, GraphicId = 100, StackSize = 1, TitleColor = glowColor };
+
+        void SetItem(ItemStats s)
+        {
+            switch (slot)
+            {
+                case ItemSlot item: item.SetItem(s); break;
+                case HotbarSlot hotbar: hotbar.SetItem(s); break;
+                case CustomWindowSlot custom: custom.SetItem(s); break;
+            }
+        }
+
+        void Clear()
+        {
+            switch (slot)
+            {
+                case ItemSlot item: item.ClearItem(); break;
+                case HotbarSlot hotbar: hotbar.Clear(); break;
+                case CustomWindowSlot custom: custom.ClearItem(); break;
+            }
+        }
+
+        var fill = slot.GetNodeOrNull<GlowPart>("GlowFill");
+        var border = slot.GetNodeOrNull<GlowPart>("GlowBorder");
+        if (!expectGlow)
+        {
+            Assert(fill == null, $"{slot.GetPath()}: a non-item slot has a glow fill");
+            Assert(border == null, $"{slot.GetPath()}: a non-item slot has a glow border");
+            return;
+        }
+        Assert(fill != null, $"{slot.GetPath()}: missing glow fill");
+        Assert(border != null, $"{slot.GetPath()}: missing glow border");
+
+        int iconIndex = ChildIndex(slot, icon);
+        Assert(ReferenceEquals(slot.GetChild(iconIndex - 1), fill), $"{slot.GetPath()}: the glow fill is not directly before the icon");
+        Assert(ReferenceEquals(slot.GetChild(iconIndex + 1), border), $"{slot.GetPath()}: the glow border is not directly after the icon");
+        var count = slot.GetNodeOrNull<Label>("Count");
+        Assert(count == null || ChildIndex(slot, count) > iconIndex + 1, $"{slot.GetPath()}: the count label sits below the glow border");
+        // Headless has no way to inject a mouse event into the GUI pipeline; with both glow
+        // controls ignoring input, a centre click falls through to the slot as usual.
+        Assert(fill.MouseFilter == Control.MouseFilterEnum.Ignore, $"{slot.GetPath()}: the glow fill intercepts mouse input");
+        Assert(border.MouseFilter == Control.MouseFilterEnum.Ignore, $"{slot.GetPath()}: the glow border intercepts mouse input");
+        Assert(slot.MouseFilter == Control.MouseFilterEnum.Stop, $"{slot.GetPath()}: the slot no longer receives mouse input");
+
+        SetItem(colored);
+        Assert(fill.Visible, $"{slot.GetPath()}: the glow fill is hidden for a coloured item");
+        Assert(border.Visible, $"{slot.GetPath()}: the glow border is hidden for a coloured item");
+        Assert(fill.GlowColor == new Color(glowColor.R, glowColor.G, glowColor.B, 0.2f), $"{slot.GetPath()}: the glow fill colour is wrong");
+        Assert(border.GlowColor == glowColor, $"{slot.GetPath()}: the glow border colour is wrong");
+
+        var recolor = new Color(0.1f, 0.5f, 0.9f, 1f);
+        SetItem(new ItemStats { GraphicFile = 1, GraphicId = 200, StackSize = 1, TitleColor = recolor });
+        Assert(fill.Visible, $"{slot.GetPath()}: the glow fill is hidden after a recolour");
+        Assert(border.Visible, $"{slot.GetPath()}: the glow border is hidden after a recolour");
+        Assert(fill.GlowColor == new Color(recolor.R, recolor.G, recolor.B, 0.2f), $"{slot.GetPath()}: the glow fill kept the old colour");
+        Assert(border.GlowColor == recolor, $"{slot.GetPath()}: the glow border kept the old colour");
+
+        SetItem(plain);
+        Assert(!fill.Visible, $"{slot.GetPath()}: the glow fill stays visible after an uncoloured item");
+        Assert(!border.Visible, $"{slot.GetPath()}: the glow border stays visible after an uncoloured item");
+
+        Clear();
+        Assert(!fill.Visible, $"{slot.GetPath()}: the glow fill stays visible after clearing");
+        Assert(!border.Visible, $"{slot.GetPath()}: the glow border stays visible after clearing");
+
+        if (slot is HotbarSlot hotbar)
+        {
+            hotbar.SetItem(colored);
+            Assert(fill.Visible && border.Visible, $"{slot.GetPath()}: the glow did not come back with the second coloured item");
+            hotbar.SetSpell(new SpellInfo { Name = "GlowSelftest", GraphicFile = 1, GraphicId = 100 });
+            Assert(!fill.Visible, $"{slot.GetPath()}: the glow fill survives a spell replacing an item");
+            Assert(!border.Visible, $"{slot.GetPath()}: the glow border survives a spell replacing an item");
+            hotbar.Clear();
+        }
+    }
+
+    private static int ChildIndex(Node parent, Node child)
+    {
+        for (int i = 0; i < parent.GetChildCount(); i++)
+            if (parent.GetChild(i) == child)
+                return i;
+        return -1;
     }
 
     private static Control? FindSlot(Node node)

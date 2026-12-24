@@ -274,6 +274,8 @@ namespace Goose2Client
                 _ = AmbienceSelfTest.Run(this);
             if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "+selftest=drag_tint") >= 0)
                 _ = DragTintSelfTest.Run(this);
+            if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "+selftest=item_glow") >= 0)
+                _ = ItemGlowSelfTest.Run(this);
             if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "+selftest=log_viewer") >= 0)
                 _ = LogViewerSelfTest.Run(this);
             if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), KeyBindingsSelfTestArg) >= 0)

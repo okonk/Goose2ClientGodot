@@ -52,6 +52,20 @@ public class EquipmentSetsTests
     }
 
     [Fact]
+    public void NormalizeKey_SingleStringName_MatchesSplitParts()
+    {
+        Assert.Equal(
+            EquipmentSets.NormalizeKey("", "Legendary Sword of the Bear +7", ""),
+            EquipmentSets.NormalizeKey("Legendary", "Sword", "of the Bear"));
+    }
+
+    [Fact]
+    public void NormalizeDisplay_SplitParts_EnchantLevel_AppendedAtEnd()
+    {
+        Assert.Equal("Legendary Sword of the Bear +7", EquipmentSets.NormalizeDisplay("Legendary", "Sword", "of the Bear", 7));
+    }
+
+    [Fact]
     public void Plan_MissingItem_ReportsMissingNameAndNoEquip()
     {
         var set = Set(Entry(5, "Ghost Blade", "Ghost Blade"));

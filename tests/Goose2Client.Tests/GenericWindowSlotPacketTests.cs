@@ -64,6 +64,9 @@ namespace Goose2Client.Network.Packets.Tests
             Assert.Equal(a.CurrencyName, b.CurrencyName);
             Assert.Equal(a.ExtraStats, b.ExtraStats);
             Assert.Equal(a.MinExperience, b.MinExperience);
+            Assert.Equal(a.TitleColor, b.TitleColor);
+            Assert.Equal(a.SurnameColor, b.SurnameColor);
+            Assert.Equal(a.EnchantLevel, b.EnchantLevel);
         }
 
         [Fact]
@@ -87,6 +90,18 @@ namespace Goose2Client.Network.Packets.Tests
             var sis = (InventorySlotPacket)new InventorySlotPacket().Parse(new PacketParser("SIS" + body, "SIS"));
 
             AssertSlotFieldsMatch(sis, gws);
+        }
+
+        [Fact]
+        public void GWS_ReadsTheTrailingNameParts()
+        {
+            var body = SlotBody("gold", "400", "20000000", "0", "", "3FD6C6", "3");
+
+            var gws = (GenericWindowSlotPacket)new GenericWindowSlotPacket().Parse(new PacketParser("GWS1042|" + body, "GWS"));
+
+            Assert.Null(gws.TitleColor);
+            Assert.Equal("3FD6C6", gws.SurnameColor);
+            Assert.Equal(3, gws.EnchantLevel);
         }
 
         [Fact]

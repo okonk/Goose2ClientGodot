@@ -14,6 +14,7 @@ namespace Goose2Client.UI
         private Label _count = null!;
         private Label _slotNumberLabel = null!;
         private CooldownOverlay _cooldownOverlay = null!;
+        private SlotGlow _glow = null!;
 
         public Action<int>? OnUseSlot { get; set; }
         public Action? OnSaveSlots { get; set; }
@@ -57,6 +58,7 @@ namespace Goose2Client.UI
             _slotNumberLabel = GetNode<Label>("SlotNumber");
             _slotNumberLabel.Text = SlotLabel(_slotNumber);
             _cooldownOverlay = GetNode<CooldownOverlay>("CooldownOverlay");
+            _glow = SlotGlow.Attach(this, _icon);
 
             MouseEntered += OnMouseEntered;
             MouseExited += OnMouseExited;
@@ -81,6 +83,7 @@ namespace Goose2Client.UI
                 stats.GraphicR, stats.GraphicG, stats.GraphicB, stats.GraphicA);
             _count.Text = stats.StackSize.ToString();
             _count.Visible = stats.StackSize > 1;
+            _glow.SetColor(stats.GlowColor);
         }
 
         public void SetSpell(SpellInfo spell)
@@ -100,6 +103,7 @@ namespace Goose2Client.UI
             Icon.Clear(_icon);
             _cooldownOverlay.Visible = false;
             _count.Visible = false;
+            _glow.SetColor(null);
             ItemStats = null;
             SpellInfo = null;
             ItemSlotIndex = keepItemSlot;
@@ -137,7 +141,7 @@ namespace Goose2Client.UI
             }
             else if (ItemStats != null)
             {
-                TooltipManager.Instance.ShowTextTooltip(ItemStats.Name, this);
+                TooltipManager.Instance.ShowTextTooltip(ItemStats.FullName, this);
             }
         }
 

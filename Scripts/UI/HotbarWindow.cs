@@ -232,7 +232,7 @@ public partial class HotbarWindow : BaseWindow, IWindow
         if (stats.SlotNumber < 30)
         {
             if (stats.SlotType == ItemSlotType.Mount)
-                _mountSlots[stats.SlotNumber] = stats.Name;
+                _mountSlots[stats.SlotNumber] = stats.FullName;
             else
                 _mountSlots.Remove(stats.SlotNumber);
         }
@@ -240,7 +240,7 @@ public partial class HotbarWindow : BaseWindow, IWindow
         if (stats.SlotNumber == MountSlotNumber)
         {
             _mounted = true;
-            SetMount(stats.Name);
+            SetMount(stats.FullName);
         }
     }
 

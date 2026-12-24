@@ -68,6 +68,10 @@ namespace Goose2Client.Network.Packets
         /// enchant). Appended after MinExperience, so an older server leaves this false.</summary>
         public bool IsBound { get; set; }
 
+        public string? TitleColor { get; set; }
+        public string? SurnameColor { get; set; }
+        public int EnchantLevel { get; set; }
+
         public override string Prefix { get; } = "SIS";
 
         public override object Parse(PacketParser p)
@@ -128,6 +132,18 @@ namespace Goose2Client.Network.Packets
             pkt.ExtraStats = p.LengthRemaining() > 0 ? p.GetString() : null;
             pkt.MinExperience = p.LengthRemaining() > 0 ? p.GetInt64() : 0;
             pkt.IsBound = p.LengthRemaining() > 0 ? p.GetInt32() == 1 : false;
+            pkt.TitleColor = ReadOptionalColor(p);
+            pkt.SurnameColor = ReadOptionalColor(p);
+            pkt.EnchantLevel = p.LengthRemaining() > 0 ? p.GetInt32() : 0;
+        }
+
+        private static string? ReadOptionalColor(PacketParser p)
+        {
+            if (p.LengthRemaining() == 0)
+                return null;
+
+            var token = p.GetString();
+            return token.Length == 0 ? null : token;
         }
     }
 }

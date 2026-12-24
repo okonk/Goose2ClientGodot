@@ -586,9 +586,11 @@ public partial class MapManager : Node2D
 
         var item = new MapItem { Name = $"{p.Name} ({p.GraphicId})" };
         _objects.AddChild(item);
+        var stats = ItemStats.FromPacket(p);
         item.Setup(tex, p.TileX, p.TileY,
-            new Color(p.GraphicR / 255f, p.GraphicG / 255f, p.GraphicB / 255f, p.GraphicA / 255f));
-        item.Item = ItemStats.FromPacket(p);
+            new Color(p.GraphicR / 255f, p.GraphicG / 255f, p.GraphicB / 255f, p.GraphicA / 255f),
+            stats.GlowColor);
+        item.Item = stats;
         _mapObjects[ItemKey(p.TileX, p.TileY)] = item;
     }
 

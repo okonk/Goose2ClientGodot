@@ -11,6 +11,7 @@ namespace Goose2Client.UI
     {
         private TextureRect _icon = null!;
         private Label _count = null!;
+        private SlotGlow _glow = null!;
 
         public ItemStats? Stats { get; private set; }
         public bool HasItem => Stats != null;
@@ -26,6 +27,7 @@ namespace Goose2Client.UI
         {
             _icon = GetNode<TextureRect>("Icon");
             _count = GetNode<Label>("Count");
+            _glow = SlotGlow.Attach(this, _icon);
 
             MouseEntered += OnMouseEntered;
             MouseExited += OnMouseExited;
@@ -37,6 +39,7 @@ namespace Goose2Client.UI
             Goose2Client.UI.Icon.Apply(_icon, stats.GraphicFile, stats.GraphicId, stats.GraphicR, stats.GraphicG, stats.GraphicB, stats.GraphicA);
             _count.Text = stats.StackSize.ToString();
             _count.Visible = stats.StackSize > 1;
+            _glow.SetColor(stats.GlowColor);
         }
 
         public void ClearItem()
@@ -44,6 +47,7 @@ namespace Goose2Client.UI
             Stats = null;
             Goose2Client.UI.Icon.Clear(_icon);
             _count.Visible = false;
+            _glow.SetColor(null);
         }
 
         private void OnMouseEntered()
