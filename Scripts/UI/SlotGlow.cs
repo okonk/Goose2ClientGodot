@@ -73,7 +73,7 @@ namespace Goose2Client.UI
 
         public override void _Ready()
         {
-            SetAnchorsPreset(LayoutPreset.FullRect, keepOffsets: false);
+            SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             var applier = UiScaleApplier.Instance;
             if (applier != null)
             {

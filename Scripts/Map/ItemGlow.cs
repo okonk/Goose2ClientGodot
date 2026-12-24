@@ -25,7 +25,6 @@ public partial class ItemGlow : Sprite2D
 
         var mat = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderPath) };
         mat.SetShaderParameter("region", ToAtlasUv(region, size));
-        mat.SetShaderParameter("glow_rect", ToAtlasUv(RegionRect, size));
         mat.SetShaderParameter("atlas_size", size);
         mat.SetShaderParameter("glow_color", color);
         Material = mat;

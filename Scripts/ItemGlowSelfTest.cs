@@ -70,6 +70,7 @@ internal static class ItemGlowSelfTest
         Assert(mat.Shader != null, "glow material has no shader");
         Assert(mat.Shader.Code.Contains("render_mode unshaded"), "glow shader is not unshaded");
         Assert(mat.Shader.Code.Contains("sin(TIME * 2.5)"), "glow shader lost its pulse");
+        Assert(mat.Shader.Code.Contains("vec2 uv = UV;"), "glow shader remaps UVs that are already in atlas space");
         var uv = new Vector4(4f / 16f, 4f / 16f, 8f / 16f, 8f / 16f);
         Assert((Vector4)mat.GetShaderParameter("region") == uv, $"region uniform {mat.GetShaderParameter("region")} != {uv}");
         Assert((Color)mat.GetShaderParameter("glow_color") == color, "glow_color uniform changed");

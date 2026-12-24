@@ -201,6 +201,9 @@ internal static class DragTintSelfTest
         Assert(border.Visible, $"{slot.GetPath()}: the glow border is hidden for a coloured item");
         Assert(fill.GlowColor == new Color(glowColor.R, glowColor.G, glowColor.B, 0.2f), $"{slot.GetPath()}: the glow fill colour is wrong");
         Assert(border.GlowColor == glowColor, $"{slot.GetPath()}: the glow border colour is wrong");
+        Assert(slot.Size.X > 1f && slot.Size.Y > 1f, $"{slot.GetPath()}: the slot has no size");
+        Assert(fill.GetRect() == new Rect2(Vector2.Zero, slot.Size), $"{slot.GetPath()}: the glow fill does not cover the slot");
+        Assert(border.GetRect() == new Rect2(Vector2.Zero, slot.Size), $"{slot.GetPath()}: the glow border does not cover the slot");
 
         var recolor = new Color(0.1f, 0.5f, 0.9f, 1f);
         SetItem(new ItemStats { GraphicFile = 1, GraphicId = 200, StackSize = 1, TitleColor = recolor });

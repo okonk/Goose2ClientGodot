@@ -2,7 +2,6 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform vec4 region;
-uniform vec4 glow_rect;
 uniform vec2 atlas_size;
 uniform vec4 glow_color;
 
@@ -15,7 +14,8 @@ const vec2 DIRS[4] = vec2[4](vec2(1.0, 0.0), vec2(-1.0, 0.0), vec2(0.0, 1.0), ve
 
 void fragment() {
     vec2 px = 1.0 / atlas_size;
-    vec2 uv = glow_rect.xy + UV * glow_rect.zw;
+    // Sprite2D region UVs are already in atlas space.
+    vec2 uv = UV;
 
     float a0 = ALPHA_AT(uv);
     float a1 = 0.0;
