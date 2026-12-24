@@ -7,6 +7,7 @@ public partial class CustomWindowSlot : Panel
 {
     private TextureRect _icon = null!;
     private Label? _count;
+    private SlotGlow _glow = null!;
 
     public ItemStats? Stats { get; private set; }
     public bool HasItem => Stats != null;
@@ -18,6 +19,7 @@ public partial class CustomWindowSlot : Panel
     {
         _icon = GetNode<TextureRect>("Icon");
         _count = GetNodeOrNull<Label>("Count");
+        _glow = SlotGlow.Attach(this, _icon);
 
         MouseEntered += OnMouseEntered;
         MouseExited += OnMouseExited;
@@ -32,6 +34,7 @@ public partial class CustomWindowSlot : Panel
             _count.Text = stats.StackSize.ToString();
             _count.Visible = stats.StackSize > 1;
         }
+        _glow.SetColor(stats.GlowColor);
     }
 
     public void ClearItem()
@@ -39,6 +42,7 @@ public partial class CustomWindowSlot : Panel
         Stats = null;
         Icon.Clear(_icon);
         if (_count != null) _count.Visible = false;
+        _glow.SetColor(null);
     }
 
     private void OnMouseEntered()
