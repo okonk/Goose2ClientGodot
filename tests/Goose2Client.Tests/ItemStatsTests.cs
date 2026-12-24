@@ -266,4 +266,130 @@ public class ItemStatsTests
 
         Assert.True(s.IsBound);
     }
+
+    [Fact]
+    public void InventorySlot_reads_the_trailing_name_parts()
+    {
+        var body = InventorySlotBody("gold", "400", "20000000", "0", "", "3FD6C6", "3");
+
+        var p = (InventorySlotPacket)new InventorySlotPacket().Parse(new PacketParser("SIS" + body, "SIS"));
+
+        Assert.False(p.IsBound);
+        Assert.Null(p.TitleColor);
+        Assert.Equal("3FD6C6", p.SurnameColor);
+        Assert.Equal(3, p.EnchantLevel);
+    }
+
+    [Fact]
+    public void CombineBagSlot_reads_the_trailing_name_parts()
+    {
+        var body = InventorySlotBody("gold", "400", "20000000", "0", "", "3FD6C6", "3");
+
+        var p = (CombineBagSlotPacket)new CombineBagSlotPacket().Parse(new PacketParser("SCS" + body, "SCS"));
+
+        Assert.False(p.IsBound);
+        Assert.Null(p.TitleColor);
+        Assert.Equal("3FD6C6", p.SurnameColor);
+        Assert.Equal(3, p.EnchantLevel);
+    }
+
+    [Fact]
+    public void CombineBagSlot_reads_a_set_title_colour()
+    {
+        var body = InventorySlotBody("gold", "", "1500", "1", "FFA21A", "3FD6C6", "5");
+
+        var p = (CombineBagSlotPacket)new CombineBagSlotPacket().Parse(new PacketParser("SCS" + body, "SCS"));
+
+        Assert.True(p.IsBound);
+        Assert.Equal("FFA21A", p.TitleColor);
+        Assert.Equal("3FD6C6", p.SurnameColor);
+        Assert.Equal(5, p.EnchantLevel);
+    }
+
+    /// <summary>A server that stops at the bound flag must still parse, with the new fields
+    /// left at their defaults.</summary>
+    [Fact]
+    public void InventorySlot_ending_at_the_bound_flag_still_parses()
+    {
+        var body = InventorySlotBody("gold", "400", "20000000", "1");
+
+        var p = (InventorySlotPacket)new InventorySlotPacket().Parse(new PacketParser("SIS" + body, "SIS"));
+
+        Assert.True(p.IsBound);
+        Assert.Null(p.TitleColor);
+        Assert.Null(p.SurnameColor);
+        Assert.Equal(0, p.EnchantLevel);
+    }
+
+    [Fact]
+    public void InventorySlot_tail_truncated_after_the_title_colour_still_parses()
+    {
+        var body = InventorySlotBody("gold", "400", "20000000", "1", "FFA21A");
+
+        var p = (InventorySlotPacket)new InventorySlotPacket().Parse(new PacketParser("SIS" + body, "SIS"));
+
+        Assert.True(p.IsBound);
+        Assert.Equal("FFA21A", p.TitleColor);
+        Assert.Null(p.SurnameColor);
+        Assert.Equal(0, p.EnchantLevel);
+    }
+
+    /// <summary>A custom item: both name parts empty, but the title colour still glows.</summary>
+    [Fact]
+    public void FromPacket_empty_names_with_a_title_colour_give_a_glow_and_one_uncoloured_segment()
+    {
+        var fields = Enumerable.Repeat("0", 43).ToArray();
+        fields[0] = "1";
+        fields[3] = "";
+        fields[4] = "Custom";
+        fields[5] = "";
+        var body = string.Join("|", fields.Concat(new[] { "gold", "", "1500", "1", "FFA21A", "", "0" }));
+
+        var p = (InventorySlotPacket)new InventorySlotPacket().Parse(new PacketParser("SIS" + body, "SIS"));
+        var s = ItemStats.FromPacket(p);
+
+        Assert.Equal(ItemNameParts.ParseColor("FFA21A"), s.GlowColor);
+        var segments = ItemNameParts.Segments(s);
+        Assert.Single(segments);
+        Assert.Equal("Custom", segments[0].Text);
+        Assert.Null(segments[0].Color);
+    }
+
+    [Fact]
+    public void FromPacket_copies_the_name_part_fields()
+    {
+        var p = new InventorySlotPacket
+        {
+            Title = "Warlord",
+            Name = "Sword",
+            Surname = "of Doom",
+            TitleColor = "FFA21A",
+            SurnameColor = "3FD6C6",
+            EnchantLevel = 7,
+        };
+        var s = ItemStats.FromPacket(p);
+
+        Assert.Equal(ItemNameParts.ParseColor("FFA21A"), s.TitleColor);
+        Assert.Equal(ItemNameParts.ParseColor("3FD6C6"), s.SurnameColor);
+        Assert.Equal(7, s.EnchantLevel);
+        Assert.Equal(ItemNameParts.ParseColor("FFA21A"), s.GlowColor);
+        Assert.Equal("Warlord Sword of Doom +7", s.FullName);
+    }
+
+    [Fact]
+    public void FromPacket_copies_the_name_part_fields_from_a_map_object()
+    {
+        var s = ItemStats.FromPacket(new MapObjectPacket
+        {
+            Name = "Sword",
+            TitleColor = "FFA21A",
+            SurnameColor = "",
+            EnchantLevel = 2,
+        });
+
+        Assert.Equal(ItemNameParts.ParseColor("FFA21A"), s.TitleColor);
+        Assert.Null(s.SurnameColor);
+        Assert.Equal(2, s.EnchantLevel);
+        Assert.Equal("Sword +2", s.FullName);
+    }
 }

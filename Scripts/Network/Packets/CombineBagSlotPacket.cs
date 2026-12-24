@@ -60,7 +60,19 @@ namespace Goose2Client.Network.Packets
                 ExtraStats = p.LengthRemaining() > 0 ? p.GetString() : null,
                 MinExperience = p.LengthRemaining() > 0 ? p.GetInt64() : 0,
                 IsBound = p.LengthRemaining() > 0 ? p.GetInt32() == 1 : false,
+                TitleColor = ReadOptionalColor(p),
+                SurnameColor = ReadOptionalColor(p),
+                EnchantLevel = p.LengthRemaining() > 0 ? p.GetInt32() : 0,
             };
+        }
+
+        private static string? ReadOptionalColor(PacketParser p)
+        {
+            if (p.LengthRemaining() == 0)
+                return null;
+
+            var token = p.GetString();
+            return token.Length == 0 ? null : token;
         }
     }
 }

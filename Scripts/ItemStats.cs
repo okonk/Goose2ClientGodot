@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using Godot;
 using Goose2Client.Network.Packets;
 
 using static System.Globalization.CultureInfo;
@@ -51,6 +52,13 @@ namespace Goose2Client
         public int GraphicG { get; set; }
         public int GraphicB { get; set; }
         public int GraphicA { get; set; }
+
+        public Color? TitleColor { get; set; }
+        public Color? SurnameColor { get; set; }
+        public int EnchantLevel { get; set; }
+
+        public Color? GlowColor => ItemNameParts.Glow(TitleColor, SurnameColor);
+        public string FullName => ItemNameParts.FullName(Title, Name, Surname, EnchantLevel);
 
         /// <summary>Currency Value is denominated in. Null on a map object, which carries no
         /// value, and on anything an older server sent.</summary>
@@ -117,6 +125,9 @@ namespace Goose2Client
                 ExtraStats = ParseExtraStats(packet.ExtraStats),
                 MinExperience = packet.MinExperience,
                 IsBound = packet.IsBound,
+                TitleColor = ItemNameParts.ParseColor(packet.TitleColor),
+                SurnameColor = ItemNameParts.ParseColor(packet.SurnameColor),
+                EnchantLevel = packet.EnchantLevel,
             };
         }
 
@@ -148,6 +159,9 @@ namespace Goose2Client
                 GraphicG = packet.GraphicG,
                 GraphicB = packet.GraphicB,
                 GraphicA = packet.GraphicA,
+                TitleColor = ItemNameParts.ParseColor(packet.TitleColor),
+                SurnameColor = ItemNameParts.ParseColor(packet.SurnameColor),
+                EnchantLevel = packet.EnchantLevel,
             };
         }
     }
