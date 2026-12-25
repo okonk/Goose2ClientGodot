@@ -124,6 +124,8 @@ public partial class MapManager : Node2D
         pm.Listen<MoveCharacterPacket>(OnMoveCharacter);
         pm.Listen<ChangeHeadingPacket>(OnChangeHeading);
         pm.Listen<UpdateCharacterPacket>(OnUpdateCharacter);
+        pm.Listen<CharacterParticleAddPacket>(OnCharacterParticleAdd);
+        pm.Listen<CharacterParticleRemovePacket>(OnCharacterParticleRemove);
         pm.Listen<EraseCharacterPacket>(OnEraseCharacter);
         pm.Listen<CharacterIconPacket>(OnCharacterIcon);
         pm.Listen<AttackPacket>(OnAttack);
@@ -169,6 +171,8 @@ public partial class MapManager : Node2D
         pm.Remove<MoveCharacterPacket>(OnMoveCharacter);
         pm.Remove<ChangeHeadingPacket>(OnChangeHeading);
         pm.Remove<UpdateCharacterPacket>(OnUpdateCharacter);
+        pm.Remove<CharacterParticleAddPacket>(OnCharacterParticleAdd);
+        pm.Remove<CharacterParticleRemovePacket>(OnCharacterParticleRemove);
         pm.Remove<EraseCharacterPacket>(OnEraseCharacter);
         pm.Remove<CharacterIconPacket>(OnCharacterIcon);
         pm.Remove<AttackPacket>(OnAttack);
@@ -273,6 +277,22 @@ public partial class MapManager : Node2D
             c.SetAppearance(p);
             if (c == _localPlayer) GameManager.Instance.OnCharacterUpdated(c);
         }
+    }
+
+    private void OnCharacterParticleAdd(object packetObj)
+    {
+        var p = (CharacterParticleAddPacket)packetObj;
+        var c = GetCharacter(p.LoginId);
+        if (c == null) return;
+        c.AddParticle(p.Name, p.RemainingMs);
+    }
+
+    private void OnCharacterParticleRemove(object packetObj)
+    {
+        var p = (CharacterParticleRemovePacket)packetObj;
+        var c = GetCharacter(p.LoginId);
+        if (c == null) return;
+        c.RemoveParticle(p.Name);
     }
 
     private void OnEraseCharacter(object packetObj)

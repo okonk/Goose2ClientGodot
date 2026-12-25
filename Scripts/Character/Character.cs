@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using Goose2Client.Network.Packets;
+using Goose2Client.Particles;
 
 namespace Goose2Client.Character
 {
@@ -54,6 +55,13 @@ namespace Goose2Client.Character
         // cancels its offset so the art stays at the character's position.
         private readonly Node2D _sortAnchor = new() { Name = "SortAnchor" };
         private readonly Node2D _visual = new() { Name = "Visual" };
+        // z 13 puts ground particles above ground zones (12) but below the character/object band (15).
+        private readonly Node2D _particleGround = new() { Name = "ParticleGround", ZIndex = 13, ZAsRelative = false };
+        // Behind/front are _sortAnchor siblings of _visual, not its children — ApplyDrawOrder would push
+        // them above the body, and a negative z would hide them behind trees and walls.
+        private readonly Node2D _particleBehind = new() { Name = "ParticleBehind" };
+        private readonly Node2D _particleFront = new() { Name = "ParticleFront" };
+        private CharacterParticleHost? _particleHost;
         private float _moveFromY;
         private static AnimationHeights _heights = null!;
         private AppearanceData _appearance;
@@ -133,6 +141,7 @@ namespace Goose2Client.Character
         private void RepositionOverlays()
         {
             int h = Height <= 0 ? 48 : Height;
+            if (_particleHost != null) _particleHost.SetAnchorHeight(h);
             if (_vitalsBars != null && GodotObject.IsInstanceValid(_vitalsBars)) _vitalsBars.Layout(this);
             if (_icon is { Texture: not null } icon)
                 icon.Position = CharacterAnchor.IconPosition(h, icon.Texture.GetSize(), NameTopOffset, IconGap);
@@ -166,11 +175,24 @@ namespace Goose2Client.Character
         public Character()
         {
             YSortEnabled = true;
+            AddChild(_particleGround);
+            _sortAnchor.AddChild(_particleBehind);
             _sortAnchor.AddChild(_visual);
+            _sortAnchor.AddChild(_particleFront);
             AddChild(_sortAnchor);
         }
 
-        public override void _Ready() => EnsureHeights();
+        public override void _Ready()
+        {
+            EnsureHeights();
+            _particleHost = new CharacterParticleHost(_particleGround, _particleBehind, _particleFront, Time.GetTicksMsec());
+        }
+
+        public override void _ExitTree() => _particleHost?.Free();
+
+        public void AddParticle(string name, long remainingMs) => _particleHost?.AddParticle(name, remainingMs);
+
+        public void RemoveParticle(string name) => _particleHost?.RemoveParticle(name);
 
         private static void EnsureHeights() =>
             _heights ??= AnimationHeights.Parse(
@@ -271,6 +293,7 @@ namespace Goose2Client.Character
             }
             IsDead = dead;
             RefreshNameText();
+            RefreshParticlePresentation();
         }
 
         private void RefreshNameText()
@@ -295,6 +318,16 @@ namespace Goose2Client.Character
             if (hidden && !_hiddenBeforeApply)
                 GameManager.Instance?.SpellTargetManager?.OnCharacterBecameHidden(this);
             _hiddenBeforeApply = hidden;
+            RefreshParticlePresentation();
+        }
+
+        private void RefreshParticlePresentation()
+        {
+            if (_particleHost == null) return;
+            var rule = InvisibilityRule.Evaluate(
+                IsInvisible, GameManager.Instance?.CanSeeInvisible ?? false, IsLocalPlayer,
+                GameManager.Instance?.IsInParty(LoginId) ?? false);
+            _particleHost.SetPresentation(!IsDead && !IsHiddenFromViewer, rule == InvisibilityState.Translucent ? 0.5f : 1f);
         }
 
         private void ApplyAppearance(int bodyId, int bodyR, int bodyG, int bodyB, int bodyA,
@@ -581,6 +614,7 @@ namespace Goose2Client.Character
             ProcessLocalInput(delta);
             UpdateTileMovement(delta);
             UpdateSortAnchor();
+            _particleHost?.Tick();
             TickAttackLock(delta);   // defined in Task 8
             ApplyBarVisibility();
             if (IsDead && RespawnSecondsLeft != _shownCountdown) RefreshNameText();
@@ -605,7 +639,10 @@ namespace Goose2Client.Character
         {
             float dy = CharacterMotion.SortOffsetY(_moving, _moveFromY, _targetPosition.Y, Position.Y);
             _sortAnchor.Position = new Vector2(0, dy);
-            _visual.Position = new Vector2(0, -dy);
+            Vector2 vp = new(0, -dy);
+            _visual.Position = vp;
+            _particleBehind.Position = vp;
+            _particleFront.Position = vp;
         }
 
         /// <summary>Lerp toward the current tile target. On arrival, local players may chain the
