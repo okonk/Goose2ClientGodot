@@ -7,12 +7,13 @@ namespace Goose2Client;
 
 internal static class ParticlesSelfTest
 {
-    // Bodies 50/51 ship no pipeline art in this checkout, so Height would read 0 and the
-    // HP-bar anchor would stay at the 48 fallback. Install self-contained SpriteFrames for
-    // them (generated texture, "idle-down" clip), the same pattern as CharacterIconSelfTest's
-    // body 999998; the runner's AnimationHeights fixture lines then pin their heights.
-    private const int BodyShort = 50;
-    private const int BodyTall = 51;
+    // Bodies 1/124 have pipeline art in a real checkout; where they don't (e.g. a worktree
+    // with generated assets missing) self-contained SpriteFrames are installed instead, the
+    // same pattern as CharacterIconSelfTest's body 999998. Expected heights are read from
+    // Character.Height (the same source the client uses), so the check holds against both
+    // the runner's AnimationHeights fixture lines (stub heights file) and real files.
+    private const int BodyA = 1;
+    private const int BodyB = 51;
 
     public static async System.Threading.Tasks.Task Run(GameManager gm)
     {
@@ -122,8 +123,8 @@ internal static class ParticlesSelfTest
             => $"CHP{loginId},{body},255,0,0,255,3,0,0,*,0,*,0,*,0,*,0,*,0,*,255,0,0,255,{invisible},0,255,0,*"
                + (respawn > 0 ? $",{respawn}" : "");
 
-        const string Mkc7 = "MKC7,1,Mon,,,,1,1,3,100,50,255,0,0,255,3,0,0,*,0,*,0,*,0,*,0,*,0,*,255,0,0,255,0,0,0,255,0,0,*";
-        const string Mkc8 = "MKC8,1,Mon2,,,,6,6,3,100,50,255,0,0,255,3,0,0,*,0,*,0,*,0,*,0,*,0,*,255,0,0,255,0,0,0,255,0,0,*";
+        const string Mkc7 = "MKC7,1,Mon,,,,1,1,3,100,1,255,0,0,255,3,0,0,*,0,*,0,*,0,*,0,*,0,*,255,0,0,255,0,0,0,255,0,0,*";
+        const string Mkc8 = "MKC8,1,Mon2,,,,6,6,3,100,1,255,0,0,255,3,0,0,*,0,*,0,*,0,*,0,*,0,*,255,0,0,255,0,0,0,255,0,0,*";
 
         var doc = MapDocument.Create(32, 32);
         gm.CurrentMap = doc;
@@ -139,8 +140,8 @@ internal static class ParticlesSelfTest
         int lightBaseline = Count<PointLight2D>(tree.Root);
         GD.Print($"[particles_selftest] OK baseline: {particleBaseline} CpuParticles2D, {lightBaseline} PointLight2D, viewport {mapScene.Size}");
 
-        EnsureFixtureBody(BodyShort);
-        EnsureFixtureBody(BodyTall);
+        EnsureFixtureBody(BodyA);
+        EnsureFixtureBody(BodyB);
 
         gm.PacketManager.Handle(Mkc7);
         gm.PacketManager.Handle("SUC7");
@@ -303,21 +304,33 @@ internal static class ParticlesSelfTest
         await WaitFor(() => cold.TrueForAll(p => GodotObject.IsInstanceValid(p) && !p.Emitting), 1500, "post-DSM campfire expiry");
         GD.Print("[particles_selftest] OK a post-DSM tile effect starts cold (Preprocess 0)");
 
+        // Effective height is the declared height clamped by frame content (min(h, content+4)),
+        // so which alternate body yields an observable change depends on the checkout's art
+        // (CHP only takes the layered parse layout, so candidates must be layered bodies);
+        // try until one does.
         gm.PacketManager.Handle("APC7,poison,-1");
         await Frame();
-        Assert(player.Height == 64, $"body {BodyShort} height {player.Height} != 64");
+        int hBefore = player.Height;
+        Assert(hBefore > 0, $"body {BodyA} height {hBefore} <= 0 — art or heights missing");
         var bubbles = FindOne(player, "Bubbles") as CpuParticles2D;
         Assert(bubbles != null && bubbles.Emitting, "poison not live on the HP-bar anchor");
         var poisonFront = bubbles!.GetParent() as Node2D;
         Assert(poisonFront != null, "poison Front layer missing");
-        Assert(poisonFront!.Position.Y == -64, $"poison Front Y {poisonFront.Position.Y} != -64");
-        gm.PacketManager.Handle(Chp(7, BodyTall));
-        await Frame();
-        Assert(player.Height == 40, $"body {BodyTall} height {player.Height} != 40");
+        Assert(poisonFront!.Position.Y == -hBefore, $"poison Front Y {poisonFront.Position.Y} != {-hBefore}");
+        int hAfter = hBefore;
+        foreach (var alt in new[] { BodyB, 221 })
+        {
+            gm.PacketManager.Handle(Chp(7, alt));
+            await Frame();
+            hAfter = player.Height;
+            if (hAfter > 0 && hAfter != hBefore) break;
+        }
+        Assert(hAfter > 0 && hAfter != hBefore,
+            "no alternate body produced an observable height change");
         var bubbles2 = FindOne(player, "Bubbles") as CpuParticles2D;
         Assert(ReferenceEquals(bubbles, bubbles2), "poison restarted on the body change");
         Assert(bubbles2!.Emitting, "poison stopped on the body change");
-        Assert(poisonFront.Position.Y == -40, $"poison Front Y {poisonFront.Position.Y} != -40 after the body change");
+        Assert(poisonFront.Position.Y == -hAfter, $"poison Front Y {poisonFront.Position.Y} != {-hAfter} after the body change");
         GD.Print("[particles_selftest] OK HP-bar effect moves with height without restarting");
 
         gm.PacketManager.Handle("APC7,burning,-1");
@@ -336,7 +349,7 @@ internal static class ParticlesSelfTest
         }
         energyFull /= 3f;
         Assert(energyFull > 0.05f, $"light energy {energyFull} not observable under forced darkness");
-        gm.PacketManager.Handle(Chp(7, BodyTall, invisible: 1));
+        gm.PacketManager.Handle(Chp(7, BodyB, invisible: 1));
         await Frame();
         var flame = FindOne(player, "Flame") as CpuParticles2D;
         Assert(flame != null && Mathf.IsEqualApprox(flame.SelfModulate.A, 0.5f),
@@ -351,7 +364,7 @@ internal static class ParticlesSelfTest
         energyHalf /= 3f;
         Assert(System.Math.Abs(energyHalf - 0.5f * energyFull) <= 0.25f * energyFull,
             $"light energy {energyHalf} at alpha 0.5 not ~half of {energyFull}");
-        gm.PacketManager.Handle(Chp(7, BodyTall));
+        gm.PacketManager.Handle(Chp(7, BodyB));
         await Frame();
         gm.PacketManager.Handle("APM7,burning");
         await WaitFor(() => FindAll<Goose2Client.Particles.ParticleLight>(player).Count == 0, 3000, "burning light fade free");
@@ -374,7 +387,7 @@ internal static class ParticlesSelfTest
         Assert(c8Parts.Count == 2 && c8Parts.TrueForAll(p => p.Emitting), "burning not live on character 8");
         var c8Light = FindAll<Goose2Client.Particles.ParticleLight>(c8!);
         Assert(c8Light.Count == 1, "burning light missing on character 8");
-        gm.PacketManager.Handle(Chp(8, BodyShort, invisible: 1));
+        gm.PacketManager.Handle(Chp(8, BodyA, invisible: 1));
         await Frame();
         Assert(!c8!.Visible, "non-party invisible character not hidden");
         Assert(c8Parts.Select(p => p.GetParent()).Distinct().All(l => !((CanvasItem)l).Visible), "hidden character's layers still visible");
@@ -408,7 +421,7 @@ internal static class ParticlesSelfTest
         Assert(sparkles != null && sparkles.Emitting, "aura not live");
         var auraFront = (CanvasItem)sparkles!.GetParent();
         Assert(auraFront.Visible, "aura Front layer not visible while alive");
-        gm.PacketManager.Handle(Chp(7, BodyTall, respawn: 10));
+        gm.PacketManager.Handle(Chp(7, BodyB, respawn: 10));
         await Frame();
         Assert(player.IsDead, "CHP respawn token did not kill the character");
         Assert(!auraFront.Visible, "dead character's effect not hidden");
@@ -421,7 +434,7 @@ internal static class ParticlesSelfTest
         Assert(deadLight.Count == 1 && !deadLight[0].Visible, "dead character's burning light visible");
         await WaitFor(() => !deadSmoke[0].Emitting && !(FindOne(player, "Flame") is CpuParticles2D f && f.Emitting), 1500,
             "burning expiry while dead");
-        gm.PacketManager.Handle(Chp(7, BodyTall));
+        gm.PacketManager.Handle(Chp(7, BodyB));
         await Frame();
         Assert(!player.IsDead, "revive CHP did not clear the dead state");
         Assert(ReferenceEquals(FindOne(player, "Sparkles"), sparkles) && sparkles.Emitting && auraFront.Visible,

@@ -18,7 +18,7 @@ if [ ! -f Assets/Sprites/manifest.json ]; then
     printf '{"sheets": {}}' > Assets/Sprites/manifest.json
 fi
 if [ ! -s Assets/Resources/AnimationHeights.txt ]; then
-    printf 'Body-50-idle-down,64\nBody-51-idle-down,40\n' > Assets/Resources/AnimationHeights.txt
+    printf 'Body-1-idle-down,64\nBody-51-idle-down,40\n' > Assets/Resources/AnimationHeights.txt
 fi
 
 GODOT_BIN="${GODOT_BIN:-$(command -v godot-mono || command -v godot)}"
