@@ -275,6 +275,8 @@ namespace Goose2Client
                 _ = CharacterIconSelfTest.Run(this);
             if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "+selftest=ambience") >= 0)
                 _ = AmbienceSelfTest.Run(this);
+            if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "+selftest=particles") >= 0)
+                _ = ParticlesSelfTest.Run(this);
             if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "+selftest=drag_tint") >= 0)
                 _ = DragTintSelfTest.Run(this);
             if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "+selftest=item_glow") >= 0)

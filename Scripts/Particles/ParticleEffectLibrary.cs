@@ -43,6 +43,8 @@ namespace Goose2Client.Particles
             return effect;
         }
 
+        internal static int SceneCount => _scenes.Count;
+
         public static void Clear()
         {
             _scenes.Clear();
