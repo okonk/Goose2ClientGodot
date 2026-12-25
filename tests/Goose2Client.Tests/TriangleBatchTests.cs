@@ -54,4 +54,32 @@ public class TriangleBatchTests
 
         Assert.True(batch.Points.IsEmpty && batch.Colors.IsEmpty && batch.Indices.IsEmpty);
     }
+
+    [Fact]
+    public void SmoothLineFadesOutOnAllSides()
+    {
+        var batch = new TriangleBatch();
+        batch.SmoothLine(new(0, 0), new(10, 0), Red, 2f);
+
+        var solid = batch.Points.ToArray().Where((_, i) => batch.Colors[i].A > 0f).ToArray();
+        var points = batch.Points.ToArray();
+        Assert.Equal(4, solid.Length);
+        Assert.All(solid, p => Assert.Equal(0.5f, Mathf.Abs(p.Y), 4));
+        Assert.Equal(-1.25f, points.Min(p => p.X), 4);
+        Assert.Equal(11.25f, points.Max(p => p.X), 4);
+        Assert.Equal(1.75f, points.Max(p => p.Y), 4);
+    }
+
+    [Fact]
+    public void ClosedPolylineHasNoEndCaps()
+    {
+        var batch = new TriangleBatch();
+        batch.SmoothPolyline(new Vector2[] { new(0, 0), new(10, 0), new(10, 10), new(0, 10), new(0, 0) }, Red, 2f);
+
+        Assert.Equal(5 * 4, batch.Points.Length);
+        Assert.Equal(4 * 3 * 6, batch.Indices.Length);
+        Assert.Equal(batch.Points[0], batch.Points[16]);
+        Assert.Equal(0.5f, Mathf.Abs(batch.Points[1].X), 4);
+        Assert.Equal(0.5f, Mathf.Abs(batch.Points[1].Y), 4);
+    }
 }

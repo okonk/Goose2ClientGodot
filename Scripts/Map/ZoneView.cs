@@ -113,8 +113,7 @@ namespace Goose2Client.Map
             var (centre, radius) = ZoneSigils.Placement(_tiles);
             if (radius <= 0f) return;
             var color = Tint(style.Edge with { A = 0.35f }, 0.75f + 0.25f * pulse);
-            _batch.Flush(this);
-            ZoneSigils.Draw(this, style.Sigil, centre, radius, _time * style.SigilSpin, color);
+            ZoneSigils.Draw(_batch, style.Sigil, centre, radius, _time * style.SigilSpin, color);
         }
 
         private void DrawFloor(ZoneStyle style, float pulse)
