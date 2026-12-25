@@ -1,17 +1,98 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Particles/ParticleEffect.cs" id="1_effect"]
+[ext_resource type="Script" path="res://Scripts/Particles/ParticleLight.cs" id="2_light"]
+
+[sub_resource type="Gradient" id="gradient_flame"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 0.94, 0.55, 1, 1, 0.55, 0.15, 0.85, 0.9, 0.25, 0.05, 0)
+
+[sub_resource type="GradientTexture2D" id="texture_flame"]
+gradient = SubResource("gradient_flame")
+width = 20
+height = 20
+fill = 1
+
+[sub_resource type="CanvasItemMaterial" id="material_flame"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="gradient_ember"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 0.85, 0.45, 1, 1, 0.45, 0.1, 0)
+
+[sub_resource type="GradientTexture2D" id="texture_ember"]
+gradient = SubResource("gradient_ember")
+width = 6
+height = 6
+fill = 1
+
+[sub_resource type="Gradient" id="gradient_smoke"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.55, 0.55, 0.58, 0.4, 0.5, 0.5, 0.53, 0.25, 0.45, 0.45, 0.48, 0)
+
+[sub_resource type="GradientTexture2D" id="texture_smoke"]
+gradient = SubResource("gradient_smoke")
+width = 28
+height = 28
+fill = 1
 
 [node name="Campfire" type="Node2D"]
 script = ExtResource("1_effect")
 Targets = 2
 
+[node name="Behind" type="Node2D" parent="."]
+
+[node name="Smoke" type="CPUParticles2D" parent="Behind"]
+position = Vector2(0, -12)
+emitting = true
+amount = 14
+lifetime = 2.0
+local_coords = false
+spread = 10.0
+direction = Vector2(0, -1)
+initial_velocity_min = 15.0
+initial_velocity_max = 35.0
+gravity = Vector2(0, -8)
+scale_amount_min = 0.8
+scale_amount_max = 1.8
+texture = SubResource("texture_smoke")
+
 [node name="Front" type="Node2D" parent="."]
 
-[node name="Fire" type="CPUParticles2D" parent="Front"]
+[node name="Flame" type="CPUParticles2D" parent="Front"]
+position = Vector2(0, -10)
 emitting = true
-amount = 5
+amount = 20
+lifetime = 0.8
+local_coords = true
+spread = 16.0
+direction = Vector2(0, -1)
+initial_velocity_min = 50.0
+initial_velocity_max = 85.0
+gravity = Vector2(0, -25)
+scale_amount_min = 0.5
+scale_amount_max = 1.0
+texture = SubResource("texture_flame")
+process_material = SubResource("material_flame")
+
+[node name="Embers" type="CPUParticles2D" parent="Front"]
+position = Vector2(0, -8)
+emitting = true
+amount = 12
 lifetime = 1.5
+local_coords = false
+spread = 30.0
+direction = Vector2(0, -1)
+initial_velocity_min = 40.0
+initial_velocity_max = 90.0
+gravity = Vector2(0, -5)
+scale_amount_min = 0.8
+scale_amount_max = 1.5
+texture = SubResource("texture_ember")
 
 [node name="Light" type="PointLight2D" parent="."]
-energy = 0.6
+script = ExtResource("2_light")
+Radius = 144
+Intensity = 1.0
+LightColor = Color(1, 0.55, 0.25, 1)
+Flicker = 0.2

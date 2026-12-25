@@ -82,6 +82,20 @@ internal static class ParticlesSelfTest
         int lightBaseline = Count<PointLight2D>(tree.Root);
         GD.Print($"[particles_selftest] OK baseline: {particleBaseline} CpuParticles2D, {lightBaseline} PointLight2D");
 
+        foreach (var (name, target) in new[]
+        {
+            ("burning", Goose2Client.Particles.ParticleTargets.Characters),
+            ("poison", Goose2Client.Particles.ParticleTargets.Characters),
+            ("aura", Goose2Client.Particles.ParticleTargets.Characters),
+            ("campfire", Goose2Client.Particles.ParticleTargets.Tiles),
+        })
+        {
+            var instance = Goose2Client.Particles.ParticleEffectLibrary.Instantiate(name, target);
+            Assert(instance != null, $"library instantiate {name} returned null");
+            instance!.Free();
+        }
+        GD.Print("[particles_selftest] OK library instantiates all four starter scenes");
+
         gm.PacketManager.Handle("MKC7,1,Mon,,,0,3,4,1,50,999998,255,0,0,255,0,0,0,999,0");
         gm.PacketManager.Handle("SUC7");
         await Frame();
@@ -126,14 +140,15 @@ internal static class ParticlesSelfTest
 
         gm.PacketManager.Handle("RPC1,1,campfire,-1");
         await Frame();
-        Assert(FindAll<CpuParticles2D>(effects).Count == 1, "campfire front particle not under Effects");
+        Assert(FindAll<CpuParticles2D>(effects).Count == 3, "campfire particles not under Effects (want 3)");
         Assert(FindAll<PointLight2D>(effects).Count == 1, "campfire light not under Effects");
-        Assert(Count<PointLight2D>(tree.Root) == lightBaseline + 2, "tree light count did not grow by 1 for campfire");
+        // +3: local player, campfire, and the burning light still fading out on its deferred free.
+        Assert(Count<PointLight2D>(tree.Root) == lightBaseline + 3, "tree light count did not grow for campfire");
         Assert(mapScene.GetNode<Node2D>("World").GetNodeOrNull("TileParticleGround") != null,
             "shared TileParticleGround missing under MapManager");
-        Assert(Goose2Client.Particles.ParticleEffectLibrary.SceneCount == 2,
-            $"scene cache count {Goose2Client.Particles.ParticleEffectLibrary.SceneCount} != 2");
-        GD.Print("[particles_selftest] OK tile attachment: campfire particles+light live, cache holds burning+campfire");
+        Assert(Goose2Client.Particles.ParticleEffectLibrary.SceneCount == 4,
+            $"scene cache count {Goose2Client.Particles.ParticleEffectLibrary.SceneCount} != 4");
+        GD.Print("[particles_selftest] OK tile attachment: campfire particles+light live, cache holds all four scenes");
 
         mapScene.QueueFree();
         await Frame();
