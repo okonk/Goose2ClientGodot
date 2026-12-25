@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using Goose2Client.Map;
 using MapEditor.Core;
@@ -6,6 +7,13 @@ namespace Goose2Client;
 
 internal static class ParticlesSelfTest
 {
+    // Bodies 50/51 ship no pipeline art in this checkout, so Height would read 0 and the
+    // HP-bar anchor would stay at the 48 fallback. Install self-contained SpriteFrames for
+    // them (generated texture, "idle-down" clip), the same pattern as CharacterIconSelfTest's
+    // body 999998; the runner's AnimationHeights fixture lines then pin their heights.
+    private const int BodyShort = 50;
+    private const int BodyTall = 51;
+
     public static async System.Threading.Tasks.Task Run(GameManager gm)
     {
         // In-product gate behind a project arg; production with no arg never reaches this.
@@ -29,6 +37,24 @@ internal static class ParticlesSelfTest
         var tree = gm.GetTree();
 
         async System.Threading.Tasks.Task Frame() => await gm.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+
+        async System.Threading.Tasks.Task WaitMs(long ms)
+        {
+            ulong start = Time.GetTicksMsec();
+            while ((long)(Time.GetTicksMsec() - start) < ms)
+                await Frame();
+        }
+
+        async System.Threading.Tasks.Task WaitFor(System.Func<bool> cond, long timeoutMs, string what)
+        {
+            ulong start = Time.GetTicksMsec();
+            while (!cond())
+            {
+                if ((long)(Time.GetTicksMsec() - start) > timeoutMs)
+                    throw new System.InvalidOperationException($"timeout waiting for: {what}");
+                await Frame();
+            }
+        }
 
         void Assert(bool cond, string msg)
         {
@@ -69,86 +95,425 @@ internal static class ParticlesSelfTest
             return null;
         }
 
-        var doc = MapDocument.Create(4, 4);
+        Texture2D MakeTexture(int w, int h, Color c)
+        {
+            var img = Image.CreateEmpty(w, h, false, Image.Format.Rgba8);
+            img.Fill(c);
+            return ImageTexture.CreateFromImage(img);
+        }
+
+        void EnsureFixtureBody(int id)
+        {
+            if (ResourceLoader.Exists($"res://Assets/Sprites/Bodies/{id}/animations.tres"))
+                return;
+            Assert(DirAccess.MakeDirRecursiveAbsolute($"res://Assets/Sprites/Bodies/{id}") == Error.Ok,
+                $"could not create the fixture body directory {id}");
+            var frames = new SpriteFrames();
+            frames.AddAnimation("idle-down");
+            frames.SetAnimationSpeed("idle-down", 1f);
+            frames.AddFrame("idle-down", MakeTexture(32, 48, new Color(0, 1, 0)));
+            Assert(ResourceSaver.Save(frames, $"res://Assets/Sprites/Bodies/{id}/animations.tres") == Error.Ok,
+                $"fixture body {id} save failed");
+        }
+
+        // Layered CHP: <loginId>,<bodyId>,<r>,<g>,<b>,<a>,<state>,<hairId>,6x(0,*),
+        // <hairR>,<hairG>,<hairB>,<hairA>,<invisible>,<faceId>,<moveSpeed>,mount(0,*)[,<respawn>]
+        string Chp(int loginId, int body, int invisible = 0, int respawn = 0)
+            => $"CHP{loginId},{body},255,0,0,255,3,0,0,*,0,*,0,*,0,*,0,*,0,*,255,0,0,255,{invisible},0,255,0,*"
+               + (respawn > 0 ? $",{respawn}" : "");
+
+        const string Mkc7 = "MKC7,1,Mon,,,,1,1,3,100,50,255,0,0,255,3,0,0,*,0,*,0,*,0,*,0,*,0,*,255,0,0,255,0,0,0,255,0,0,*";
+        const string Mkc8 = "MKC8,1,Mon2,,,,6,6,3,100,50,255,0,0,255,3,0,0,*,0,*,0,*,0,*,0,*,0,*,255,0,0,255,0,0,0,255,0,0,*";
+
+        var doc = MapDocument.Create(32, 32);
         gm.CurrentMap = doc;
         var mapScene = GD.Load<PackedScene>("res://Scenes/Map.tscn").Instantiate<SubViewport>();
         tree.Root.AddChild(mapScene);
         await Frame();
         var mm = gm.CurrentMapManager;
         Assert(mm != null, "MapManager did not register");
+        Assert(mapScene.Size.X > 0 && mapScene.Size.Y > 0, "map sub-viewport has no size");
 
         var effects = mapScene.GetNode<Node2D>("World/Effects");
         int particleBaseline = Count<CpuParticles2D>(tree.Root);
         int lightBaseline = Count<PointLight2D>(tree.Root);
-        GD.Print($"[particles_selftest] OK baseline: {particleBaseline} CpuParticles2D, {lightBaseline} PointLight2D");
+        GD.Print($"[particles_selftest] OK baseline: {particleBaseline} CpuParticles2D, {lightBaseline} PointLight2D, viewport {mapScene.Size}");
 
-        foreach (var (name, target) in new[]
-        {
-            ("burning", Goose2Client.Particles.ParticleTargets.Characters),
-            ("poison", Goose2Client.Particles.ParticleTargets.Characters),
-            ("aura", Goose2Client.Particles.ParticleTargets.Characters),
-            ("campfire", Goose2Client.Particles.ParticleTargets.Tiles),
-        })
-        {
-            var instance = Goose2Client.Particles.ParticleEffectLibrary.Instantiate(name, target);
-            Assert(instance != null, $"library instantiate {name} returned null");
-            instance!.Free();
-        }
-        GD.Print("[particles_selftest] OK library instantiates all four starter scenes");
+        EnsureFixtureBody(BodyShort);
+        EnsureFixtureBody(BodyTall);
 
-        gm.PacketManager.Handle("MKC7,1,Mon,,,0,3,4,1,50,999998,255,0,0,255,0,0,0,999,0");
+        gm.PacketManager.Handle(Mkc7);
         gm.PacketManager.Handle("SUC7");
         await Frame();
-        var mc = mm!.GetCharacter(7);
-        Assert(mc != null, "MKC did not spawn the local player");
-        var player = mc!;
+        var player = mm.GetCharacter(7);
+        Assert(player != null, "MKC did not spawn the local player");
+        Assert(player.X == 0 && player.Y == 0, $"local player at ({player.X},{player.Y}) != (0,0)");
         Assert(mm.MyLoginId == 7, $"MyLoginId {mm.MyLoginId} != 7");
         Assert(Count<PointLight2D>(tree.Root) == lightBaseline + 1, "local player light missing after SUC");
-        GD.Print("[particles_selftest] OK local player established");
 
-        gm.PacketManager.Handle("APC7,burning,100");
+        int charsAfterSpawn = mm.Characters.Count();
+        int lightsAfterSpawn = Count<PointLight2D>(tree.Root);
+        gm.PacketManager.Handle(Mkc7);
         await Frame();
-        var ground = FindOne(player, "ParticleGround");
-        var behind = FindOne(player, "ParticleBehind");
-        var front = FindOne(player, "ParticleFront");
-        Assert(ground != null && behind != null && front != null, "character particle containers missing");
-        var burning = new System.Collections.Generic.List<CpuParticles2D>();
-        burning.AddRange(FindAll<CpuParticles2D>(behind!));
-        burning.AddRange(FindAll<CpuParticles2D>(front!));
-        Assert(burning.Count == 2, $"burning container particle count {burning.Count} != 2");
-        Assert(burning.TrueForAll(p => p.Emitting), "burning not emitting after APC");
-        Assert(Count<CpuParticles2D>(tree.Root) == particleBaseline + 2, "tree particle count did not grow by 2");
-        GD.Print("[particles_selftest] OK character attachment: burning live with 2 CpuParticles2D");
+        player = mm.GetCharacter(7);
+        Assert(player is { } && GodotObject.IsInstanceValid(player), "duplicate MKC dropped the character");
+        Assert(mm.Characters.Count() == charsAfterSpawn, $"duplicate MKC left {mm.Characters.Count()} characters (want {charsAfterSpawn})");
+        Assert(Count<PointLight2D>(tree.Root) == lightsAfterSpawn, "duplicate MKC changed the light count");
+        GD.Print("[particles_selftest] OK local player established; duplicate MKC leaves one character");
 
-        // Timed effect (100 ms): the host's per-frame Tick expires it via Release — emission stops
-        // and a deferred free is armed for the 1.5 s lifetime, which outlives the map free below.
-        bool AllExpired() => burning.TrueForAll(p => GodotObject.IsInstanceValid(p) && !p.Emitting);
+        var ground = player.GetNode<Node2D>("ParticleGround");
+        Assert(ground.ZIndex == 13 && !ground.ZAsRelative, "character ParticleGround is not absolute z 13");
+        var tileGround = FindOne(mapScene, "TileParticleGround");
+        Assert(tileGround is Node2D tg && tg.ZIndex == 13 && !tg.ZAsRelative, "shared TileParticleGround is not absolute z 13");
+        GD.Print("[particles_selftest] OK ground layer is absolute z 13 on both hosts");
 
-        int expiryFrames = 0;
-        while (expiryFrames < 1200)
+        void AssertSortOrder()
         {
-            bool anyEmitting = false;
-            foreach (var p in burning)
-                if (GodotObject.IsInstanceValid(p) && p.Emitting) { anyEmitting = true; break; }
-            if (!anyEmitting) break;
-            await Frame();
-            expiryFrames++;
+            var anchor = player.GetNode<Node2D>("SortAnchor");
+            int idx(string name)
+            {
+                var children = anchor.GetChildren();
+                for (int i = 0; i < children.Count; i++)
+                    if (children[i].Name == name) return i;
+                return -1;
+            }
+            int ib = idx("ParticleBehind"), iv = idx("Visual"), ifr = idx("ParticleFront");
+            Assert(ib >= 0 && iv >= 0 && ifr >= 0, "sort anchor lost its particle/body children");
+            Assert(ib < iv && iv < ifr, $"sort anchor order behind({ib}) < visual({iv}) < front({ifr}) broken");
         }
-        Assert(AllExpired(), "burning did not expire to emitting-off within 1200 frames");
-        Assert(Count<CpuParticles2D>(tree.Root) == particleBaseline + 2, "expired burning freed instead of deferring its free");
-        GD.Print($"[particles_selftest] OK expiry: Release stopped emission at frame {expiryFrames}, attachment still fading");
+        AssertSortOrder();
+        gm.PacketManager.Handle("CHH7,2");
+        await Frame();
+        AssertSortOrder();
+        GD.Print("[particles_selftest] OK behind/body/front order survives a facing change");
+
+        foreach (var (name, supports) in new[]
+        {
+            ("burning", new[] { Goose2Client.Particles.ParticleTargets.Characters, Goose2Client.Particles.ParticleTargets.Tiles }),
+            ("poison", new[] { Goose2Client.Particles.ParticleTargets.Characters }),
+            ("aura", new[] { Goose2Client.Particles.ParticleTargets.Characters, Goose2Client.Particles.ParticleTargets.Tiles }),
+            ("campfire", new[] { Goose2Client.Particles.ParticleTargets.Tiles }),
+        })
+        {
+            Assert(Goose2Client.Particles.ParticleName.IsValid(name), $"scene name '{name}' is invalid");
+            var packed = GD.Load<PackedScene>($"res://Effects/Particles/{name}.tscn");
+            Assert(packed != null, $"scene {name}.tscn did not load");
+            var root = packed.Instantiate();
+            if (root is not Goose2Client.Particles.ParticleEffect effect)
+            {
+                root.Free();
+                throw new System.InvalidOperationException($"scene {name} root is not a ParticleEffect");
+            }
+            var top = root.GetChildren().Select(c => c.Name).ToList();
+            Assert(top.All(n => n == "Ground" || n == "Behind" || n == "Front" || n == "Light"),
+                $"scene {name} has disallowed top-level children [{string.Join(",", top)}]");
+            Assert(effect.Targets != 0, $"scene {name} has no targets");
+            Assert(top.Any(n => n == "Ground" || n == "Behind" || n == "Front"), $"scene {name} has no particle target layer");
+            var emitters = FindAll<CpuParticles2D>(root);
+            Assert(emitters.Count > 0, $"scene {name} has no emitters");
+            Assert(emitters.TrueForAll(p => !p.OneShot), $"scene {name} has a one-shot emitter");
+            Assert(emitters.Sum(p => p.Amount) <= 100, $"scene {name} has {emitters.Sum(p => p.Amount)} particles (> 100)");
+            Assert(FindAll<PointLight2D>(root).Count <= 1, $"scene {name} has more than one light");
+            if (effect.Anchor == Goose2Client.Particles.ParticleAnchor.HpBar)
+                Assert((effect.Targets & Goose2Client.Particles.ParticleTargets.Tiles) == 0,
+                    $"HP-bar scene {name} supports tiles");
+            root.Free();
+            foreach (var t in new[] { Goose2Client.Particles.ParticleTargets.Characters, Goose2Client.Particles.ParticleTargets.Tiles })
+            {
+                var inst = Goose2Client.Particles.ParticleEffectLibrary.Instantiate(name, t);
+                if (supports.Contains(t))
+                    Assert(inst != null, $"library instantiate {name} for {t} returned null");
+                else
+                    Assert(inst == null, $"library instantiate {name} for {t} was not rejected");
+                inst?.Free();
+            }
+        }
+        GD.Print("[particles_selftest] OK scene checklist: names, ParticleEffect root, targets, child names, looping emitters, <=100 particles, <=1 light, HP-bar has no tiles");
 
         gm.PacketManager.Handle("RPC1,1,campfire,-1");
         await Frame();
-        Assert(FindAll<CpuParticles2D>(effects).Count == 3, "campfire particles not under Effects (want 3)");
+        var campFront = effects.GetNode<Node2D>("TileFront(0,0)");
+        var campBehind = effects.GetNode<Node2D>("TileBehind(0,0)");
+        var camp0 = FindAll<CpuParticles2D>(campFront);
+        camp0.AddRange(FindAll<CpuParticles2D>(campBehind));
+        Assert(camp0.Count == 3, $"campfire emitter count {camp0.Count} != 3");
+        Assert(camp0.TrueForAll(p => p.Preprocess == p.Lifetime && p.Emitting),
+            "pre-DSM campfire not pre-warmed (Preprocess == Lifetime)");
         Assert(FindAll<PointLight2D>(effects).Count == 1, "campfire light not under Effects");
-        // +3: local player, campfire, and the burning light still fading out on its deferred free.
-        Assert(Count<PointLight2D>(tree.Root) == lightBaseline + 3, "tree light count did not grow for campfire");
-        Assert(mapScene.GetNode<Node2D>("World").GetNodeOrNull("TileParticleGround") != null,
-            "shared TileParticleGround missing under MapManager");
-        Assert(Goose2Client.Particles.ParticleEffectLibrary.SceneCount == 4,
-            $"scene cache count {Goose2Client.Particles.ParticleEffectLibrary.SceneCount} != 4");
-        GD.Print("[particles_selftest] OK tile attachment: campfire particles+light live, cache holds all four scenes");
+        Assert(Count<PointLight2D>(tree.Root) == lightBaseline + 2, "tree light count wrong after campfire");
+        GD.Print("[particles_selftest] OK pre-DSM campfire starts pre-warmed (initial map state, already running)");
+
+        gm.PacketManager.Handle("APC7,burning,250");
+        await Frame();
+        var behind = (Node2D)FindOne(player, "ParticleBehind")!;
+        var front = (Node2D)FindOne(player, "ParticleFront")!;
+        var burn = new System.Collections.Generic.List<CpuParticles2D>();
+        burn.AddRange(FindAll<CpuParticles2D>(behind));
+        burn.AddRange(FindAll<CpuParticles2D>(front));
+        Assert(burn.Count == 2, $"burning emitter count {burn.Count} != 2");
+        Assert(burn.TrueForAll(p => p.Preprocess == p.Lifetime && p.Emitting),
+            "early-arrival burning not pre-warmed (Preprocess == Lifetime)");
+        var burnLights = FindAll<Goose2Client.Particles.ParticleLight>(player);
+        Assert(burnLights.Count == 1, "burning light missing on the character");
+        Assert(burnLights[0].GetParent() == front, "burning light not moved into the Front layer at attach");
+        GD.Print("[particles_selftest] OK early-arrival burning starts pre-warmed; light attached to the Front layer");
+
+        // Short add then long add: the node survives and the deadline resets to the long value.
+        gm.PacketManager.Handle("APC7,burning,900");
+        await Frame();
+        var burnAgain = new System.Collections.Generic.List<CpuParticles2D>();
+        burnAgain.AddRange(FindAll<CpuParticles2D>(behind));
+        burnAgain.AddRange(FindAll<CpuParticles2D>(front));
+        Assert(burn.Count == 2 && burn.TrueForAll(p => burnAgain.Contains(p)), "repeated add replaced the node");
+        await WaitMs(350);
+        Assert(burn.TrueForAll(p => GodotObject.IsInstanceValid(p) && p.Emitting),
+            "repeated add did not reset the timer (250 ms deadline still fired)");
+        GD.Print("[particles_selftest] OK repeated add keeps the node and resets the timer");
+
+        await WaitFor(() => burn.TrueForAll(p => GodotObject.IsInstanceValid(p) && !p.Emitting), 1500, "burning expiry");
+        // Re-add while the first copy is still fading: a second copy is built, the first keeps fading.
+        gm.PacketManager.Handle("APC7,burning,-1");
+        await Frame();
+        var all = new System.Collections.Generic.List<CpuParticles2D>();
+        all.AddRange(FindAll<CpuParticles2D>(behind));
+        all.AddRange(FindAll<CpuParticles2D>(front));
+        Assert(all.Count == 4, $"emitter count after re-add {all.Count} != 4 (second copy)");
+        Assert(burn.TrueForAll(p => GodotObject.IsInstanceValid(p) && !p.Emitting), "first copy not fading after expiry");
+        var second = all.Where(p => !ReferenceEquals(p, burn[0]) && !ReferenceEquals(p, burn[1])).ToList();
+        Assert(second.Count == 2 && second.TrueForAll(p => p.Emitting), "second copy not emitting");
+        Assert(FindAll<Goose2Client.Particles.ParticleLight>(player).Count == 2, "re-add did not build a second light");
+        GD.Print("[particles_selftest] OK re-add during the fade makes a second copy");
+
+        gm.PacketManager.Handle("APM7,burning");
+        await Frame();
+        Assert(second.TrueForAll(p => GodotObject.IsInstanceValid(p) && !p.Emitting), "removal did not stop emission");
+        await WaitFor(() => all.TrueForAll(p => !GodotObject.IsInstanceValid(p)), 3000, "burning fade frees");
+        Assert(Count<PointLight2D>(tree.Root) == lightBaseline + 2, "burning lights not freed after the fade");
+        GD.Print("[particles_selftest] OK expiry and removal stop emission, then free");
+
+        gm.PacketManager.Handle("DSM");
+        await WaitMs(650);
+        gm.PacketManager.Handle("RPC3,1,campfire,300");
+        await Frame();
+        var coldFront = effects.GetNode<Node2D>("TileFront(2,0)");
+        var coldBehind = effects.GetNode<Node2D>("TileBehind(2,0)");
+        var cold = FindAll<CpuParticles2D>(coldFront);
+        cold.AddRange(FindAll<CpuParticles2D>(coldBehind));
+        Assert(cold.Count == 3, $"post-DSM campfire emitter count {cold.Count} != 3");
+        Assert(cold.TrueForAll(p => p.Preprocess == 0.0 && p.Emitting),
+            "post-DSM campfire pre-warmed (Preprocess should be 0)");
+        await WaitFor(() => cold.TrueForAll(p => GodotObject.IsInstanceValid(p) && !p.Emitting), 1500, "post-DSM campfire expiry");
+        GD.Print("[particles_selftest] OK a post-DSM tile effect starts cold (Preprocess 0)");
+
+        gm.PacketManager.Handle("APC7,poison,-1");
+        await Frame();
+        Assert(player.Height == 64, $"body {BodyShort} height {player.Height} != 64");
+        var bubbles = FindOne(player, "Bubbles") as CpuParticles2D;
+        Assert(bubbles != null && bubbles.Emitting, "poison not live on the HP-bar anchor");
+        var poisonFront = bubbles.GetParent() as Node2D;
+        Assert(poisonFront != null, "poison Front layer missing");
+        Assert(poisonFront.Position.Y == -64, $"poison Front Y {poisonFront.Position.Y} != -64");
+        gm.PacketManager.Handle(Chp(7, BodyTall));
+        await Frame();
+        Assert(player.Height == 40, $"body {BodyTall} height {player.Height} != 40");
+        var bubbles2 = FindOne(player, "Bubbles") as CpuParticles2D;
+        Assert(ReferenceEquals(bubbles, bubbles2), "poison restarted on the body change");
+        Assert(bubbles2.Emitting, "poison stopped on the body change");
+        Assert(poisonFront.Position.Y == -40, $"poison Front Y {poisonFront.Position.Y} != -40 after the body change");
+        GD.Print("[particles_selftest] OK HP-bar effect moves with height without restarting");
+
+        gm.PacketManager.Handle("APC7,burning,-1");
+        await Frame();
+        var bl = FindAll<Goose2Client.Particles.ParticleLight>(player);
+        Assert(bl.Count == 1, "burning light missing for the presentation check");
+        gm.PacketManager.Handle("AMB1000,1000,0,0,0,60000,0");
+        await Frame();
+        Assert(mm.Ambience.Darkness > 0.5f, $"forced darkness {mm.Ambience.Darkness} <= 0.5");
+        float energyFull = 0f;
+        for (int i = 0; i < 3; i++)
+        {
+            await Frame();
+            energyFull += bl[0].Energy;
+            if (i < 2) await WaitMs(30);
+        }
+        energyFull /= 3f;
+        Assert(energyFull > 0.05f, $"light energy {energyFull} not observable under forced darkness");
+        gm.PacketManager.Handle(Chp(7, BodyTall, invisible: 1));
+        await Frame();
+        var flame = FindOne(player, "Flame") as CpuParticles2D;
+        Assert(flame != null && Mathf.IsEqualApprox(flame.SelfModulate.A, 0.5f),
+            "translucent character emitters alpha != 0.5");
+        float energyHalf = 0f;
+        for (int i = 0; i < 3; i++)
+        {
+            await Frame();
+            energyHalf += bl[0].Energy;
+            if (i < 2) await WaitMs(30);
+        }
+        energyHalf /= 3f;
+        Assert(System.Math.Abs(energyHalf - 0.5f * energyFull) <= 0.25f * energyFull,
+            $"light energy {energyHalf} at alpha 0.5 not ~half of {energyFull}");
+        gm.PacketManager.Handle(Chp(7, BodyTall));
+        await Frame();
+        gm.PacketManager.Handle("APM7,burning");
+        await WaitFor(() => FindAll<Goose2Client.Particles.ParticleLight>(player).Count == 0, 3000, "burning light fade free");
+        GD.Print($"[particles_selftest] OK translucent: emitter alpha 0.5, light energy {energyFull} -> {energyHalf} at forced darkness");
+
+        int charsBefore8 = mm.Characters.Count();
+        int lightsBefore8 = Count<PointLight2D>(tree.Root);
+        gm.PacketManager.Handle(Mkc8);
+        await Frame();
+        var c8 = mm.GetCharacter(8);
+        Assert(c8 != null, "second MKC did not spawn");
+        gm.PacketManager.Handle(Mkc8);
+        await Frame();
+        c8 = mm.GetCharacter(8);
+        Assert(c8 is { } && GodotObject.IsInstanceValid(c8), "duplicate MKC8 dropped the character");
+        Assert(mm.Characters.Count() == charsBefore8 + 1, $"duplicate MKC8 left {mm.Characters.Count()} characters");
+        gm.PacketManager.Handle("APC8,burning,-1");
+        await Frame();
+        var c8Parts = FindAll<CpuParticles2D>(c8);
+        Assert(c8Parts.Count == 2 && c8Parts.TrueForAll(p => p.Emitting), "burning not live on character 8");
+        var c8Light = FindAll<Goose2Client.Particles.ParticleLight>(c8);
+        Assert(c8Light.Count == 1, "burning light missing on character 8");
+        gm.PacketManager.Handle(Chp(8, BodyShort, invisible: 1));
+        await Frame();
+        Assert(!c8.Visible, "non-party invisible character not hidden");
+        Assert(c8Parts.Select(p => p.GetParent()).Distinct().All(l => !((CanvasItem)l).Visible), "hidden character's layers still visible");
+        Assert(!c8Light[0].Visible, "hidden character's light still visible");
+        gm.PacketManager.Handle("ERC8");
+        await Frame();
+        Assert(mm.GetCharacter(8) == null, "ERC did not erase the character");
+        Assert(mm.Characters.Count() == charsBefore8, "character count not back to baseline after ERC");
+        Assert(Count<PointLight2D>(tree.Root) == lightsBefore8, "light count not back to baseline after ERC");
+        gm.PacketManager.Handle("APC8,burning,-1");
+        gm.PacketManager.Handle("APC8,poison,100");
+        await Frame();
+        Assert(Count<PointLight2D>(tree.Root) == lightsBefore8, "late particle packets for an erased character created nodes");
+        GD.Print("[particles_selftest] OK hidden character hides layers and light; duplicate MKC leaves one character; ERC frees everything and later packets no-op");
+
+        int partsJ = Count<CpuParticles2D>(tree.Root);
+        int lightsJ = Count<PointLight2D>(tree.Root);
+        gm.PacketManager.Handle("APC7,nope,100");
+        gm.PacketManager.Handle("APC7,campfire,100");
+        gm.PacketManager.Handle("RPC33,1,campfire,100");
+        gm.PacketManager.Handle("APC999,burning,100");
+        gm.PacketManager.Handle("APC7,burning,-2");
+        await Frame();
+        Assert(Count<CpuParticles2D>(tree.Root) == partsJ && Count<PointLight2D>(tree.Root) == lightsJ
+               && mm.Characters.Count() == 1, "bad inputs changed node counts");
+        GD.Print("[particles_selftest] OK bad inputs (unknown name, wrong target, OOB tile, unknown character, duration -2) create nothing");
+
+        gm.PacketManager.Handle("APC7,aura,-1");
+        await Frame();
+        var sparkles = FindOne(player, "Sparkles") as CpuParticles2D;
+        Assert(sparkles != null && sparkles.Emitting, "aura not live");
+        var auraFront = (CanvasItem)sparkles.GetParent();
+        Assert(auraFront.Visible, "aura Front layer not visible while alive");
+        gm.PacketManager.Handle(Chp(7, BodyTall, respawn: 10));
+        await Frame();
+        Assert(player.IsDead, "CHP respawn token did not kill the character");
+        Assert(!auraFront.Visible, "dead character's effect not hidden");
+        Assert(sparkles.Emitting, "dead presentation must not stop emission");
+        gm.PacketManager.Handle("APC7,burning,250");
+        await Frame();
+        var deadSmoke = FindAll<CpuParticles2D>(behind);
+        Assert(deadSmoke.Count == 1 && deadSmoke[0].Emitting, "burning not added on the dead character");
+        var deadLight = FindAll<Goose2Client.Particles.ParticleLight>(player);
+        Assert(deadLight.Count == 1 && !deadLight[0].Visible, "dead character's burning light visible");
+        await WaitFor(() => !deadSmoke[0].Emitting && !(FindOne(player, "Flame") is CpuParticles2D f && f.Emitting), 1500,
+            "burning expiry while dead");
+        gm.PacketManager.Handle(Chp(7, BodyTall));
+        await Frame();
+        Assert(!player.IsDead, "revive CHP did not clear the dead state");
+        Assert(ReferenceEquals(FindOne(player, "Sparkles"), sparkles) && sparkles.Emitting && auraFront.Visible,
+            "still-active aura did not reappear after revive");
+        Assert(FindAll<Goose2Client.Particles.ParticleLight>(player).Count == 1, "revive built nodes");
+        Assert(FindOne(player, "Flame") is not CpuParticles2D { Emitting: true }, "revive brought back the expired effect");
+        await WaitFor(() => FindOne(player, "Flame") == null && FindAll<Goose2Client.Particles.ParticleLight>(player).Count == 0,
+            3000, "burning fade free after revive");
+        gm.PacketManager.Handle("APM7,aura");
+        await Frame();
+        GD.Print("[particles_selftest] OK a timer runs out while dead and a revive does not bring it back; the still-active aura reappears after revive");
+
+        gm.PacketManager.Handle("RPC1,1,campfire,-1");
+        await Frame();
+        var tupFront = effects.GetNode<Node2D>("TileFront(0,0)");
+        var tupBehind = effects.GetNode<Node2D>("TileBehind(0,0)");
+        var tupCamp = FindAll<CpuParticles2D>(tupFront);
+        tupCamp.AddRange(FindAll<CpuParticles2D>(tupBehind));
+        Assert(tupCamp.Count == 3 && tupCamp.TrueForAll(p => p.Emitting), "TUP campfire not live");
+        var bottom = MapCoords.TileBottomCenter(0, 0);
+        Assert(tupFront.Position == bottom, $"TileFront(0,0) at {tupFront.Position} != {bottom}");
+        Assert(tupBehind.Position == bottom - new Vector2(0, 1), $"TileBehind(0,0) at {tupBehind.Position} != {bottom - new Vector2(0, 1)}");
+        gm.PacketManager.Handle("TUP1,1,0,0,0,0,0,0,0,0,0,0,0");
+        await Frame();
+        var tupAfter = FindAll<CpuParticles2D>(tupFront);
+        tupAfter.AddRange(FindAll<CpuParticles2D>(tupBehind));
+        Assert(tupAfter.Count == 3 && tupCamp.TrueForAll(p => tupAfter.Contains(p)) && tupAfter.TrueForAll(p => p.Emitting),
+            "TUP rebuilt the tile effect");
+        Assert(tupFront.Position == bottom && tupBehind.Position == bottom - new Vector2(0, 1),
+            "TUP moved the tile containers");
+        gm.PacketManager.Handle("RPM1,1,campfire");
+        GD.Print("[particles_selftest] OK tile effect survives TUP and sorts around the standing occupant");
+
+        // ~256 px cull margin around the viewport (ParticleDirector), so stay a buffer inside it.
+        int cullX = (int)System.Math.Clamp((mapScene.Size.X / 2f + 256f - 96f) / 32f, 1f, 30f);
+        gm.PacketManager.Handle($"RPC{cullX + 1},1,campfire,-1");
+        await Frame();
+        var cullFront = effects.GetNode<Node2D>($"TileFront({cullX},0)");
+        var cullBehind = effects.GetNode<Node2D>($"TileBehind({cullX},0)");
+        var cullCamp = FindAll<CpuParticles2D>(cullFront);
+        cullCamp.AddRange(FindAll<CpuParticles2D>(cullBehind));
+        var cullLayers = cullCamp.Select(p => (CanvasItem)p.GetParent()).Distinct().ToList();
+        Assert(cullLayers.All(l => l.Visible), "far campfire not visible from (0,0)");
+        player.TeleportTo(31, 31);
+        await Frame();
+        Assert(cullLayers.All(l => !l.Visible), "off-screen campfire not culled");
+        // (x,y,name) is the dedupe key, so the timed copy gets its own tile — also off-screen.
+        int CullCount(Node2D tf, Node2D tb) => FindAll<CpuParticles2D>(cullFront).Count + FindAll<CpuParticles2D>(cullBehind).Count
+                                           + FindAll<CpuParticles2D>(tf).Count + FindAll<CpuParticles2D>(tb).Count;
+        gm.PacketManager.Handle($"RPC{cullX + 1},2,campfire,300");
+        await Frame();
+        var timedFront = effects.GetNode<Node2D>($"TileFront({cullX},1)");
+        var timedBehind = effects.GetNode<Node2D>($"TileBehind({cullX},1)");
+        Assert(CullCount(timedFront, timedBehind) == 6, $"cull-tile emitter count {CullCount(timedFront, timedBehind)} != 6");
+        await WaitMs(400);
+        Assert(CullCount(timedFront, timedBehind) == 6, "off-screen timed campfire freed too early");
+        var timedAll = FindAll<CpuParticles2D>(timedFront);
+        timedAll.AddRange(FindAll<CpuParticles2D>(timedBehind));
+        Assert(timedAll.TrueForAll(p => GodotObject.IsInstanceValid(p) && !p.Emitting),
+            "off-screen timed campfire kept emitting past its lifetime");
+        await WaitFor(() => CullCount(timedFront, timedBehind) == 3, 3000, "off-screen timed campfire free");
+        var cullRemain = FindAll<CpuParticles2D>(cullFront);
+        cullRemain.AddRange(FindAll<CpuParticles2D>(cullBehind));
+        Assert(cullRemain.Count == 3 && cullRemain.TrueForAll(p => p.Emitting), "persistent cull campfire disturbed");
+        player.TeleportTo(0, 0);
+        await Frame();
+        Assert(cullLayers.All(l => l.Visible), "campfire not restored when back on-screen");
+        gm.PacketManager.Handle($"RPM{cullX + 1},1,campfire");
+        GD.Print($"[particles_selftest] OK off-screen effects hide, come back, and still expire (tile {cullX},0)");
+
+        await WaitFor(() => tree.GetNodesInGroup(Goose2Client.Particles.ParticleLight.Group).Count == 0, 4000,
+            "all campfire lights freed before the budget check");
+        var cluster = new System.Collections.Generic.List<(int, int)>();
+        for (int y = 0; y < 5 && cluster.Count < 40; y++)
+            for (int x = 0; x < 10 && cluster.Count < 40; x++)
+                if ((x, y) != (0, 0))
+                    cluster.Add((x, y));
+        Assert(cluster.Count == 40, "cluster layout did not yield 40 tiles");
+        foreach (var (x, y) in cluster)
+            gm.PacketManager.Handle($"RPC{x + 1},{y + 1},campfire,-1");
+        await Frame();
+        var budgetLights = FindAll<Goose2Client.Particles.ParticleLight>(mapScene);
+        Assert(budgetLights.Count == 40, $"campfire light count {budgetLights.Count} != 40");
+        int enabled = budgetLights.Count(l => l.Enabled);
+        int disabled = budgetLights.Count(l => !l.Enabled);
+        Assert(enabled == 32 && disabled == 8,
+            $"light budget: {enabled} enabled (want 32), {disabled} disabled (want 8)");
+        foreach (var (x, y) in cluster)
+            gm.PacketManager.Handle($"RPM{x + 1},{y + 1},campfire");
+        GD.Print("[particles_selftest] OK only 32 lights are enabled with 40 campfires");
 
         mapScene.QueueFree();
         await Frame();
@@ -164,7 +529,7 @@ internal static class ParticlesSelfTest
         Assert(FindOne(tree.Root, "TileParticleGround") == null, "TileParticleGround survived map exit");
         GD.Print("[particles_selftest] OK map exit: cache empty, counts at baseline, no TileParticleGround");
 
-        // Let the attachments' deferred-free timers (armed at the 1.5 s particle lifetime) fire
+        // Let the attachments' deferred-free timers (armed at the 2 s smoke lifetime) fire
         // into the dead tree; reaching the PASS print is the assertion.
         var waitStart = Time.GetTicksMsec();
         while (Time.GetTicksMsec() - waitStart < 3000)

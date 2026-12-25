@@ -11,13 +11,14 @@ fi
 
 # Generated assets that exist only in the main checkout. SpriteCache throws without the
 # manifest (aborting GameManager._Ready before the self-test dispatch) and Character._Ready
-# throws without the heights file.
+# throws without the heights file. A missing or empty heights file gets the two fixture body
+# heights the self-test asserts on (see ParticlesSelfTest); a real file is left alone.
 mkdir -p Assets/Sprites Assets/Resources
 if [ ! -f Assets/Sprites/manifest.json ]; then
     printf '{"sheets": {}}' > Assets/Sprites/manifest.json
 fi
-if [ ! -f Assets/Resources/AnimationHeights.txt ]; then
-    : > Assets/Resources/AnimationHeights.txt
+if [ ! -s Assets/Resources/AnimationHeights.txt ]; then
+    printf 'Body-50-idle-down,64\nBody-51-idle-down,40\n' > Assets/Resources/AnimationHeights.txt
 fi
 
 GODOT_BIN="${GODOT_BIN:-$(command -v godot-mono || command -v godot)}"
