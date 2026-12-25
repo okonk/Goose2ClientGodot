@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 namespace Goose2Client.Particles
@@ -23,14 +24,23 @@ namespace Goose2Client.Particles
         public override void _Process(double delta)
         {
             // Must run after MapManager moves the camera this frame (priority 50), or the cull
-            // rect lags the player by one frame. GetViewportRect is in canvas coordinates and the
-            // canvas transform maps world to canvas, so invert it to get the world-space rect;
-            // MapManager's ForceUpdateScroll makes the transform fresh for this frame.
+            // rect and the light budget lag the player by one frame. GetViewportRect is in canvas
+            // coordinates and the canvas transform maps world to canvas, so invert it to get the
+            // world-space rect; MapManager's ForceUpdateScroll makes the transform fresh for this frame.
             var visible = _camera.GetCanvasTransform().AffineInverse() * _camera.GetViewportRect();
             visible = visible.Grow(CullMargin);
             _tiles.Cull(visible);
             foreach (var c in _mapManager.Characters)
                 c.CullParticles(visible);
+
+            var lights = GetTree().GetNodesInGroup(ParticleLight.Group)
+                .OfType<ParticleLight>()
+                .Where(light => GodotObject.IsInstanceValid(light) && light.Visible)
+                .ToList();
+            var positions = lights.Select(light => light.GlobalPosition).ToList();
+            var chosen = ParticleLightBudget.Nearest(positions, _camera.GlobalPosition);
+            for (var i = 0; i < lights.Count; i++)
+                lights[i].Enabled = chosen.Contains(i);
         }
     }
 }

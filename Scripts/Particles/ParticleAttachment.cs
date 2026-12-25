@@ -44,7 +44,9 @@ namespace Goose2Client.Particles
             var frontLayer = effect.GetNodeOrNull<CanvasItem>("Front");
             var light = effect.GetNodeOrNull<CanvasItem>("Light");
             var pointLight = light as PointLight2D;
-            var lightEnergy = pointLight != null ? pointLight.Energy : 0.0f;
+            // ParticleLight computes its own energy every frame from its exports, so its
+            // scene-time energy is not the base for presentation scaling.
+            var lightEnergy = pointLight is not ParticleLight ? pointLight?.Energy ?? 0.0f : 0.0f;
 
             var particles = new List<CpuParticles2D>();
             foreach (var layer in new[] { groundLayer, behindLayer, frontLayer, light })
@@ -84,7 +86,12 @@ namespace Goose2Client.Particles
                 if (GodotObject.IsInstanceValid(p))
                     p.SelfModulate = new Color(1f, 1f, 1f, alpha);
             if (GodotObject.IsInstanceValid(_light))
-                _light.Energy = _lightEnergy * alpha;
+            {
+                if (_light is ParticleLight particleLight)
+                    particleLight.SetPresentation(alpha);
+                else
+                    _light.Energy = _lightEnergy * alpha;
+            }
         }
 
         public void SetCulled(bool culled)
@@ -107,6 +114,8 @@ namespace Goose2Client.Particles
                     p.Emitting = false;
 
             var delay = Delay();
+            if (_light is ParticleLight { } particleLight && GodotObject.IsInstanceValid(particleLight))
+                particleLight.StartFade(delay);
             var layer = FirstLiveLayer();
             if (delay <= 0.0 || layer == null || layer.GetTree() == null)
             {
