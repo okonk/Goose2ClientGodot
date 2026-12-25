@@ -33,9 +33,12 @@ namespace Goose2Client.Particles
             foreach (var c in _mapManager.Characters)
                 c.CullParticles(visible);
 
+            // Scoped to this viewport: during a map transition two map sub-views are in the
+            // tree at once and each director must budget only its own map's lights.
             var lights = GetTree().GetNodesInGroup(ParticleLight.Group)
                 .OfType<ParticleLight>()
-                .Where(light => GodotObject.IsInstanceValid(light) && light.Visible)
+                .Where(light => GodotObject.IsInstanceValid(light) && light.Visible
+                    && light.GetViewport() == _camera.GetViewport())
                 .ToList();
             var positions = lights.Select(light => light.GlobalPosition).ToList();
             var chosen = ParticleLightBudget.Nearest(positions, _camera.GlobalPosition);

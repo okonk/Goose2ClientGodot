@@ -61,7 +61,17 @@ namespace Goose2Client.Particles
                 _fade = (float)(_fadeRemaining / _fadeTotal);
             }
 
-            var darkness = GameManager.Instance?.CurrentMapManager?.Ambience?.Darkness ?? 0f;
+            // Owns its ambience via the map root, not GameManager.CurrentMapManager: during a
+            // map transition two maps coexist and CurrentMapManager names only one of them.
+            float darkness = 0f;
+            for (var a = GetParent(); a != null; a = a.GetParent())
+            {
+                if (a is MapManager { Ambience: { } ambience })
+                {
+                    darkness = ambience.Darkness;
+                    break;
+                }
+            }
             // Modulate does not dim a Light2D, so the presentation alpha and the release fade
             // are multiplied into the energy explicitly.
             Energy = Intensity * darkness * (float)MapEditor.Core.MapLightMath.FlickerFactor(Flicker, _time, _seed) * _alpha * _fade;

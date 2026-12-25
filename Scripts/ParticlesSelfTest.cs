@@ -514,6 +514,41 @@ internal static class ParticlesSelfTest
             gm.PacketManager.Handle($"RPM{x + 1},{y + 1},campfire");
         GD.Print("[particles_selftest] OK only 32 lights are enabled with 40 campfires");
 
+        // Map-transition overlap: a second map instance coexists with the first, so both
+        // directors run in the same frames and must each budget only their own map's lights.
+        await WaitFor(() => tree.GetNodesInGroup(Goose2Client.Particles.ParticleLight.Group).Count == 0, 4000,
+            "budget campfires freed before the overlap check");
+        var secondMap = GD.Load<PackedScene>("res://Scenes/Map.tscn").Instantiate<SubViewport>();
+        tree.Root.AddChild(secondMap);
+        await Frame();
+        var secondMm = secondMap.GetNode<MapManager>("World");
+        Assert(secondMm != null, "second map has no MapManager");
+        foreach (var (x, y) in cluster)
+            gm.PacketManager.Handle($"RPC{x + 1},{y + 1},campfire,-1");
+        await Frame();
+        var firstLights = FindAll<Goose2Client.Particles.ParticleLight>(mapScene);
+        var secondLights = FindAll<Goose2Client.Particles.ParticleLight>(secondMap);
+        Assert(firstLights.Count == 40 && secondLights.Count == 40,
+            $"overlap light counts {firstLights.Count}/{secondLights.Count} != 40/40");
+        int firstEnabled = firstLights.Count(l => l.Enabled);
+        int secondEnabled = secondLights.Count(l => l.Enabled);
+        Assert(firstEnabled == 32 && secondEnabled == 32,
+            $"overlap budget: first {firstEnabled}, second {secondEnabled} enabled (want 32/32 each)");
+        secondMap.QueueFree();
+        await Frame();
+        await Frame();
+        Assert(!GodotObject.IsInstanceValid(secondMap), "second map still valid after free");
+        var firstAfter = FindAll<Goose2Client.Particles.ParticleLight>(mapScene);
+        Assert(firstAfter.Count == 40, $"first map lost campfires when the second map freed ({firstAfter.Count} != 40)");
+        var groupAfter = tree.GetNodesInGroup(Goose2Client.Particles.ParticleLight.Group);
+        Assert(groupAfter.Count == 40 && groupAfter.All(firstAfter.Contains),
+            "second map lights survived its free");
+        foreach (var (x, y) in cluster)
+            gm.PacketManager.Handle($"RPM{x + 1},{y + 1},campfire");
+        await WaitFor(() => tree.GetNodesInGroup(Goose2Client.Particles.ParticleLight.Group).Count == 0, 4000,
+            "overlap campfires freed before the map-free check");
+        GD.Print("[particles_selftest] OK overlapping maps each budget only their own 40 campfires");
+
         mapScene.QueueFree();
         await Frame();
         await Frame();
