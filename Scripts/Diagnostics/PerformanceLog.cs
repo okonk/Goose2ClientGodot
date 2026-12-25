@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Godot;
@@ -115,7 +117,28 @@ public partial class PerformanceLog : Node
             gpu += RenderingServer.ViewportGetMeasuredRenderTimeGpu(_measuredWorld);
         }
         return string.Create(CultureInfo.InvariantCulture,
-            $"process_max_ms={Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000d:F1} render_cpu_ms={cpu:F1} render_gpu_ms={gpu:F1} draws={Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):F0} nodes={Performance.GetMonitor(Performance.Monitor.ObjectNodeCount):F0} vram_mb={Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576d:F0} managed_mb={GC.GetTotalMemory(false) / 1048576d:F0} gc={GC.CollectionCount(0)}/{GC.CollectionCount(1)}/{GC.CollectionCount(2)}");
+            $"cpu_probe_us={CpuProbe():F0} process_max_ms={Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000d:F1} render_cpu_ms={cpu:F1} render_gpu_ms={gpu:F1} draws={Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):F0} nodes={Performance.GetMonitor(Performance.Monitor.ObjectNodeCount):F0} vram_mb={Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576d:F0} managed_mb={GC.GetTotalMemory(false) / 1048576d:F0} gc={GC.CollectionCount(0)}/{GC.CollectionCount(1)}/{GC.CollectionCount(2)}");
+    }
+
+    // Fixed integer work: a jump in this number means the CPU itself is throttled, not that the client got slower.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization | MethodImplOptions.NoInlining)]
+    private static double CpuProbe()
+    {
+        double best = double.MaxValue;
+        for (int run = 0; run < 3; run++)
+        {
+            long start = Stopwatch.GetTimestamp();
+            uint x = 2463534242u;
+            for (int i = 0; i < 50_000; i++)
+            {
+                x ^= x << 13;
+                x ^= x >> 17;
+                x ^= x << 5;
+            }
+            double us = Stopwatch.GetElapsedTime(start).TotalMicroseconds;
+            if (x != 0) best = Math.Min(best, us);
+        }
+        return best;
     }
 
     private string Context()
