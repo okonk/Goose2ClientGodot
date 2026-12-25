@@ -52,9 +52,9 @@ namespace Goose2Client.Particles
             if (effect == null) return;
 
             var (front, behind) = ContainersFor(x, y);
-            // Scene ready time is wrong: effects arrive a round trip after the map load, so the
-            // DSM packet — not _Ready — starts the already-running window.
-            bool alreadyRunning = _dsmSeen && now - _dsmMsec < 500;
+            // Pre-DSM effects are initial-map state already running server-side; post-DSM ones
+            // arrive a round trip after the map, so only 500 ms after a DSM still counts.
+            bool alreadyRunning = !_dsmSeen || now - _dsmMsec < 500;
             var attachment = ParticleAttachment.Attach(effect, _ground, behind, front, alreadyRunning);
             if (attachment.Behind is { } behindLayer)
                 behindLayer.Position += new Vector2(0, 1);
