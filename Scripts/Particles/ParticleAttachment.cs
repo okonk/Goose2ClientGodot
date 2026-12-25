@@ -12,12 +12,14 @@ namespace Goose2Client.Particles
         private readonly CanvasItem? _behind;
         private readonly CanvasItem? _front;
         private readonly ParticleAnchor _anchor;
+        private readonly PointLight2D? _light;
+        private readonly float _lightEnergy;
         private bool _released;
         private bool _freed;
         private bool _visible = true;
         private bool _culled;
 
-        private ParticleAttachment(ParticleAnchor anchor, List<CanvasItem> layers, List<CpuParticles2D> particles, CanvasItem? ground, CanvasItem? behind, CanvasItem? front)
+        private ParticleAttachment(ParticleAnchor anchor, List<CanvasItem> layers, List<CpuParticles2D> particles, CanvasItem? ground, CanvasItem? behind, CanvasItem? front, PointLight2D? light, float lightEnergy)
         {
             _anchor = anchor;
             _layers = layers;
@@ -25,6 +27,8 @@ namespace Goose2Client.Particles
             _ground = ground;
             _behind = behind;
             _front = front;
+            _light = light;
+            _lightEnergy = lightEnergy;
         }
 
         public Node2D? Ground => _ground as Node2D;
@@ -39,6 +43,8 @@ namespace Goose2Client.Particles
             var behindLayer = effect.GetNodeOrNull<CanvasItem>("Behind");
             var frontLayer = effect.GetNodeOrNull<CanvasItem>("Front");
             var light = effect.GetNodeOrNull<CanvasItem>("Light");
+            var pointLight = light as PointLight2D;
+            var lightEnergy = pointLight != null ? pointLight.Energy : 0.0f;
 
             var particles = new List<CpuParticles2D>();
             foreach (var layer in new[] { groundLayer, behindLayer, frontLayer, light })
@@ -55,7 +61,7 @@ namespace Goose2Client.Particles
 
             var anchor = effect.Anchor;
             effect.Free();
-            return new ParticleAttachment(anchor, layers, particles, groundLayer, behindLayer, frontLayer);
+            return new ParticleAttachment(anchor, layers, particles, groundLayer, behindLayer, frontLayer, pointLight, lightEnergy);
         }
 
         public void SetAnchorHeight(float height)
@@ -77,6 +83,8 @@ namespace Goose2Client.Particles
             foreach (var p in _particles)
                 if (GodotObject.IsInstanceValid(p))
                     p.SelfModulate = new Color(1f, 1f, 1f, alpha);
+            if (GodotObject.IsInstanceValid(_light))
+                _light.Energy = _lightEnergy * alpha;
         }
 
         public void SetCulled(bool culled)
