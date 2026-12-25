@@ -145,9 +145,9 @@ internal static class ParticlesSelfTest
         gm.PacketManager.Handle(Mkc7);
         gm.PacketManager.Handle("SUC7");
         await Frame();
-        var player = mm.GetCharacter(7);
+        var player = mm!.GetCharacter(7);
         Assert(player != null, "MKC did not spawn the local player");
-        Assert(player.X == 0 && player.Y == 0, $"local player at ({player.X},{player.Y}) != (0,0)");
+        Assert(player!.X == 0 && player.Y == 0, $"local player at ({player.X},{player.Y}) != (0,0)");
         Assert(mm.MyLoginId == 7, $"MyLoginId {mm.MyLoginId} != 7");
         Assert(Count<PointLight2D>(tree.Root) == lightBaseline + 1, "local player light missing after SUC");
 
@@ -156,12 +156,12 @@ internal static class ParticlesSelfTest
         gm.PacketManager.Handle(Mkc7);
         await Frame();
         player = mm.GetCharacter(7);
-        Assert(player is { } && GodotObject.IsInstanceValid(player), "duplicate MKC dropped the character");
+        Assert(player is { } && GodotObject.IsInstanceValid(player!), "duplicate MKC dropped the character");
         Assert(mm.Characters.Count() == charsAfterSpawn, $"duplicate MKC left {mm.Characters.Count()} characters (want {charsAfterSpawn})");
         Assert(Count<PointLight2D>(tree.Root) == lightsAfterSpawn, "duplicate MKC changed the light count");
         GD.Print("[particles_selftest] OK local player established; duplicate MKC leaves one character");
 
-        var ground = player.GetNode<Node2D>("ParticleGround");
+        var ground = player!.GetNode<Node2D>("ParticleGround");
         Assert(ground.ZIndex == 13 && !ground.ZAsRelative, "character ParticleGround is not absolute z 13");
         var tileGround = FindOne(mapScene, "TileParticleGround");
         Assert(tileGround is Node2D tg && tg.ZIndex == 13 && !tg.ZAsRelative, "shared TileParticleGround is not absolute z 13");
@@ -198,7 +198,7 @@ internal static class ParticlesSelfTest
             Assert(Goose2Client.Particles.ParticleName.IsValid(name), $"scene name '{name}' is invalid");
             var packed = GD.Load<PackedScene>($"res://Effects/Particles/{name}.tscn");
             Assert(packed != null, $"scene {name}.tscn did not load");
-            var root = packed.Instantiate();
+            var root = packed!.Instantiate();
             if (root is not Goose2Client.Particles.ParticleEffect effect)
             {
                 root.Free();
@@ -258,7 +258,6 @@ internal static class ParticlesSelfTest
         Assert(burnLights[0].GetParent() == front, "burning light not moved into the Front layer at attach");
         GD.Print("[particles_selftest] OK early-arrival burning starts pre-warmed; light attached to the Front layer");
 
-        // Short add then long add: the node survives and the deadline resets to the long value.
         gm.PacketManager.Handle("APC7,burning,900");
         await Frame();
         var burnAgain = new System.Collections.Generic.List<CpuParticles2D>();
@@ -271,7 +270,6 @@ internal static class ParticlesSelfTest
         GD.Print("[particles_selftest] OK repeated add keeps the node and resets the timer");
 
         await WaitFor(() => burn.TrueForAll(p => GodotObject.IsInstanceValid(p) && !p.Emitting), 1500, "burning expiry");
-        // Re-add while the first copy is still fading: a second copy is built, the first keeps fading.
         gm.PacketManager.Handle("APC7,burning,-1");
         await Frame();
         var all = new System.Collections.Generic.List<CpuParticles2D>();
@@ -310,15 +308,15 @@ internal static class ParticlesSelfTest
         Assert(player.Height == 64, $"body {BodyShort} height {player.Height} != 64");
         var bubbles = FindOne(player, "Bubbles") as CpuParticles2D;
         Assert(bubbles != null && bubbles.Emitting, "poison not live on the HP-bar anchor");
-        var poisonFront = bubbles.GetParent() as Node2D;
+        var poisonFront = bubbles!.GetParent() as Node2D;
         Assert(poisonFront != null, "poison Front layer missing");
-        Assert(poisonFront.Position.Y == -64, $"poison Front Y {poisonFront.Position.Y} != -64");
+        Assert(poisonFront!.Position.Y == -64, $"poison Front Y {poisonFront.Position.Y} != -64");
         gm.PacketManager.Handle(Chp(7, BodyTall));
         await Frame();
         Assert(player.Height == 40, $"body {BodyTall} height {player.Height} != 40");
         var bubbles2 = FindOne(player, "Bubbles") as CpuParticles2D;
         Assert(ReferenceEquals(bubbles, bubbles2), "poison restarted on the body change");
-        Assert(bubbles2.Emitting, "poison stopped on the body change");
+        Assert(bubbles2!.Emitting, "poison stopped on the body change");
         Assert(poisonFront.Position.Y == -40, $"poison Front Y {poisonFront.Position.Y} != -40 after the body change");
         GD.Print("[particles_selftest] OK HP-bar effect moves with height without restarting");
 
@@ -372,13 +370,13 @@ internal static class ParticlesSelfTest
         Assert(mm.Characters.Count() == charsBefore8 + 1, $"duplicate MKC8 left {mm.Characters.Count()} characters");
         gm.PacketManager.Handle("APC8,burning,-1");
         await Frame();
-        var c8Parts = FindAll<CpuParticles2D>(c8);
+        var c8Parts = FindAll<CpuParticles2D>(c8!);
         Assert(c8Parts.Count == 2 && c8Parts.TrueForAll(p => p.Emitting), "burning not live on character 8");
-        var c8Light = FindAll<Goose2Client.Particles.ParticleLight>(c8);
+        var c8Light = FindAll<Goose2Client.Particles.ParticleLight>(c8!);
         Assert(c8Light.Count == 1, "burning light missing on character 8");
         gm.PacketManager.Handle(Chp(8, BodyShort, invisible: 1));
         await Frame();
-        Assert(!c8.Visible, "non-party invisible character not hidden");
+        Assert(!c8!.Visible, "non-party invisible character not hidden");
         Assert(c8Parts.Select(p => p.GetParent()).Distinct().All(l => !((CanvasItem)l).Visible), "hidden character's layers still visible");
         Assert(!c8Light[0].Visible, "hidden character's light still visible");
         gm.PacketManager.Handle("ERC8");
@@ -408,7 +406,7 @@ internal static class ParticlesSelfTest
         await Frame();
         var sparkles = FindOne(player, "Sparkles") as CpuParticles2D;
         Assert(sparkles != null && sparkles.Emitting, "aura not live");
-        var auraFront = (CanvasItem)sparkles.GetParent();
+        var auraFront = (CanvasItem)sparkles!.GetParent();
         Assert(auraFront.Visible, "aura Front layer not visible while alive");
         gm.PacketManager.Handle(Chp(7, BodyTall, respawn: 10));
         await Frame();
@@ -465,6 +463,7 @@ internal static class ParticlesSelfTest
         var cullBehind = effects.GetNode<Node2D>($"TileBehind({cullX},0)");
         var cullCamp = FindAll<CpuParticles2D>(cullFront);
         cullCamp.AddRange(FindAll<CpuParticles2D>(cullBehind));
+        Assert(cullCamp.Count == 3, "cull campfire emitters missing");
         var cullLayers = cullCamp.Select(p => (CanvasItem)p.GetParent()).Distinct().ToList();
         Assert(cullLayers.All(l => l.Visible), "far campfire not visible from (0,0)");
         player.TeleportTo(31, 31);
