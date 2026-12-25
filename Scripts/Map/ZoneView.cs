@@ -20,6 +20,7 @@ namespace Goose2Client.Map
         private bool _usable = true;
         private float _time;
         private CpuParticles2D? _particles;
+        private readonly TriangleBatch _batch = new();
 
         public void Setup(int seed, IReadOnlyCollection<(int X, int Y)> tiles, ZoneLook look)
         {
@@ -103,6 +104,7 @@ namespace Goose2Client.Map
                 DrawCorners(style, e, new Vector2(e.X * ts, e.Y * ts));
 
             if (style.WallHeight > 0f) DrawWalls(style);
+            _batch.Flush(this);
         }
 
         private void DrawSigil(ZoneStyle style, float pulse)
@@ -111,6 +113,7 @@ namespace Goose2Client.Map
             var (centre, radius) = ZoneSigils.Placement(_tiles);
             if (radius <= 0f) return;
             var color = Tint(style.Edge with { A = 0.35f }, 0.75f + 0.25f * pulse);
+            _batch.Flush(this);
             ZoneSigils.Draw(this, style.Sigil, centre, radius, _time * style.SigilSpin, color);
         }
 
@@ -151,7 +154,7 @@ namespace Goose2Client.Map
                     Band(a, b, inward * style.Glow, glow, glow with { A = 0f });
                 if (style.Sunken <= 0f) continue;
                 if (run.Side == ZoneSides.Down)
-                    DrawLine(a, b, lip, 1f);
+                    _batch.Line(a, b, lip, 1f);
                 else
                 {
                     float depth = run.Side == ZoneSides.Up ? style.Sunken : style.Sunken * 0.4f;
@@ -171,7 +174,7 @@ namespace Goose2Client.Map
                 var (a, b, inward) = Baseline(run, Inset(style));
                 if (style.EdgeKind != ZoneEdgeKind.Rough)
                 {
-                    DrawLine(a, b, color, width);
+                    _batch.Line(a, b, color, width);
                     continue;
                 }
 
@@ -180,7 +183,7 @@ namespace Goose2Client.Map
                 {
                     if (RunNoise(run, i) < 0.2f) continue;
                     var jitter = inward * (RunNoise(run, 100 + i) - 0.5f) * 2f;
-                    DrawLine(a.Lerp(b, i / (float)pieces) + jitter, a.Lerp(b, (i + 0.8f) / pieces) + jitter, color, width);
+                    _batch.Line(a.Lerp(b, i / (float)pieces) + jitter, a.Lerp(b, (i + 0.8f) / pieces) + jitter, color, width);
                 }
             }
         }
@@ -266,7 +269,7 @@ namespace Goose2Client.Map
             Quad(a, b, b + offset, a + offset, near, near, far, far);
 
         private void Quad(Vector2 p0, Vector2 p1, Vector2 p2, Vector2 p3, Color c0, Color c1, Color c2, Color c3) =>
-            DrawPolygon(new[] { p0, p1, p2, p3 }, new[] { c0, c1, c2, c3 });
+            _batch.Quad(p0, p1, p2, p3, c0, c1, c2, c3);
 
         private void DrawPattern(ZoneStyle style, ZoneTileEdges e, Vector2 origin, float pulse)
         {
@@ -279,8 +282,8 @@ namespace Goose2Client.Map
                     var a = origin + new Vector2(N(e, c, 0), N(e, c, 1)) * ts;
                     var b = a + new Vector2(N(e, c, 2) - 0.5f, N(e, c, 3) - 0.5f) * ts * 0.5f;
                     var d = b + new Vector2(N(e, c, 4) - 0.5f, N(e, c, 5) - 0.5f) * ts * 0.4f;
-                    DrawLine(a, b, color, 1f);
-                    DrawLine(b, d, color, 1f);
+                    _batch.Line(a, b, color, 1f);
+                    _batch.Line(b, d, color, 1f);
                 }
             }
             else if (style.FloorPattern == ZoneFloorPattern.Haze)
@@ -289,7 +292,7 @@ namespace Goose2Client.Map
                 {
                     var drift = new Vector2(Mathf.Sin(_time * 0.5f + N(e, c, 0) * Mathf.Tau), Mathf.Cos(_time * 0.4f + N(e, c, 1) * Mathf.Tau)) * 3f;
                     var centre = origin + new Vector2(N(e, c, 2), N(e, c, 3)) * ts + drift;
-                    DrawCircle(centre, 10f + 6f * N(e, c, 4), Tint(style.Floor with { A = style.Floor.A * 0.6f }, pulse));
+                    _batch.Circle(centre, 10f + 6f * N(e, c, 4), Tint(style.Floor with { A = style.Floor.A * 0.6f }, pulse));
                 }
             }
         }
@@ -307,15 +310,15 @@ namespace Goose2Client.Map
             foreach (var corner in e.OuterCorners)
             {
                 var (p, dx, dy) = Corner(corner, origin, ts, inset);
-                DrawLine(p, p + new Vector2(dx * len, 0), color, width);
-                DrawLine(p, p + new Vector2(0, dy * len), color, width);
+                _batch.Line(p, p + new Vector2(dx * len, 0), color, width);
+                _batch.Line(p, p + new Vector2(0, dy * len), color, width);
             }
 
             foreach (var corner in e.InnerCorners)
             {
                 var (p, dx, dy) = Corner(corner, origin, ts, -inset);
-                DrawLine(p, p - new Vector2(dx * len / 2f, 0), color, width);
-                DrawLine(p, p - new Vector2(0, dy * len / 2f), color, width);
+                _batch.Line(p, p - new Vector2(dx * len / 2f, 0), color, width);
+                _batch.Line(p, p - new Vector2(0, dy * len / 2f), color, width);
             }
         }
 
