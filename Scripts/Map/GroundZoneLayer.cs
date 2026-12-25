@@ -13,6 +13,8 @@ namespace Goose2Client.Map
         private readonly PreviewNode _preview = new() { Name = "Preview", ZIndex = 1 };
         private readonly ZoneView _styledPreview = new() { Name = "StyledPreview", ZIndex = 1, Visible = false };
 
+        public int ZoneCount => _views.Count;
+
         public Func<int, int, bool> HidesZones { get; set; } = (_, _) => false;
 
         private List<(int X, int Y)> Shown(IEnumerable<(int X, int Y)> tiles) =>

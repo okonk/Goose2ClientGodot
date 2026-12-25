@@ -29,6 +29,7 @@ namespace Goose2Client
 
         private PausablePacketQueue _packetQueue = null!;
         private MainThreadStallMonitor _stallMonitor = null!;
+        private readonly PerformanceLog _performanceLog = new() { Name = "PerformanceLog" };
         private const int MaxNetworkPacketsPerFrame = 64;
         private const ulong NetworkPacketBudgetUsec = 4000;
 
@@ -224,6 +225,8 @@ namespace Goose2Client
             AddChild(WorldTextBridge);
             WorldTextBridge.Attach(WorldViewport);
 
+            AddChild(_performanceLog);
+
             // Persistent UI CanvasLayer — lives in the autoload tree so it survives ChangeSceneToPacked.
             UiLayer = new CanvasLayer();
             UiLayer.Name = "UiLayer";
@@ -286,7 +289,9 @@ namespace Goose2Client
 
         public void HandlePacket(string packet)
         {
-            _stallMonitor.SetActivity($"packet {PacketManager.IdentifyPrefix(packet)}");
+            string prefix = PacketManager.IdentifyPrefix(packet);
+            _stallMonitor.SetActivity($"packet {prefix}");
+            _performanceLog.NotePacket(prefix);
             try
             {
                 _packetQueue.Handle(packet);
