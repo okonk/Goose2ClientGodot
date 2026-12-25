@@ -1,6 +1,7 @@
 using Godot;
 using Goose2Client.Map;
 using Goose2Client.Network.Packets;
+using Goose2Client.Particles;
 using Goose2Client.UI;
 using MapEditor.Core;
 
@@ -29,6 +30,7 @@ public partial class MapManager : Node2D
     private readonly System.Collections.Generic.Dictionary<int, Image> _sheetImages = new();
     private Node2D _characterRoot = null!;
     private Node2D _effects = null!;
+    private TileParticleLayer _tileParticles = null!;
     private Character.Character? _localPlayer;
     private bool _listenersRegistered;
     public AmbienceManager Ambience { get; private set; } = null!;
@@ -86,6 +88,11 @@ public partial class MapManager : Node2D
         if (map == null) { GD.PushError("MapManager: CurrentMap is null"); return; }
         _map = map;
 
+        _tileParticles = new TileParticleLayer(_map, _effects, this);
+        var director = new ParticleDirector { Name = "ParticleDirector" };
+        AddChild(director);
+        director.Setup(_camera, this, _tileParticles);
+
         var layersRoot = GetNode<Node2D>("Layers");
         for (int i = 0; i < 5; i++)
         {
@@ -142,6 +149,9 @@ public partial class MapManager : Node2D
         pm.Listen<SeeInvisiblePacket>(OnSeeInvisible);
         pm.Listen<LightGroupPacket>(OnLightGroup);
         pm.Listen<LightPacket>(OnLight);
+        pm.Listen<TileParticleAddPacket>(OnTileParticleAdd);
+        pm.Listen<TileParticleRemovePacket>(OnTileParticleRemove);
+        pm.Listen<DoneSendingMapPacket>(OnDoneSendingMap);
         _listenersRegistered = true;
 
         GameManager.Instance.CurrentMapManager = this;
@@ -189,6 +199,12 @@ public partial class MapManager : Node2D
         pm.Remove<SeeInvisiblePacket>(OnSeeInvisible);
         pm.Remove<LightGroupPacket>(OnLightGroup);
         pm.Remove<LightPacket>(OnLight);
+        pm.Remove<TileParticleAddPacket>(OnTileParticleAdd);
+        pm.Remove<TileParticleRemovePacket>(OnTileParticleRemove);
+        pm.Remove<DoneSendingMapPacket>(OnDoneSendingMap);
+
+        _tileParticles.Free();
+        ParticleEffectLibrary.Clear();
     }
 
     private void OnLight(object packetObj)
@@ -295,6 +311,20 @@ public partial class MapManager : Node2D
         c.RemoveParticle(p.Name);
     }
 
+    private void OnTileParticleAdd(object packetObj)
+    {
+        var p = (TileParticleAddPacket)packetObj;
+        _tileParticles.AddTile(p.X, p.Y, p.Name, p.RemainingMs);
+    }
+
+    private void OnTileParticleRemove(object packetObj)
+    {
+        var p = (TileParticleRemovePacket)packetObj;
+        _tileParticles.RemoveTile(p.X, p.Y, p.Name);
+    }
+
+    private void OnDoneSendingMap(object packetObj) => _tileParticles.NoteDsm();
+
     private void OnEraseCharacter(object packetObj)
     {
         var p = (EraseCharacterPacket)packetObj;
@@ -369,6 +399,11 @@ public partial class MapManager : Node2D
             // by the step size. Push it now (tools/tests/camera_scroll_order.gd).
             _camera.ForceUpdateScroll();
         }
+
+        // Tile expiry ticks here (owner-level), not inside the effect nodes — culling hides them
+        // and hidden nodes must not pause their timers.
+        if (_tileParticles != null)
+            _tileParticles.Tick();
     }
 
     /// <summary>World-space click. `worldPos` is in map pixels (see WorldViewport.WindowToWorld).</summary>

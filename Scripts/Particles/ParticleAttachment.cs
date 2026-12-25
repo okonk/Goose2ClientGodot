@@ -8,20 +8,30 @@ namespace Goose2Client.Particles
     {
         private readonly List<CanvasItem> _layers;
         private readonly List<CpuParticles2D> _particles;
+        private readonly CanvasItem? _ground;
         private readonly CanvasItem? _behind;
         private readonly CanvasItem? _front;
         private readonly ParticleAnchor _anchor;
         private bool _released;
         private bool _freed;
+        private bool _visible = true;
+        private bool _culled;
 
-        private ParticleAttachment(ParticleAnchor anchor, List<CanvasItem> layers, List<CpuParticles2D> particles, CanvasItem? behind, CanvasItem? front)
+        private ParticleAttachment(ParticleAnchor anchor, List<CanvasItem> layers, List<CpuParticles2D> particles, CanvasItem? ground, CanvasItem? behind, CanvasItem? front)
         {
             _anchor = anchor;
             _layers = layers;
             _particles = particles;
+            _ground = ground;
             _behind = behind;
             _front = front;
         }
+
+        public Node2D? Ground => _ground as Node2D;
+
+        public Node2D? Behind => _behind as Node2D;
+
+        public Node2D? Front => _front as Node2D;
 
         public static ParticleAttachment Attach(ParticleEffect effect, Node2D ground, Node2D behind, Node2D front, bool alreadyRunning)
         {
@@ -45,7 +55,7 @@ namespace Goose2Client.Particles
 
             var anchor = effect.Anchor;
             effect.Free();
-            return new ParticleAttachment(anchor, layers, particles, behindLayer, frontLayer);
+            return new ParticleAttachment(anchor, layers, particles, groundLayer, behindLayer, frontLayer);
         }
 
         public void SetAnchorHeight(float height)
@@ -60,12 +70,23 @@ namespace Goose2Client.Particles
         {
             if (_freed)
                 return;
+            _visible = visible;
             foreach (var layer in _layers)
                 if (GodotObject.IsInstanceValid(layer))
-                    layer.Visible = visible;
+                    layer.Visible = visible && !_culled;
             foreach (var p in _particles)
                 if (GodotObject.IsInstanceValid(p))
                     p.SelfModulate = new Color(1f, 1f, 1f, alpha);
+        }
+
+        public void SetCulled(bool culled)
+        {
+            if (_freed)
+                return;
+            _culled = culled;
+            foreach (var layer in _layers)
+                if (GodotObject.IsInstanceValid(layer))
+                    layer.Visible = _visible && !culled;
         }
 
         public void Release()

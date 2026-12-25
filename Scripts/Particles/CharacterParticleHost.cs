@@ -77,6 +77,13 @@ namespace Goose2Client.Particles
                 a.SetPresentation(visible, alpha);
         }
 
+        public void Cull(Vector2 position, Rect2 visible)
+        {
+            bool inView = visible.HasPoint(position);
+            foreach (var a in _live.Values)
+                a.SetCulled(!inView);
+        }
+
         public void Free()
         {
             foreach (var a in _live.Values)

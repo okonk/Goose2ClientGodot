@@ -194,6 +194,8 @@ namespace Goose2Client.Character
 
         public void RemoveParticle(string name) => _particleHost?.RemoveParticle(name);
 
+        public void CullParticles(Rect2 visible) => _particleHost?.Cull(_exactPosition, visible);
+
         private static void EnsureHeights() =>
             _heights ??= AnimationHeights.Parse(
                 ResourceText.ReadAll("res://Assets/Resources/AnimationHeights.txt"));
