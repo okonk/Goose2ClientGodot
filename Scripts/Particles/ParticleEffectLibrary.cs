@@ -33,6 +33,13 @@ namespace Goose2Client.Particles
                 return null;
             }
 
+            if ((effect.Targets & target) == 0)
+            {
+                effect.Free();
+                LogBad(name, "unsupported target");
+                return null;
+            }
+
             return effect;
         }
 
