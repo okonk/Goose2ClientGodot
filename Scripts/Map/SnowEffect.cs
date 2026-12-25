@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 namespace Goose2Client.Map;
@@ -181,6 +182,13 @@ public partial class SnowEffect : Node2D
     private ColorRect? _haze;
     private Tween? _hazeTween;
 
+    // Simulating a whole lifetime in one frame (GpuParticles2D.Preprocess) stalls weak GPUs, so the
+    // fall is fast-forwarded over many frames. Hidden layers stop simulating, hence the faint alpha.
+    private const float WarmupPerFrame = 0.5f;
+    private const float WarmupAlpha = 0.02f;
+    private const float WarmupFadeSeconds = 1f;
+    private float _warmupLeft;
+
     private GpuParticles2D[] _layers = [];
     private Vector2 _viewSize;
     private bool _emitting;
@@ -213,6 +221,17 @@ public partial class SnowEffect : Node2D
         _viewport = null;
     }
 
+    public override void _Process(double delta)
+    {
+        if (!_emitting || _warmupLeft <= 0f) return;
+        foreach (var layer in _layers)
+            layer.RequestParticlesProcess(WarmupPerFrame);
+        _warmupLeft -= WarmupPerFrame;
+        if (_warmupLeft > 0f) return;
+        foreach (var layer in _layers)
+            layer.CreateTween().TweenProperty(layer, "modulate:a", 1f, WarmupFadeSeconds);
+    }
+
     private void OnViewportSizeChanged() => Setup(_viewport!.GetVisibleRect().Size);
 
     public void Setup(Vector2 viewSize)
@@ -226,8 +245,10 @@ public partial class SnowEffect : Node2D
         {
             _layers[i] = CreateLayer(Style, Style.Layers[i], viewSize);
             _layers[i].Emitting = _emitting;
+            _layers[i].Modulate = new Color(1f, 1f, 1f, WarmupAlpha);
             AddChild(_layers[i]);
         }
+        _warmupLeft = _layers.Max(l => (float)l.Lifetime);
         _haze?.QueueFree();
         _haze = Style.Swirl is { Haze: > 0f } swirl ? CreateHaze(swirl, viewSize) : null;
         if (_haze != null)
@@ -290,7 +311,6 @@ public partial class SnowEffect : Node2D
             Emitting = false,
             Amount = Mathf.Max(1, Mathf.RoundToInt(layer.Amount * viewSize.X * viewSize.Y / BaseArea)),
             Lifetime = lifetime,
-            Preprocess = lifetime,
             LocalCoords = false,
             VisibilityRect = new Rect2(-viewSize.X - drift, -64, viewSize.X * 2 + drift * 2, viewSize.Y + 256),
             Texture = CreateFlakeStrip(layer.Flakes),
