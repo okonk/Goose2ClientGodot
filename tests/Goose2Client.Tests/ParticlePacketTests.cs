@@ -39,9 +39,9 @@ public class ParticlePacketTests
     public void CharacterParticleRemove_ParsesIdAndName()
     {
         var p = (CharacterParticleRemovePacket)new CharacterParticleRemovePacket().Parse(
-            new PacketParser("APM7,heal", "APM"));
+            new PacketParser("RPC7,heal", "RPC"));
 
-        Assert.Equal("APM", p.Prefix);
+        Assert.Equal("RPC", p.Prefix);
         Assert.Equal(7, p.LoginId);
         Assert.Equal("heal", p.Name);
     }
@@ -50,9 +50,9 @@ public class ParticlePacketTests
     public void TileParticleAdd_ParsesTilesZeroBased()
     {
         var p = (TileParticleAddPacket)new TileParticleAddPacket().Parse(
-            new PacketParser("RPC10,10,spark,1500", "RPC"));
+            new PacketParser("APM10,10,spark,1500", "APM"));
 
-        Assert.Equal("RPC", p.Prefix);
+        Assert.Equal("APM", p.Prefix);
         Assert.Equal(9, p.X);
         Assert.Equal(9, p.Y);
         Assert.Equal("spark", p.Name);
@@ -63,7 +63,7 @@ public class ParticlePacketTests
     public void TileParticleAdd_ParsesPersistentDuration()
     {
         var p = (TileParticleAddPacket)new TileParticleAddPacket().Parse(
-            new PacketParser("RPC1,1,fog,-1", "RPC"));
+            new PacketParser("APM1,1,fog,-1", "APM"));
 
         Assert.Equal(0, p.X);
         Assert.Equal(0, p.Y);
@@ -74,7 +74,7 @@ public class ParticlePacketTests
     public void TileParticleAdd_WithoutDuration_Throws()
     {
         Assert.ThrowsAny<Exception>(
-            () => new TileParticleAddPacket().Parse(new PacketParser("RPC10,10,spark", "RPC")));
+            () => new TileParticleAddPacket().Parse(new PacketParser("APM10,10,spark", "APM")));
     }
 
     [Fact]

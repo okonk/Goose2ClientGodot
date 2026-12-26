@@ -1,6 +1,6 @@
 namespace Goose2Client.Network.Packets
 {
-    // Wire format: RPC<x>,<y>,<name>,<remainingMs> — tiles are 1-based on the wire, as with ZADD.
+    // Wire format: APM<x>,<y>,<name>,<remainingMs> — tiles are 1-based on the wire, as with ZADD.
     public class TileParticleAddPacket : PacketHandler
     {
         public int X { get; set; }
@@ -8,7 +8,7 @@ namespace Goose2Client.Network.Packets
         public string Name { get; set; } = "";
         public long RemainingMs { get; set; }
 
-        public override string Prefix { get; } = "RPC";
+        public override string Prefix { get; } = "APM";
 
         public override object Parse(PacketParser p)
         {

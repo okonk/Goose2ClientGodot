@@ -231,7 +231,7 @@ internal static class ParticlesSelfTest
         }
         GD.Print("[particles_selftest] OK scene checklist: names, ParticleEffect root, targets, child names, looping emitters, <=100 particles, <=1 light, HP-bar has no tiles");
 
-        gm.PacketManager.Handle("RPC1,1,campfire,-1");
+        gm.PacketManager.Handle("APM1,1,campfire,-1");
         await Frame();
         var campFront = effects.GetNode<Node2D>("TileFront(0,0)");
         var campBehind = effects.GetNode<Node2D>("TileBehind(0,0)");
@@ -283,7 +283,7 @@ internal static class ParticlesSelfTest
         Assert(FindAll<Goose2Client.Particles.ParticleLight>(player).Count == 2, "re-add did not build a second light");
         GD.Print("[particles_selftest] OK re-add during the fade makes a second copy");
 
-        gm.PacketManager.Handle("APM7,burning");
+        gm.PacketManager.Handle("RPC7,burning");
         await Frame();
         Assert(second.TrueForAll(p => GodotObject.IsInstanceValid(p) && !p.Emitting), "removal did not stop emission");
         await WaitFor(() => all.TrueForAll(p => !GodotObject.IsInstanceValid(p)), 3000, "burning fade frees");
@@ -292,7 +292,7 @@ internal static class ParticlesSelfTest
 
         gm.PacketManager.Handle("DSM");
         await WaitMs(650);
-        gm.PacketManager.Handle("RPC3,1,campfire,300");
+        gm.PacketManager.Handle("APM3,1,campfire,300");
         await Frame();
         var coldFront = effects.GetNode<Node2D>("TileFront(2,0)");
         var coldBehind = effects.GetNode<Node2D>("TileBehind(2,0)");
@@ -366,7 +366,7 @@ internal static class ParticlesSelfTest
             $"light energy {energyHalf} at alpha 0.5 not ~half of {energyFull}");
         gm.PacketManager.Handle(Chp(7, BodyB));
         await Frame();
-        gm.PacketManager.Handle("APM7,burning");
+        gm.PacketManager.Handle("RPC7,burning");
         await WaitFor(() => FindAll<Goose2Client.Particles.ParticleLight>(player).Count == 0, 3000, "burning light fade free");
         GD.Print($"[particles_selftest] OK translucent: emitter alpha 0.5, light energy {energyFull} -> {energyHalf} at forced darkness");
 
@@ -407,7 +407,7 @@ internal static class ParticlesSelfTest
         int lightsJ = Count<PointLight2D>(tree.Root);
         gm.PacketManager.Handle("APC7,nope,100");
         gm.PacketManager.Handle("APC7,campfire,100");
-        gm.PacketManager.Handle("RPC33,1,campfire,100");
+        gm.PacketManager.Handle("APM33,1,campfire,100");
         gm.PacketManager.Handle("APC999,burning,100");
         gm.PacketManager.Handle("APC7,burning,-2");
         await Frame();
@@ -443,11 +443,11 @@ internal static class ParticlesSelfTest
         Assert(FindOne(player, "Flame") is not CpuParticles2D { Emitting: true }, "revive brought back the expired effect");
         await WaitFor(() => FindOne(player, "Flame") == null && FindAll<Goose2Client.Particles.ParticleLight>(player).Count == 0,
             3000, "burning fade free after revive");
-        gm.PacketManager.Handle("APM7,aura");
+        gm.PacketManager.Handle("RPC7,aura");
         await Frame();
         GD.Print("[particles_selftest] OK a timer runs out while dead and a revive does not bring it back; the still-active aura reappears after revive");
 
-        gm.PacketManager.Handle("RPC1,1,campfire,-1");
+        gm.PacketManager.Handle("APM1,1,campfire,-1");
         await Frame();
         var tupFront = effects.GetNode<Node2D>("TileFront(0,0)");
         var tupBehind = effects.GetNode<Node2D>("TileBehind(0,0)");
@@ -470,7 +470,7 @@ internal static class ParticlesSelfTest
 
         // ~256 px cull margin around the viewport (ParticleDirector), so stay a buffer inside it.
         int cullX = (int)System.Math.Clamp((mapScene.Size.X / 2f + 256f - 96f) / 32f, 1f, 30f);
-        gm.PacketManager.Handle($"RPC{cullX + 1},1,campfire,-1");
+        gm.PacketManager.Handle($"APM{cullX + 1},1,campfire,-1");
         await Frame();
         var cullFront = effects.GetNode<Node2D>($"TileFront({cullX},0)");
         var cullBehind = effects.GetNode<Node2D>($"TileBehind({cullX},0)");
@@ -485,7 +485,7 @@ internal static class ParticlesSelfTest
         // (x,y,name) is the dedupe key, so the timed copy gets its own tile — also off-screen.
         int CullCount(Node2D tf, Node2D tb) => FindAll<CpuParticles2D>(cullFront).Count + FindAll<CpuParticles2D>(cullBehind).Count
                                            + FindAll<CpuParticles2D>(tf).Count + FindAll<CpuParticles2D>(tb).Count;
-        gm.PacketManager.Handle($"RPC{cullX + 1},2,campfire,300");
+        gm.PacketManager.Handle($"APM{cullX + 1},2,campfire,300");
         await Frame();
         var timedFront = effects.GetNode<Node2D>($"TileFront({cullX},1)");
         var timedBehind = effects.GetNode<Node2D>($"TileBehind({cullX},1)");
@@ -515,7 +515,7 @@ internal static class ParticlesSelfTest
                     cluster.Add((x, y));
         Assert(cluster.Count == 40, "cluster layout did not yield 40 tiles");
         foreach (var (x, y) in cluster)
-            gm.PacketManager.Handle($"RPC{x + 1},{y + 1},campfire,-1");
+            gm.PacketManager.Handle($"APM{x + 1},{y + 1},campfire,-1");
         await Frame();
         var budgetLights = FindAll<Goose2Client.Particles.ParticleLight>(mapScene);
         Assert(budgetLights.Count == 40, $"campfire light count {budgetLights.Count} != 40");
@@ -537,7 +537,7 @@ internal static class ParticlesSelfTest
         var secondMm = secondMap.GetNode<MapManager>("World");
         Assert(secondMm != null, "second map has no MapManager");
         foreach (var (x, y) in cluster)
-            gm.PacketManager.Handle($"RPC{x + 1},{y + 1},campfire,-1");
+            gm.PacketManager.Handle($"APM{x + 1},{y + 1},campfire,-1");
         await Frame();
         var firstLights = FindAll<Goose2Client.Particles.ParticleLight>(mapScene);
         var secondLights = FindAll<Goose2Client.Particles.ParticleLight>(secondMap);

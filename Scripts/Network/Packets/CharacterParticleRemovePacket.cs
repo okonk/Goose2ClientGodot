@@ -5,7 +5,7 @@ namespace Goose2Client.Network.Packets
         public int LoginId { get; set; }
         public string Name { get; set; } = "";
 
-        public override string Prefix { get; } = "APM";
+        public override string Prefix { get; } = "RPC";
 
         public override object Parse(PacketParser p)
         {
