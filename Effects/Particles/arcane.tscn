@@ -1,0 +1,88 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Particles/ParticleEffect.cs" id="1_effect"]
+
+[sub_resource type="Gradient" id="gradient_dot"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.55, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="texture_wisp"]
+gradient = SubResource("gradient_dot")
+width = 8
+height = 14
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="ramp_wisp"]
+offsets = PackedFloat32Array(0, 0.12, 0.4, 0.72, 1)
+colors = PackedColorArray(0.85, 1, 1, 0, 0.7, 1, 1, 0.95, 0.3, 0.75, 1, 0.9, 0.5, 0.25, 0.95, 0.75, 0.35, 0.05, 0.6, 0)
+
+[sub_resource type="Curve" id="curve_wisp"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 1, 1, Vector2(0.45, 1), 0.0, 0.0, 1, 1, Vector2(1, 0.25), 0.0, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Image" id="image_star"]
+data = {
+"data": PackedByteArray(255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 150, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 255, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 150, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 150, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 255, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 150, 255, 255, 255, 0, 255, 255, 255, 0),
+"format": "RGBA8",
+"height": 5,
+"mipmaps": false,
+"width": 5
+}
+
+[sub_resource type="ImageTexture" id="texture_star"]
+image = SubResource("image_star")
+
+[sub_resource type="Gradient" id="ramp_glint"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.75, 1, 1, 1, 1, 1, 1, 1, 0.8, 0.6, 1, 1)
+
+[sub_resource type="Curve" id="curve_glint"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.25, 1), 0.0, 0.0, 1, 1, Vector2(0.5, 0.45), 0.0, 0.0, 1, 1, Vector2(0.7, 0.9), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 5
+
+[node name="Arcane" type="Node2D"]
+script = ExtResource("1_effect")
+Targets = 1
+Anchor = 1
+
+[node name="Behind" type="Node2D" parent="."]
+
+[node name="Wisps" type="CPUParticles2D" parent="Behind"]
+draw_order = 1
+position = Vector2(0, -4)
+amount = 44
+lifetime = 0.62
+local_coords = false
+texture = SubResource("texture_wisp")
+emission_shape = 3
+emission_rect_extents = Vector2(7, 2)
+direction = Vector2(0, -1)
+spread = 6.0
+gravity = Vector2(0, -14)
+initial_velocity_min = 14
+initial_velocity_max = 30
+scale_amount_min = 0.65
+scale_amount_max = 1.1
+scale_amount_curve = SubResource("curve_wisp")
+color_ramp = SubResource("ramp_wisp")
+
+[node name="Front" type="Node2D" parent="."]
+
+[node name="Glints" type="CPUParticles2D" parent="Front"]
+position = Vector2(0, 2)
+amount = 3
+lifetime = 1.4
+local_coords = true
+texture = SubResource("texture_star")
+emission_shape = 3
+emission_rect_extents = Vector2(12, 8)
+direction = Vector2(0, -1)
+spread = 20.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 2
+initial_velocity_max = 6
+scale_amount_curve = SubResource("curve_glint")
+color_ramp = SubResource("ramp_glint")
