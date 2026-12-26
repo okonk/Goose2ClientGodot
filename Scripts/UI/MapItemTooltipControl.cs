@@ -25,7 +25,7 @@ namespace Goose2Client.UI
             _shown = true;
 
             _nameLabel.SetSegments(ItemNameParts.Segments(stats),
-                stats.StackSize > 1 ? $" ({stats.StackSize})" : "");
+                stats.StackSize > 1 ? $"({stats.StackSize})" : "");
 
             _bindLabel.Visible = stats.Flags.HasFlag(ItemFlags.BindOnPickup);
         }
