@@ -195,6 +195,7 @@ internal static class ParticlesSelfTest
             ("aura", new[] { Goose2Client.Particles.ParticleTargets.Characters, Goose2Client.Particles.ParticleTargets.Tiles }),
             ("campfire", new[] { Goose2Client.Particles.ParticleTargets.Tiles }),
             ("arcane", new[] { Goose2Client.Particles.ParticleTargets.Characters }),
+            ("steam", new[] { Goose2Client.Particles.ParticleTargets.Tiles }),
         })
         {
             Assert(Goose2Client.Particles.ParticleName.IsValid(name), $"scene name '{name}' is invalid");
