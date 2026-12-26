@@ -1,26 +1,46 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Particles/ParticleEffect.cs" id="1_effect"]
 
-[sub_resource type="Gradient" id="gradient_disc"]
-offsets = PackedFloat32Array(0, 0.6, 1)
-colors = PackedColorArray(0.55, 0.85, 1, 0.5, 0.45, 0.75, 0.9, 0.25, 0.3, 0.6, 0.8, 0)
+[sub_resource type="Gradient" id="gradient_ring"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.55, 0.78, 0.88, 0.99)
+colors = PackedColorArray(1, 1, 1, 0.1, 1, 1, 1, 0.22, 1, 1, 1, 0.45, 1, 1, 1, 0.95, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture2D" id="texture_disc"]
-gradient = SubResource("gradient_disc")
-width = 80
-height = 80
+[sub_resource type="GradientTexture2D" id="texture_ring"]
+gradient = SubResource("gradient_ring")
+width = 48
+height = 48
 fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="ramp_ring"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(0.5, 0.85, 1, 0, 0.6, 0.9, 1, 0.85, 0.35, 0.65, 1, 0)
+
+[sub_resource type="Curve" id="curve_ring"]
+_data = [Vector2(0, 0.45), 0.0, 0.0, 1, 1, Vector2(1, 1), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="CanvasItemMaterial" id="material_glow"]
+blend_mode = 1
 
 [sub_resource type="Gradient" id="gradient_sparkle"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.85, 1, 0.95, 1, 0.6, 0.95, 0.8, 0.6, 0.4, 0.8, 0.6, 0)
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(1, 1, 1, 1)
 
 [sub_resource type="GradientTexture2D" id="texture_sparkle"]
 gradient = SubResource("gradient_sparkle")
-width = 8
-height = 8
+width = 2
+height = 2
 fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="ramp_sparkle"]
+offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
+colors = PackedColorArray(0.8, 1, 1, 0, 0.85, 1, 1, 1, 0.45, 0.8, 1, 0.8, 0.3, 0.6, 1, 0)
 
 [node name="Aura" type="Node2D"]
 script = ExtResource("1_effect")
@@ -29,31 +49,30 @@ Targets = 3
 [node name="Ground" type="Node2D" parent="."]
 
 [node name="Disc" type="CPUParticles2D" parent="Ground"]
-emitting = true
-amount = 3
-lifetime = 1.75
+position = Vector2(0, -4)
+scale = Vector2(1, 0.5)
+amount = 2
+lifetime = 2.4
 local_coords = true
-spread = 8.0
-initial_velocity_min = 0.0
-initial_velocity_max = 5.0
+texture = SubResource("texture_ring")
 gravity = Vector2(0, 0)
-scale_amount_min = 1.0
-scale_amount_max = 1.0
-texture = SubResource("texture_disc")
+scale_amount_curve = SubResource("curve_ring")
+color_ramp = SubResource("ramp_ring")
 
 [node name="Front" type="Node2D" parent="."]
 
 [node name="Sparkles" type="CPUParticles2D" parent="Front"]
-position = Vector2(0, -10)
-emitting = true
-amount = 24
-lifetime = 1.2
+material = SubResource("material_glow")
+position = Vector2(0, -6)
+amount = 14
+lifetime = 1.5
 local_coords = true
-spread = 40.0
-direction = Vector2(0, -1)
-initial_velocity_min = 10.0
-initial_velocity_max = 30.0
-gravity = Vector2(0, -6)
-scale_amount_min = 0.3
-scale_amount_max = 0.9
 texture = SubResource("texture_sparkle")
+emission_shape = 3
+emission_rect_extents = Vector2(17, 6)
+direction = Vector2(0, -1)
+spread = 4.0
+gravity = Vector2(0, -4)
+initial_velocity_min = 14
+initial_velocity_max = 28
+color_ramp = SubResource("ramp_sparkle")

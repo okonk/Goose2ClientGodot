@@ -1,30 +1,49 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Particles/ParticleEffect.cs" id="1_effect"]
 [ext_resource type="Script" path="res://Scripts/Particles/ParticleLight.cs" id="2_light"]
 
-[sub_resource type="Gradient" id="gradient_flame"]
-offsets = PackedFloat32Array(0, 0.45, 1)
-colors = PackedColorArray(1, 0.94, 0.55, 1, 1, 0.55, 0.15, 0.85, 0.9, 0.25, 0.05, 0)
+[sub_resource type="Gradient" id="gradient_dot"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.55, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture2D" id="texture_flame"]
-gradient = SubResource("gradient_flame")
+gradient = SubResource("gradient_dot")
+width = 9
+height = 17
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="ramp_flame"]
+offsets = PackedFloat32Array(0, 0.1, 0.3, 0.55, 0.8, 1)
+colors = PackedColorArray(1, 0.95, 0.6, 0, 1, 0.93, 0.55, 0.95, 1, 0.72, 0.2, 0.9, 0.96, 0.4, 0.08, 0.85, 0.75, 0.14, 0.05, 0.6, 0.35, 0.04, 0.03, 0)
+
+[sub_resource type="Curve" id="curve_shrink"]
+_data = [Vector2(0, 0.55), 0.0, 0.0, 1, 1, Vector2(0.2, 1), 0.0, 0.0, 1, 1, Vector2(1, 0.15), 0.0, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Gradient" id="gradient_puff"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.5, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.7, 1, 1, 1, 0.35, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="texture_smoke"]
+gradient = SubResource("gradient_puff")
 width = 16
 height = 16
 fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
-[sub_resource type="CanvasItemMaterial" id="material_flame"]
-blend_mode = 1
+[sub_resource type="Gradient" id="ramp_smoke"]
+offsets = PackedFloat32Array(0, 0.25, 0.6, 1)
+colors = PackedColorArray(0.3, 0.28, 0.28, 0, 0.32, 0.3, 0.3, 0.45, 0.42, 0.4, 0.4, 0.3, 0.5, 0.5, 0.5, 0)
 
-[sub_resource type="Gradient" id="gradient_smoke"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.55, 0.55, 0.58, 0.4, 0.5, 0.5, 0.53, 0.25, 0.45, 0.45, 0.48, 0)
-
-[sub_resource type="GradientTexture2D" id="texture_smoke"]
-gradient = SubResource("gradient_smoke")
-width = 24
-height = 24
-fill = 1
+[sub_resource type="Curve" id="curve_grow"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 1, 1, Vector2(1, 1), 0.0, 0.0, 1, 1]
+point_count = 2
 
 [node name="Burning" type="Node2D"]
 script = ExtResource("1_effect")
@@ -33,37 +52,43 @@ Targets = 3
 [node name="Behind" type="Node2D" parent="."]
 
 [node name="Smoke" type="CPUParticles2D" parent="Behind"]
-position = Vector2(0, -10)
-emitting = true
-amount = 16
-lifetime = 1.5
+position = Vector2(0, -34)
+amount = 10
+lifetime = 1.4
 local_coords = false
-spread = 12.0
-direction = Vector2(0, -1)
-initial_velocity_min = 20.0
-initial_velocity_max = 45.0
-gravity = Vector2(0, -12)
-scale_amount_min = 0.6
-scale_amount_max = 1.4
 texture = SubResource("texture_smoke")
+emission_shape = 3
+emission_rect_extents = Vector2(8, 4)
+direction = Vector2(0, -1)
+spread = 12.0
+gravity = Vector2(3, -6)
+initial_velocity_min = 14
+initial_velocity_max = 26
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("curve_grow")
+color_ramp = SubResource("ramp_smoke")
 
 [node name="Front" type="Node2D" parent="."]
 
 [node name="Flame" type="CPUParticles2D" parent="Front"]
-position = Vector2(0, -12)
-emitting = true
-amount = 20
+draw_order = 1
+position = Vector2(0, -5)
+amount = 64
 lifetime = 0.7
 local_coords = true
-spread = 14.0
+texture = SubResource("texture_flame")
+emission_shape = 3
+emission_rect_extents = Vector2(11, 3)
 direction = Vector2(0, -1)
-initial_velocity_min = 55.0
-initial_velocity_max = 90.0
-gravity = Vector2(0, -25)
+spread = 5.0
+gravity = Vector2(0, -20)
+initial_velocity_min = 18
+initial_velocity_max = 46
 scale_amount_min = 0.5
 scale_amount_max = 1.0
-texture = SubResource("texture_flame")
-process_material = SubResource("material_flame")
+scale_amount_curve = SubResource("curve_shrink")
+color_ramp = SubResource("ramp_flame")
 
 [node name="Light" type="PointLight2D" parent="."]
 script = ExtResource("2_light")
