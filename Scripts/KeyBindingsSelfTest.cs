@@ -277,7 +277,7 @@ internal static class KeyBindingsSelfTest
             "layout design/minimum sizes");
         Assert(DefaultWindowLayout.IsDialog("KeyBindings"), "KeyBindings must be a centered dialog");
 
-        var optionsButton = hud.Options.GetNode<Button>("Content/KeyBindingsButton");
+        var optionsButton = hud.Options.GetNode<Button>("Content/Tabs/Interface/KeyBindingsButton");
         optionsButton.EmitSignal("pressed");
         Assert(kb.Visible, "the Options callback must open the key bindings window");
         Assert(kb.Size == KeyBindingsLayout.DesignSize, $"first size {kb.Size} must be the design size");

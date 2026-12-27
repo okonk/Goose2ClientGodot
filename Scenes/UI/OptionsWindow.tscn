@@ -100,273 +100,293 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 1
 
-[node name="TargetFilteringCheck" type="CheckBox" parent="Content"]
+[node name="Tabs" type="TabContainer" parent="Content"]
 layout_mode = 2
-anchors_preset = 0
-offset_left = 8.0
-offset_top = 28.0
-offset_right = 232.0
-offset_bottom = 52.0
-mouse_filter = 1
-text = "Target Filtering"
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 24.0
+offset_right = -4.0
+offset_bottom = -8.0
+current_tab = 0
 
-[node name="ShowSpiritBarCheck" type="CheckBox" parent="Content"]
+[node name="Display" type="Control" parent="Content/Tabs"]
 layout_mode = 2
-anchors_preset = 0
-offset_left = 8.0
-offset_top = 56.0
-offset_right = 232.0
-offset_bottom = 80.0
-mouse_filter = 1
-text = "Show Spirit Bar"
 
-[node name="RenderScaleLabel" type="Label" parent="Content"]
+[node name="RenderScaleLabel" type="Label" parent="Content/Tabs/Display"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 8.0
-offset_top = 84.0
-offset_right = 88.0
-offset_bottom = 108.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 84.0
+offset_bottom = 28.0
 mouse_filter = 1
 text = "World Scale"
 
-[node name="RenderScaleSlider" type="HSlider" parent="Content"]
+[node name="RenderScaleSlider" type="HSlider" parent="Content/Tabs/Display"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 92.0
-offset_top = 84.0
-offset_right = 188.0
-offset_bottom = 108.0
+offset_left = 88.0
+offset_top = 4.0
+offset_right = 184.0
+offset_bottom = 28.0
 min_value = 1.0
 max_value = 3.0
 step = 1.0
 value = 2.0
 
-[node name="RenderScaleValueLabel" type="Label" parent="Content"]
+[node name="RenderScaleValueLabel" type="Label" parent="Content/Tabs/Display"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 192.0
-offset_top = 84.0
-offset_right = 232.0
-offset_bottom = 108.0
+offset_left = 188.0
+offset_top = 4.0
+offset_right = 228.0
+offset_bottom = 28.0
 mouse_filter = 1
 text = "2×"
 
-[node name="ScaleLabel" type="Label" parent="Content"]
+[node name="ScaleLabel" type="Label" parent="Content/Tabs/Display"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 8.0
-offset_top = 118.0
-offset_right = 232.0
-offset_bottom = 134.0
+offset_left = 4.0
+offset_top = 38.0
+offset_right = 228.0
+offset_bottom = 54.0
 mouse_filter = 1
 text = "UI Scale"
 
-[node name="ScaleAutoCheck" type="CheckBox" parent="Content"]
+[node name="ScaleAutoCheck" type="CheckBox" parent="Content/Tabs/Display"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 8.0
-offset_top = 138.0
-offset_right = 232.0
-offset_bottom = 162.0
+offset_left = 4.0
+offset_top = 58.0
+offset_right = 228.0
+offset_bottom = 82.0
 mouse_filter = 1
 button_pressed = true
 text = "Auto"
 
-[node name="ScaleManualCheck" type="CheckBox" parent="Content"]
+[node name="ScaleManualCheck" type="CheckBox" parent="Content/Tabs/Display"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 8.0
-offset_top = 166.0
-offset_right = 232.0
-offset_bottom = 190.0
+offset_left = 4.0
+offset_top = 86.0
+offset_right = 228.0
+offset_bottom = 110.0
 mouse_filter = 1
 text = "Manual"
 
-[node name="ScaleSlider" type="HSlider" parent="Content"]
+[node name="ScaleSlider" type="HSlider" parent="Content/Tabs/Display"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 8.0
-offset_top = 194.0
-offset_right = 170.0
-offset_bottom = 218.0
+offset_left = 4.0
+offset_top = 114.0
+offset_right = 166.0
+offset_bottom = 138.0
 min_value = 1.0
 max_value = 3.0
 step = 0.25
 value = 1.0
 
-[node name="ScaleValueLabel" type="Label" parent="Content"]
+[node name="ScaleValueLabel" type="Label" parent="Content/Tabs/Display"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 174.0
-offset_top = 194.0
-offset_right = 232.0
-offset_bottom = 218.0
+offset_left = 170.0
+offset_top = 114.0
+offset_right = 228.0
+offset_bottom = 138.0
 mouse_filter = 1
 text = "1×"
 
-[node name="MinimapCheck" type="CheckBox" parent="Content"]
+[node name="Interface" type="Control" parent="Content/Tabs"]
+layout_mode = 2
+
+[node name="ShowSpiritBarCheck" type="CheckBox" parent="Content/Tabs/Interface"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 8.0
-offset_top = 228.0
-offset_right = 96.0
-offset_bottom = 252.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 228.0
+offset_bottom = 28.0
+mouse_filter = 1
+text = "Show Spirit Bar"
+
+[node name="MinimapCheck" type="CheckBox" parent="Content/Tabs/Interface"]
+layout_mode = 2
+anchors_preset = 0
+offset_left = 4.0
+offset_top = 32.0
+offset_right = 92.0
+offset_bottom = 56.0
 mouse_filter = 1
 button_pressed = true
 text = "Minimap"
 
-[node name="MinimapOpacityLabel" type="Label" parent="Content"]
+[node name="MinimapOpacityLabel" type="Label" parent="Content/Tabs/Interface"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 100.0
-offset_top = 234.0
-offset_right = 146.0
-offset_bottom = 252.0
+offset_left = 96.0
+offset_top = 38.0
+offset_right = 142.0
+offset_bottom = 56.0
 mouse_filter = 1
 text = "Opacity"
 
-[node name="MinimapOpacitySlider" type="HSlider" parent="Content"]
+[node name="MinimapOpacitySlider" type="HSlider" parent="Content/Tabs/Interface"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 150.0
-offset_top = 228.0
-offset_right = 232.0
-offset_bottom = 252.0
+offset_left = 146.0
+offset_top = 32.0
+offset_right = 228.0
+offset_bottom = 56.0
 min_value = 0.2
 max_value = 1.0
 step = 0.1
 value = 1.0
 
-[node name="LockHudWindowsCheck" type="CheckBox" parent="Content"]
+[node name="LockHudWindowsCheck" type="CheckBox" parent="Content/Tabs/Interface"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 8.0
-offset_top = 256.0
-offset_right = 232.0
-offset_bottom = 280.0
+offset_left = 4.0
+offset_top = 60.0
+offset_right = 228.0
+offset_bottom = 84.0
 mouse_filter = 1
 text = "Lock HUD Windows"
 
-[node name="TargetColorSwatch" type="Panel" parent="Content"]
+[node name="ShowChatTimestampsCheck" type="CheckBox" parent="Content/Tabs/Interface"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 8.0
-offset_top = 284.0
-offset_right = 32.0
-offset_bottom = 308.0
-mouse_default_cursor_shape = 2
-theme_override_styles/panel = SubResource("swatch_bg")
-
-[node name="TargetColorLabel" type="Label" parent="Content"]
-layout_mode = 2
-anchors_preset = 0
-offset_left = 40.0
-offset_top = 284.0
-offset_right = 232.0
-offset_bottom = 308.0
-mouse_filter = 1
-text = "Target Box Color"
-vertical_alignment = 1
-
-[node name="NameDisplayLabel" type="Label" parent="Content"]
-layout_mode = 2
-anchors_preset = 0
-offset_left = 8.0
-offset_top = 312.0
-offset_right = 96.0
-offset_bottom = 336.0
-mouse_filter = 1
-text = "Name Display"
-vertical_alignment = 1
-
-[node name="NameDisplayOption" type="OptionButton" parent="Content"]
-layout_mode = 2
-anchors_preset = 0
-offset_left = 100.0
-offset_top = 312.0
-offset_right = 232.0
-offset_bottom = 336.0
-
-[node name="CombineBattleTextCheck" type="CheckBox" parent="Content"]
-layout_mode = 2
-anchors_preset = 0
-offset_left = 8.0
-offset_top = 340.0
-offset_right = 232.0
-offset_bottom = 364.0
-mouse_filter = 1
-text = "Combine damage & heal numbers"
-
-[node name="ShowChatTimestampsCheck" type="CheckBox" parent="Content"]
-layout_mode = 2
-anchors_preset = 0
-offset_left = 8.0
-offset_top = 368.0
-offset_right = 232.0
-offset_bottom = 392.0
+offset_left = 4.0
+offset_top = 88.0
+offset_right = 228.0
+offset_bottom = 112.0
 mouse_filter = 1
 text = "Show Chat Timestamps"
 
-[node name="ChatTimeFormatLabel" type="Label" parent="Content"]
+[node name="ChatTimeFormatLabel" type="Label" parent="Content/Tabs/Interface"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 8.0
-offset_top = 396.0
-offset_right = 96.0
-offset_bottom = 420.0
+offset_left = 4.0
+offset_top = 116.0
+offset_right = 92.0
+offset_bottom = 140.0
 mouse_filter = 1
 text = "Time Format"
 vertical_alignment = 1
 
-[node name="ChatTimeFormatOption" type="OptionButton" parent="Content"]
+[node name="ChatTimeFormatOption" type="OptionButton" parent="Content/Tabs/Interface"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 100.0
-offset_top = 396.0
-offset_right = 232.0
-offset_bottom = 420.0
+offset_left = 96.0
+offset_top = 116.0
+offset_right = 228.0
+offset_bottom = 140.0
 
-[node name="OrientationLabel" type="Label" parent="Content"]
+[node name="OrientationLabel" type="Label" parent="Content/Tabs/Interface"]
 visible = false
 layout_mode = 2
 anchors_preset = 0
-offset_left = 8.0
-offset_top = 424.0
-offset_right = 96.0
-offset_bottom = 448.0
+offset_left = 4.0
+offset_top = 144.0
+offset_right = 92.0
+offset_bottom = 168.0
 mouse_filter = 1
 text = "Orientation"
 vertical_alignment = 1
 
-[node name="OrientationOption" type="OptionButton" parent="Content"]
+[node name="OrientationOption" type="OptionButton" parent="Content/Tabs/Interface"]
 visible = false
 layout_mode = 2
 anchors_preset = 0
-offset_left = 100.0
-offset_top = 424.0
-offset_right = 232.0
-offset_bottom = 448.0
+offset_left = 96.0
+offset_top = 144.0
+offset_right = 228.0
+offset_bottom = 168.0
 
-[node name="ResetLayoutButton" type="Button" parent="Content"]
+[node name="ResetLayoutButton" type="Button" parent="Content/Tabs/Interface"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 8.0
-offset_top = 424.0
-offset_right = 116.0
-offset_bottom = 448.0
+offset_left = 4.0
+offset_top = 144.0
+offset_right = 112.0
+offset_bottom = 168.0
 mouse_filter = 1
 text = "Reset UI Layout"
 
-[node name="KeyBindingsButton" type="Button" parent="Content"]
+[node name="KeyBindingsButton" type="Button" parent="Content/Tabs/Interface"]
 layout_mode = 2
 anchors_preset = 0
-offset_left = 124.0
-offset_top = 424.0
-offset_right = 232.0
-offset_bottom = 448.0
+offset_left = 120.0
+offset_top = 144.0
+offset_right = 228.0
+offset_bottom = 168.0
 mouse_filter = 1
 text = "Key Bindings"
+
+[node name="Targeting" type="Control" parent="Content/Tabs"]
+layout_mode = 2
+
+[node name="TargetFilteringCheck" type="CheckBox" parent="Content/Tabs/Targeting"]
+layout_mode = 2
+anchors_preset = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 228.0
+offset_bottom = 28.0
+mouse_filter = 1
+text = "Target Filtering"
+
+[node name="TargetColorSwatch" type="Panel" parent="Content/Tabs/Targeting"]
+layout_mode = 2
+anchors_preset = 0
+offset_left = 4.0
+offset_top = 32.0
+offset_right = 28.0
+offset_bottom = 56.0
+mouse_default_cursor_shape = 2
+theme_override_styles/panel = SubResource("swatch_bg")
+
+[node name="TargetColorLabel" type="Label" parent="Content/Tabs/Targeting"]
+layout_mode = 2
+anchors_preset = 0
+offset_left = 36.0
+offset_top = 32.0
+offset_right = 228.0
+offset_bottom = 56.0
+mouse_filter = 1
+text = "Target Box Color"
+vertical_alignment = 1
+
+[node name="NameDisplayLabel" type="Label" parent="Content/Tabs/Targeting"]
+layout_mode = 2
+anchors_preset = 0
+offset_left = 4.0
+offset_top = 60.0
+offset_right = 92.0
+offset_bottom = 84.0
+mouse_filter = 1
+text = "Name Display"
+vertical_alignment = 1
+
+[node name="NameDisplayOption" type="OptionButton" parent="Content/Tabs/Targeting"]
+layout_mode = 2
+anchors_preset = 0
+offset_left = 96.0
+offset_top = 60.0
+offset_right = 228.0
+offset_bottom = 84.0
+
+[node name="CombineBattleTextCheck" type="CheckBox" parent="Content/Tabs/Targeting"]
+layout_mode = 2
+anchors_preset = 0
+offset_left = 4.0
+offset_top = 88.0
+offset_right = 228.0
+offset_bottom = 112.0
+mouse_filter = 1
+text = "Combine damage & heal numbers"
 
 [node name="TargetColorPicker" type="Panel" parent="Content"]
 visible = false

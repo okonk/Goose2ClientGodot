@@ -96,26 +96,40 @@ public class KeyBindingsSceneTests
     }
 
     [Fact]
-    public void Options_PlacesKeyBindingsBesideResetLayout()
+    public void Options_PlacesInterfaceButtonsBesideResetLayout()
     {
         var s = OptionsScene();
         var root = NodeBlock(s, "OptionsWindow");
         Assert.Contains("offset_bottom = 456.0", root);
 
         var reset = NodeBlock(s, "ResetLayoutButton");
-        Assert.Contains("offset_top = 424.0", reset);
-        Assert.Contains("offset_bottom = 448.0", reset);
+        Assert.Contains("parent=\"Content/Tabs/Interface\"", reset);
+        Assert.Contains("offset_top = 144.0", reset);
+        Assert.Contains("offset_bottom = 168.0", reset);
         Assert.Contains("text = \"Reset UI Layout\"", reset);
 
         var button = NodeBlock(s, "KeyBindingsButton");
-        Assert.Contains("parent=\"Content\"", button);
-        Assert.Contains("offset_top = 424.0", button);
-        Assert.Contains("offset_bottom = 448.0", button);
+        Assert.Contains("parent=\"Content/Tabs/Interface\"", button);
+        Assert.Contains("offset_top = 144.0", button);
+        Assert.Contains("offset_bottom = 168.0", button);
         Assert.Contains("text = \"Key Bindings\"", button);
         Assert.True(
             s.IndexOf("[node name=\"KeyBindingsButton\"", StringComparison.Ordinal) >
             s.IndexOf("[node name=\"ResetLayoutButton\"", StringComparison.Ordinal),
             "Key Bindings button must come after Reset UI Layout");
+    }
+
+    [Fact]
+    public void Options_GroupsControlsIntoDisplayInterfaceAndTargetingTabs()
+    {
+        var s = OptionsScene();
+        Assert.Contains("[node name=\"Tabs\" type=\"TabContainer\" parent=\"Content\"]", s);
+        Assert.Contains("[node name=\"Display\" type=\"Control\" parent=\"Content/Tabs\"]", s);
+        Assert.Contains("[node name=\"Interface\" type=\"Control\" parent=\"Content/Tabs\"]", s);
+        Assert.Contains("[node name=\"Targeting\" type=\"Control\" parent=\"Content/Tabs\"]", s);
+        Assert.Contains("parent=\"Content/Tabs/Display\"", NodeBlock(s, "RenderScaleSlider"));
+        Assert.Contains("parent=\"Content/Tabs/Interface\"", NodeBlock(s, "ShowSpiritBarCheck"));
+        Assert.Contains("parent=\"Content/Tabs/Targeting\"", NodeBlock(s, "TargetFilteringCheck"));
     }
 
     [Fact]

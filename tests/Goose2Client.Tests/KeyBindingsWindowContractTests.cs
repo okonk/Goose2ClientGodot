@@ -254,7 +254,7 @@ public class KeyBindingsWindowContractTests
         Assert.DoesNotContain("KeyBindingsWindow.tscn", src, StringComparison.Ordinal);
         Assert.DoesNotContain("Instantiate", src, StringComparison.Ordinal);
         Assert.Contains("public Action? OpenKeyBindings", src, StringComparison.Ordinal);
-        Assert.Contains("GetNode<Button>(\"Content/KeyBindingsButton\")", src, StringComparison.Ordinal);
+        Assert.Contains("GetNode<Button>(\"Content/Tabs/Interface/KeyBindingsButton\")", src, StringComparison.Ordinal);
     }
 
     [Fact]

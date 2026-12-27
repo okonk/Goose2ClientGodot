@@ -53,16 +53,16 @@ public partial class OptionsWindow : BaseWindow
         // Opened from the Toolbar — hidden until toggled.
         Visible = false;
 
-        _targetFiltering = GetNode<CheckBox>("Content/TargetFilteringCheck");
+        _targetFiltering = GetNode<CheckBox>("Content/Tabs/Targeting/TargetFilteringCheck");
         _targetFiltering.ButtonPressed = GameManager.Instance.CharacterSettings.GetOption<bool>(Options.TargetFiltering, true);
         _targetFiltering.Toggled += OnTargetFilteringChanged;
 
-        _showSpiritBar = GetNode<CheckBox>("Content/ShowSpiritBarCheck");
+        _showSpiritBar = GetNode<CheckBox>("Content/Tabs/Interface/ShowSpiritBarCheck");
         _showSpiritBar.ButtonPressed = GameManager.Instance.CharacterSettings.GetOption<bool>(Options.ShowSpiritBar, true);
         _showSpiritBar.Toggled += OnShowSpiritBarChanged;
 
-        _renderScaleSlider = GetNode<HSlider>("Content/RenderScaleSlider");
-        _renderScaleValueLabel = GetNode<Label>("Content/RenderScaleValueLabel");
+        _renderScaleSlider = GetNode<HSlider>("Content/Tabs/Display/RenderScaleSlider");
+        _renderScaleValueLabel = GetNode<Label>("Content/Tabs/Display/RenderScaleValueLabel");
         _renderScaleSlider.Value = Mathf.Clamp(
             GameManager.Instance.CharacterSettings.GetOption<int>(Options.RenderScale, 2),
             (int)_renderScaleSlider.MinValue, (int)_renderScaleSlider.MaxValue);
@@ -79,11 +79,11 @@ public partial class OptionsWindow : BaseWindow
         }
         RefreshRenderScaleLabel();
 
-        _minimap = GetNode<CheckBox>("Content/MinimapCheck");
+        _minimap = GetNode<CheckBox>("Content/Tabs/Interface/MinimapCheck");
         _minimap.ButtonPressed = GameManager.Instance.CharacterSettings.GetOption<bool>(Options.Minimap, true);
         _minimap.Toggled += OnMinimapChanged;
 
-        _minimapOpacitySlider = GetNode<HSlider>("Content/MinimapOpacitySlider");
+        _minimapOpacitySlider = GetNode<HSlider>("Content/Tabs/Interface/MinimapOpacitySlider");
         _minimapOpacitySlider.Value = Mathf.Clamp(
             GameManager.Instance.CharacterSettings.GetOption<float>(Options.MinimapOpacity, 1f),
             _minimapOpacitySlider.MinValue, _minimapOpacitySlider.MaxValue);
@@ -91,11 +91,11 @@ public partial class OptionsWindow : BaseWindow
         _minimapOpacitySlider.DragEnded += OnMinimapOpacityDragEnded;
         _minimapOpacitySlider.ValueChanged += OnMinimapOpacityChanged;
 
-        _lockHudWindows = GetNode<CheckBox>("Content/LockHudWindowsCheck");
+        _lockHudWindows = GetNode<CheckBox>("Content/Tabs/Interface/LockHudWindowsCheck");
         _lockHudWindows.ButtonPressed = GameManager.Instance.CharacterSettings.GetOption<bool>(Options.LockHudWindows, false);
         _lockHudWindows.Toggled += OnLockHudWindowsChanged;
 
-        _targetColorSwatch = GetNode<Panel>("Content/TargetColorSwatch");
+        _targetColorSwatch = GetNode<Panel>("Content/Tabs/Targeting/TargetColorSwatch");
         _targetColorStyle = (StyleBoxFlat)_targetColorSwatch.GetThemeStylebox("panel").Duplicate();
         _targetColorSwatch.AddThemeStyleboxOverride("panel", _targetColorStyle);
         _targetColorSwatch.GuiInput += OnTargetColorSwatchGuiInput;
@@ -105,25 +105,26 @@ public partial class OptionsWindow : BaseWindow
         _targetColorPickerControl.SetColor(TargetBoxColor.CurrentColor());
         _targetColorPickerControl.ColorChanged += OnTargetColorChanged;
         _targetColorStyle.BgColor = TargetBoxColor.CurrentColor();
+        GetNode<TabContainer>("Content/Tabs").TabChanged += OnTabChanged;
 
-        _nameDisplay = GetNode<OptionButton>("Content/NameDisplayOption");
+        _nameDisplay = GetNode<OptionButton>("Content/Tabs/Targeting/NameDisplayOption");
         foreach (var item in new[] { "Always", "Players only", "Never" })
             _nameDisplay.AddItem(item);
         int nd = GameManager.Instance.CharacterSettings.GetOption<int>(Options.NameDisplay, (int)NameDisplayMode.PlayersOnly);
         _nameDisplay.Selected = System.Enum.IsDefined(typeof(NameDisplayMode), nd) ? nd : (int)NameDisplayMode.PlayersOnly;
         _nameDisplay.ItemSelected += OnNameDisplayChanged;
 
-        _combineBattleText = GetNode<CheckBox>("Content/CombineBattleTextCheck");
+        _combineBattleText = GetNode<CheckBox>("Content/Tabs/Targeting/CombineBattleTextCheck");
         _combineBattleText.ButtonPressed = GameManager.Instance.CharacterSettings
             .GetOption<bool>(Options.CombineBattleText, true);
         _combineBattleText.Toggled += OnCombineBattleTextChanged;
 
-        _showChatTimestamps = GetNode<CheckBox>("Content/ShowChatTimestampsCheck");
+        _showChatTimestamps = GetNode<CheckBox>("Content/Tabs/Interface/ShowChatTimestampsCheck");
         _showChatTimestamps.ButtonPressed = GameManager.Instance.CharacterSettings
             .GetOption<bool>(Options.ShowChatTimestamps, false);
         _showChatTimestamps.Toggled += OnShowChatTimestampsChanged;
 
-        _chatTimeFormat = GetNode<OptionButton>("Content/ChatTimeFormatOption");
+        _chatTimeFormat = GetNode<OptionButton>("Content/Tabs/Interface/ChatTimeFormatOption");
         _chatTimeFormat.AddItem("12-hour");
         _chatTimeFormat.AddItem("24-hour");
         _chatTimeFormat.Selected = GameManager.Instance.CharacterSettings
@@ -131,10 +132,10 @@ public partial class OptionsWindow : BaseWindow
         _chatTimeFormat.ItemSelected += OnChatTimeFormatChanged;
 
         _initializing = true;
-        _scaleAuto = GetNode<CheckBox>("Content/ScaleAutoCheck");
-        _scaleManual = GetNode<CheckBox>("Content/ScaleManualCheck");
-        _scaleSlider = GetNode<HSlider>("Content/ScaleSlider");
-        _scaleValueLabel = GetNode<Label>("Content/ScaleValueLabel");
+        _scaleAuto = GetNode<CheckBox>("Content/Tabs/Display/ScaleAutoCheck");
+        _scaleManual = GetNode<CheckBox>("Content/Tabs/Display/ScaleManualCheck");
+        _scaleSlider = GetNode<HSlider>("Content/Tabs/Display/ScaleSlider");
+        _scaleValueLabel = GetNode<Label>("Content/Tabs/Display/ScaleValueLabel");
 
         _scaleModeGroup = new ButtonGroup { AllowUnpress = false };
         _scaleAuto.ButtonGroup = _scaleModeGroup;
@@ -156,16 +157,16 @@ public partial class OptionsWindow : BaseWindow
         _scaleSlider.DragEnded += OnScaleDragEnded;
         _scaleSlider.ValueChanged += OnScaleValueChanged;
 
-        _orientation = GetNode<OptionButton>("Content/OrientationOption");
+        _orientation = GetNode<OptionButton>("Content/Tabs/Interface/OrientationOption");
         foreach (var (label, _) in ScreenOrientationSetting.Choices)
             _orientation.AddItem(label);
         _orientation.Selected = ScreenOrientationSetting.IndexOf(ScreenOrientationSetting.Load());
         _orientation.ItemSelected += OnOrientationChanged;
 
-        _resetLayoutButton = GetNode<Button>("Content/ResetLayoutButton");
+        _resetLayoutButton = GetNode<Button>("Content/Tabs/Interface/ResetLayoutButton");
         _resetLayoutButton.Pressed += OnResetLayoutPressed;
 
-        _keyBindingsButton = GetNode<Button>("Content/KeyBindingsButton");
+        _keyBindingsButton = GetNode<Button>("Content/Tabs/Interface/KeyBindingsButton");
         _keyBindingsButton.Pressed += OnKeyBindingsPressed;
         // Synchronous clear, not a next-frame await: a deferred clear would race the
         // deferred ScaleRegister and ready-flush ordering.
@@ -257,9 +258,9 @@ public partial class OptionsWindow : BaseWindow
     private void ShowOrientationRow()
     {
         const float rowHeight = 28f;
-        GetNode<Control>("Content/OrientationLabel").Visible = true;
-        GetNode<Control>("Content/OrientationOption").Visible = true;
-        foreach (var name in new[] { "Content/ResetLayoutButton", "Content/KeyBindingsButton" })
+        GetNode<Control>("Content/Tabs/Interface/OrientationLabel").Visible = true;
+        GetNode<Control>("Content/Tabs/Interface/OrientationOption").Visible = true;
+        foreach (var name in new[] { "Content/Tabs/Interface/ResetLayoutButton", "Content/Tabs/Interface/KeyBindingsButton" })
         {
             // Offsets, not Position: Position re-derives them from the min-size-inflated size.
             var button = GetNode<Control>(name);
@@ -348,6 +349,11 @@ public partial class OptionsWindow : BaseWindow
             return;
         _targetColorPicker.Visible = false;
         GameManager.Instance.CharacterSettings.Save();
+    }
+
+    private void OnTabChanged(long _)
+    {
+        CloseTargetColorPicker();
     }
 
     // No popup node to own the click-away, so the panel closes itself on any press outside it.

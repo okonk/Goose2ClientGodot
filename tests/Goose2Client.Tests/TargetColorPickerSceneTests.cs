@@ -32,26 +32,26 @@ public class TargetColorPickerSceneTests
     {
         var s = OptionsScene();
         var swatch = NodeBlock(s, "TargetColorSwatch");
-        Assert.Contains("parent=\"Content\"", swatch);
+        Assert.Contains("parent=\"Content/Tabs/Targeting\"", swatch);
         Assert.Contains("type=\"Panel\"", swatch);
-        Assert.Contains("offset_left = 8.0", swatch);
-        Assert.Contains("offset_top = 284.0", swatch);
-        Assert.Contains("offset_right = 32.0", swatch);
-        Assert.Contains("offset_bottom = 308.0", swatch);
+        Assert.Contains("offset_left = 4.0", swatch);
+        Assert.Contains("offset_top = 32.0", swatch);
+        Assert.Contains("offset_right = 28.0", swatch);
+        Assert.Contains("offset_bottom = 56.0", swatch);
         Assert.Contains("mouse_default_cursor_shape = 2", swatch);
 
         var label = NodeBlock(s, "TargetColorLabel");
         Assert.Contains("text = \"Target Box Color\"", label);
-        Assert.Contains("offset_left = 40.0", label);
-        Assert.Contains("offset_top = 284.0", label);
+        Assert.Contains("offset_left = 36.0", label);
+        Assert.Contains("offset_top = 32.0", label);
     }
 
     [Fact]
-    public void Options_ColorRowSitsAboveTheButtonRow()
+    public void Options_ColorRowAndInterfaceButtonsUseTabLocalLayout()
     {
         var s = OptionsScene();
-        Assert.Contains("offset_top = 284.0", NodeBlock(s, "TargetColorSwatch"));
-        Assert.Contains("offset_top = 424.0", NodeBlock(s, "ResetLayoutButton"));
+        Assert.Contains("offset_top = 32.0", NodeBlock(s, "TargetColorSwatch"));
+        Assert.Contains("offset_top = 144.0", NodeBlock(s, "ResetLayoutButton"));
     }
 
     [Fact]
