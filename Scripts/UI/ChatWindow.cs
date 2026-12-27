@@ -65,7 +65,11 @@ public partial class ChatWindow : BaseWindow
         _scrollLeft.Pressed += () => ScrollTabs(-1);
         _scrollRight.Pressed += () => ScrollTabs(1);
 
-        _log = new ChatLog(ChatLog.ParseKinds(GameManager.Instance.CharacterSettings.ChatTabs));
+        var settings = GameManager.Instance.CharacterSettings;
+        _log = new ChatLog(
+            ChatLog.ParseKinds(settings.ChatTabs),
+            settings.GetOption<bool>(Options.ShowChatTimestamps, false),
+            settings.GetOption<bool>(Options.ChatUse24HourTime, true));
         _log.TabsChanged += QueueRebuildTabs;
         _log.ActiveChanged += OnActiveChanged;
         _log.ActiveLineAdded += AppendToView;
@@ -173,6 +177,12 @@ public partial class ChatWindow : BaseWindow
     }
 
     public void AddChatLine(string message, ChatType chatType) => _log.Add(message, chatType);
+
+    public void SetTimestampOptions(bool showTimestamps, bool use24HourTime)
+    {
+        _log.SetTimestampOptions(showTimestamps, use24HourTime);
+        RenderActive();
+    }
 
     private void OnActiveChanged()
     {

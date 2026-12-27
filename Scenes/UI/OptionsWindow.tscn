@@ -51,7 +51,7 @@ layout_mode = 3
 offset_left = 0.0
 offset_top = 0.0
 offset_right = 240.0
-offset_bottom = 400.0
+offset_bottom = 456.0
 WindowName = "Options"
 
 [node name="Background" type="Panel" parent="."]
@@ -298,14 +298,43 @@ offset_bottom = 364.0
 mouse_filter = 1
 text = "Combine damage & heal numbers"
 
+[node name="ShowChatTimestampsCheck" type="CheckBox" parent="Content"]
+layout_mode = 2
+anchors_preset = 0
+offset_left = 8.0
+offset_top = 368.0
+offset_right = 232.0
+offset_bottom = 392.0
+mouse_filter = 1
+text = "Show Chat Timestamps"
+
+[node name="ChatTimeFormatLabel" type="Label" parent="Content"]
+layout_mode = 2
+anchors_preset = 0
+offset_left = 8.0
+offset_top = 396.0
+offset_right = 96.0
+offset_bottom = 420.0
+mouse_filter = 1
+text = "Time Format"
+vertical_alignment = 1
+
+[node name="ChatTimeFormatOption" type="OptionButton" parent="Content"]
+layout_mode = 2
+anchors_preset = 0
+offset_left = 100.0
+offset_top = 396.0
+offset_right = 232.0
+offset_bottom = 420.0
+
 [node name="OrientationLabel" type="Label" parent="Content"]
 visible = false
 layout_mode = 2
 anchors_preset = 0
 offset_left = 8.0
-offset_top = 368.0
+offset_top = 424.0
 offset_right = 96.0
-offset_bottom = 392.0
+offset_bottom = 448.0
 mouse_filter = 1
 text = "Orientation"
 vertical_alignment = 1
@@ -315,17 +344,17 @@ visible = false
 layout_mode = 2
 anchors_preset = 0
 offset_left = 100.0
-offset_top = 368.0
+offset_top = 424.0
 offset_right = 232.0
-offset_bottom = 392.0
+offset_bottom = 448.0
 
 [node name="ResetLayoutButton" type="Button" parent="Content"]
 layout_mode = 2
 anchors_preset = 0
 offset_left = 8.0
-offset_top = 368.0
+offset_top = 424.0
 offset_right = 116.0
-offset_bottom = 392.0
+offset_bottom = 448.0
 mouse_filter = 1
 text = "Reset UI Layout"
 
@@ -333,9 +362,9 @@ text = "Reset UI Layout"
 layout_mode = 2
 anchors_preset = 0
 offset_left = 124.0
-offset_top = 368.0
+offset_top = 424.0
 offset_right = 232.0
-offset_bottom = 392.0
+offset_bottom = 448.0
 mouse_filter = 1
 text = "Key Bindings"
 

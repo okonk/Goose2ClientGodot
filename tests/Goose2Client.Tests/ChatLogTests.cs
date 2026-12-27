@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Goose2Client.UI;
@@ -464,6 +465,51 @@ public class ChatLogTests
     public void Format_EscapesBbcodeAndHeartAndColors()
     {
         Assert.Equal("[color=#f8d000]a [lb]b] ♥[/color]", ChatLog.Format("a [b] `", ChatType.Guild));
+    }
+
+    [Fact]
+    public void FormatTimestamp_Supports24HourAnd12HourTime()
+    {
+        var timestamp = new DateTime(2026, 1, 2, 13, 5, 0);
+
+        Assert.Equal("13:05", ChatLog.FormatTimestamp(timestamp, true));
+        Assert.Equal("1:05 PM", ChatLog.FormatTimestamp(timestamp, false));
+        Assert.Equal("12:05 AM", ChatLog.FormatTimestamp(timestamp.AddHours(-13), false));
+        Assert.Equal("12:05 PM", ChatLog.FormatTimestamp(timestamp.AddHours(-1), false));
+    }
+
+    [Fact]
+    public void TimestampOptions_DefaultOffAndReformatExistingEntries()
+    {
+        var log = new ChatLog(Array.Empty<ChatTabKind>());
+        Assert.False(log.ShowTimestamps);
+        Assert.True(log.Use24HourTime);
+
+        log.Add("hello", ChatType.Chat);
+        var tab = Tab(log, ChatTabKind.All);
+        var entry = tab.Entries.Single();
+        string original = tab.Lines[0];
+
+        log.SetTimestampOptions(true, true);
+        Assert.Equal($"[lb]{ChatLog.FormatTimestamp(entry.Timestamp, true)}] {original}", tab.Lines[0]);
+
+        log.SetTimestampOptions(true, false);
+        Assert.Equal($"[lb]{ChatLog.FormatTimestamp(entry.Timestamp, false)}] {original}", tab.Lines[0]);
+
+        log.SetTimestampOptions(false, false);
+        Assert.Equal(original, tab.Lines[0]);
+    }
+
+    [Fact]
+    public void TimestampOptions_UseTheSameReceiptTimeAcrossTabs()
+    {
+        var log = new ChatLog(new[] { ChatTabKind.Chat }, true, true);
+        log.Add("hello", ChatType.Chat);
+
+        var allEntry = Tab(log, ChatTabKind.All).Entries.Single();
+        var chatEntry = Tab(log, ChatTabKind.Chat).Entries.Single();
+        Assert.Equal(allEntry.Timestamp, chatEntry.Timestamp);
+        Assert.Equal(Tab(log, ChatTabKind.All).Lines[0], Tab(log, ChatTabKind.Chat).Lines[0]);
     }
 
     [Fact]

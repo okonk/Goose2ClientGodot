@@ -35,6 +35,8 @@ public partial class OptionsWindow : BaseWindow
     private Button _keyBindingsButton = null!;
     private OptionButton _nameDisplay = null!;
     private CheckBox _combineBattleText = null!;
+    private CheckBox _showChatTimestamps = null!;
+    private OptionButton _chatTimeFormat = null!;
     private OptionButton _orientation = null!;
     private bool _dragging;
     private bool _initializing;
@@ -115,6 +117,18 @@ public partial class OptionsWindow : BaseWindow
         _combineBattleText.ButtonPressed = GameManager.Instance.CharacterSettings
             .GetOption<bool>(Options.CombineBattleText, true);
         _combineBattleText.Toggled += OnCombineBattleTextChanged;
+
+        _showChatTimestamps = GetNode<CheckBox>("Content/ShowChatTimestampsCheck");
+        _showChatTimestamps.ButtonPressed = GameManager.Instance.CharacterSettings
+            .GetOption<bool>(Options.ShowChatTimestamps, false);
+        _showChatTimestamps.Toggled += OnShowChatTimestampsChanged;
+
+        _chatTimeFormat = GetNode<OptionButton>("Content/ChatTimeFormatOption");
+        _chatTimeFormat.AddItem("12-hour");
+        _chatTimeFormat.AddItem("24-hour");
+        _chatTimeFormat.Selected = GameManager.Instance.CharacterSettings
+            .GetOption<bool>(Options.ChatUse24HourTime, true) ? 1 : 0;
+        _chatTimeFormat.ItemSelected += OnChatTimeFormatChanged;
 
         _initializing = true;
         _scaleAuto = GetNode<CheckBox>("Content/ScaleAutoCheck");
@@ -219,6 +233,25 @@ public partial class OptionsWindow : BaseWindow
         cs.Options[Options.CombineBattleText] = pressed;
         cs.Save();
         GameManager.Instance.CombineBattleText = pressed;
+    }
+
+    private void OnShowChatTimestampsChanged(bool pressed)
+    {
+        var cs = GameManager.Instance.CharacterSettings;
+        cs.Options[Options.ShowChatTimestamps] = pressed;
+        cs.Save();
+        GameManager.Instance.Hud?.Chat.SetTimestampOptions(
+            pressed, cs.GetOption<bool>(Options.ChatUse24HourTime, true));
+    }
+
+    private void OnChatTimeFormatChanged(long index)
+    {
+        var cs = GameManager.Instance.CharacterSettings;
+        bool use24HourTime = index == 1;
+        cs.Options[Options.ChatUse24HourTime] = use24HourTime;
+        cs.Save();
+        GameManager.Instance.Hud?.Chat.SetTimestampOptions(
+            cs.GetOption<bool>(Options.ShowChatTimestamps, false), use24HourTime);
     }
 
     private void ShowOrientationRow()

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Godot;
 
@@ -7,9 +8,22 @@ namespace Goose2Client.UI;
 
 public enum ChatTabKind { All, Guild, Group, Chat, System, Notices, Tell }
 
+internal sealed class ChatEntry
+{
+    public ChatEntry(string text, DateTime timestamp)
+    {
+        Text = text;
+        Timestamp = timestamp;
+    }
+
+    public string Text { get; }
+    public DateTime Timestamp { get; }
+}
+
 public sealed class ChatTab
 {
     internal readonly List<string> Buffer = new();
+    internal readonly List<ChatEntry> Entries = new();
 
     internal ChatTab(ChatTabKind kind, string label)
     {
@@ -58,12 +72,17 @@ public sealed class ChatLog
     // attached, in which case echoes fall back to "You".
     public string? SelfName { get; set; }
 
+    public bool ShowTimestamps { get; private set; }
+    public bool Use24HourTime { get; private set; }
+
     public event Action? TabsChanged;
     public event Action? ActiveChanged;
     public event Action<string>? ActiveLineAdded;
 
-    public ChatLog(IEnumerable<ChatTabKind> enabled)
+    public ChatLog(IEnumerable<ChatTabKind> enabled, bool showTimestamps = false, bool use24HourTime = true)
     {
+        ShowTimestamps = showTimestamps;
+        Use24HourTime = use24HourTime;
         _tabs.Add(new ChatTab(ChatTabKind.All, "All"));
         var set = enabled.ToHashSet();
         foreach (var kind in OptionalKinds)
@@ -75,6 +94,18 @@ public sealed class ChatLog
     public IReadOnlyList<ChatTab> Tabs => _tabs;
     public ChatTab Active { get; private set; }
     public IEnumerable<ChatTabKind> EnabledKinds => OptionalKinds.Where(IsEnabled);
+
+    public void SetTimestampOptions(bool showTimestamps, bool use24HourTime)
+    {
+        if (ShowTimestamps == showTimestamps && Use24HourTime == use24HourTime)
+            return;
+
+        ShowTimestamps = showTimestamps;
+        Use24HourTime = use24HourTime;
+        foreach (var tab in _tabs)
+            for (int i = 0; i < tab.Entries.Count; i++)
+                tab.Buffer[i] = FormatEntry(tab.Entries[i]);
+    }
 
     public string ChannelName => Active.Kind switch
     {
@@ -96,6 +127,12 @@ public sealed class ChatLog
     public static string Format(string message, ChatType type)
         => Format(message, TypeColors.TryGetValue(type, out var c) ? c : GameColors.White);
 
+    public static string FormatTimestamp(DateTime timestamp, bool use24HourTime)
+        => timestamp.ToString(use24HourTime ? "HH:mm" : "h:mm tt", CultureInfo.InvariantCulture);
+
+    private string FormatEntry(ChatEntry entry)
+        => ShowTimestamps ? $"[lb]{FormatTimestamp(entry.Timestamp, Use24HourTime)}] {entry.Text}" : entry.Text;
+
     private static string Format(string message, Color color)
     {
         message = ChatText.ToDisplay(message.Replace("[", "[lb]"));
@@ -104,24 +141,25 @@ public sealed class ChatLog
 
     public void Add(string message, ChatType type, string? tellName = null)
     {
+        var timestamp = DateTime.Now;
         var line = Format(message, type);
-        Append(_tabs[0], line);
+        Append(_tabs[0], new ChatEntry(line, timestamp));
         var target = Route(message, type, tellName);
         if (target != null)
-            Append(target, type == ChatType.Tell ? Format(TellTabText(message), type) : line);
+            Append(target, new ChatEntry(type == ChatType.Tell ? Format(TellTabText(message), type) : line, timestamp));
 
         var presence = PresenceTab(message);
         if (presence != null && presence != target)
-            Append(presence, line);
+            Append(presence, new ChatEntry(line, timestamp));
 
-        AppendWhoEcho(message, type, line, target);
+        AppendWhoEcho(message, type, line, target, timestamp);
     }
 
     public void AddNotice(string message, NoticeType type)
     {
         var tab = _tabs.Find(t => t.Kind == ChatTabKind.Notices);
         if (tab != null)
-            Append(tab, Format(message, NoticeColors.For(type)));
+            Append(tab, new ChatEntry(Format(message, NoticeColors.For(type)), DateTime.Now));
     }
 
     // Latches the tab that should mirror the reply to the /who the player is about to send.
@@ -132,7 +170,7 @@ public sealed class ChatLog
 
     // Who reply lines are the only chat-type messages starting with "[MapName]"; any other line
     // ends the burst, as does the "[Matched N players]" terminator.
-    private void AppendWhoEcho(string message, ChatType type, string line, ChatTab? target)
+    private void AppendWhoEcho(string message, ChatType type, string line, ChatTab? target, DateTime timestamp)
     {
         if (_whoTab == null)
             return;
@@ -142,7 +180,7 @@ public sealed class ChatLog
             return;
         }
         if (_whoTab != _tabs[0] && _whoTab != target && _tabs.Contains(_whoTab))
-            Append(_whoTab, line);
+            Append(_whoTab, new ChatEntry(line, timestamp));
         if (message.StartsWith(WhoTerminatorPrefix, StringComparison.Ordinal))
             _whoTab = null;
     }
@@ -274,15 +312,19 @@ public sealed class ChatLog
         return tab;
     }
 
-    private void Append(ChatTab tab, string line)
+    private void Append(ChatTab tab, ChatEntry entry)
     {
-        tab.Buffer.Add(line);
+        tab.Entries.Add(entry);
+        tab.Buffer.Add(FormatEntry(entry));
         if (tab.Buffer.Count > MaxLines)
+        {
             tab.Buffer.RemoveAt(0);
+            tab.Entries.RemoveAt(0);
+        }
 
         if (tab == Active)
         {
-            ActiveLineAdded?.Invoke(line);
+            ActiveLineAdded?.Invoke(tab.Buffer[^1]);
             return;
         }
         if (tab.Kind == ChatTabKind.All || tab.Unread)
