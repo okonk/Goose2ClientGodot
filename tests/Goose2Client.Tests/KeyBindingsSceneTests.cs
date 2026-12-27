@@ -100,7 +100,7 @@ public class KeyBindingsSceneTests
     {
         var s = OptionsScene();
         var root = NodeBlock(s, "OptionsWindow");
-        Assert.Contains("offset_bottom = 456.0", root);
+        Assert.Contains("offset_bottom = 192.0", root);
 
         var reset = NodeBlock(s, "ResetLayoutButton");
         Assert.Contains("parent=\"Content/Tabs/Interface\"", reset);
@@ -130,6 +130,16 @@ public class KeyBindingsSceneTests
         Assert.Contains("parent=\"Content/Tabs/Display\"", NodeBlock(s, "RenderScaleSlider"));
         Assert.Contains("parent=\"Content/Tabs/Interface\"", NodeBlock(s, "ShowSpiritBarCheck"));
         Assert.Contains("parent=\"Content/Tabs/Targeting\"", NodeBlock(s, "TargetFilteringCheck"));
+    }
+
+    [Fact]
+    public void Options_FitsHeightToTheActiveTab()
+    {
+        var src = Read("Scripts/UI/OptionsWindow.cs");
+        Assert.Contains("GetCurrentTabControl()", src);
+        Assert.Contains("QueueFitToActiveTab()", src);
+        Assert.Contains("_tabs.TabChanged += OnTabChanged", src);
+        Assert.Contains("Size = new Vector2(Size.X, height)", src);
     }
 
     [Fact]

@@ -38,6 +38,8 @@ public partial class OptionsWindow : BaseWindow
     private CheckBox _showChatTimestamps = null!;
     private OptionButton _chatTimeFormat = null!;
     private OptionButton _orientation = null!;
+    private TabContainer _tabs = null!;
+    private bool _fitQueued;
     private bool _dragging;
     private bool _initializing;
 
@@ -52,6 +54,7 @@ public partial class OptionsWindow : BaseWindow
 
         // Opened from the Toolbar — hidden until toggled.
         Visible = false;
+        _tabs = GetNode<TabContainer>("Content/Tabs");
 
         _targetFiltering = GetNode<CheckBox>("Content/Tabs/Targeting/TargetFilteringCheck");
         _targetFiltering.ButtonPressed = GameManager.Instance.CharacterSettings.GetOption<bool>(Options.TargetFiltering, true);
@@ -105,7 +108,7 @@ public partial class OptionsWindow : BaseWindow
         _targetColorPickerControl.SetColor(TargetBoxColor.CurrentColor());
         _targetColorPickerControl.ColorChanged += OnTargetColorChanged;
         _targetColorStyle.BgColor = TargetBoxColor.CurrentColor();
-        GetNode<TabContainer>("Content/Tabs").TabChanged += OnTabChanged;
+        _tabs.TabChanged += OnTabChanged;
 
         _nameDisplay = GetNode<OptionButton>("Content/Tabs/Targeting/NameDisplayOption");
         foreach (var item in new[] { "Always", "Players only", "Never" })
@@ -172,6 +175,7 @@ public partial class OptionsWindow : BaseWindow
         // deferred ScaleRegister and ready-flush ordering.
         _initializing = false;
 
+        FitToActiveTab();
         ScaleRegister();
     }
 
@@ -354,6 +358,44 @@ public partial class OptionsWindow : BaseWindow
     private void OnTabChanged(long _)
     {
         CloseTargetColorPicker();
+        QueueFitToActiveTab();
+    }
+
+    private void QueueFitToActiveTab()
+    {
+        if (_fitQueued || _tabs == null)
+            return;
+        _fitQueued = true;
+        Callable.From(() =>
+        {
+            _fitQueued = false;
+            FitToActiveTab();
+        }).CallDeferred();
+    }
+
+    private void FitToActiveTab()
+    {
+        if (_tabs == null || !IsInsideTree())
+            return;
+        var tab = _tabs.GetCurrentTabControl();
+        if (tab == null)
+            return;
+
+        float factor = UiScaleApplier.Instance?.Factor ?? 1f;
+        float tabBarHeight = _tabs.GetTabBar().GetCombinedMinimumSize().Y;
+        float contentOffset = Mathf.Max(tab.Position.Y, tabBarHeight);
+        float contentBottom = 0f;
+        foreach (Node node in tab.GetChildren())
+        {
+            if (node is not Control child || !child.Visible)
+                continue;
+            contentBottom = Mathf.Max(contentBottom,
+                Mathf.Max(child.OffsetBottom, child.Position.Y + child.Size.Y));
+        }
+
+        float height = Mathf.Max(112f * factor,
+            _tabs.OffsetTop + contentOffset + contentBottom + 8f * factor);
+        Size = new Vector2(Size.X, height);
     }
 
     // No popup node to own the click-away, so the panel closes itself on any press outside it.
@@ -398,6 +440,7 @@ public partial class OptionsWindow : BaseWindow
             CommitManualValue((float)_scaleSlider.Value);
         }
         RefreshScaleLabel();
+        QueueFitToActiveTab();
     }
 
     private void OnScaleDragEnded(bool valueChanged)
@@ -476,6 +519,7 @@ public partial class OptionsWindow : BaseWindow
         base.Relayout();
         RefreshScaleLabel();
         RefreshRenderScaleLabel();
+        QueueFitToActiveTab();
         if (_targetColorPicker == null)
             return;
         _targetColorPickerControl.SyncHsl();
@@ -487,6 +531,8 @@ public partial class OptionsWindow : BaseWindow
     {
         CloseTargetColorPicker();
         Visible = !Visible;
+        if (Visible)
+            QueueFitToActiveTab();
         if (!Visible)
             GameManager.Instance.CharacterSettings.Save();
     }

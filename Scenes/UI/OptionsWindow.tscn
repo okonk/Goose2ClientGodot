@@ -51,7 +51,7 @@ layout_mode = 3
 offset_left = 0.0
 offset_top = 0.0
 offset_right = 240.0
-offset_bottom = 456.0
+offset_bottom = 192.0
 WindowName = "Options"
 
 [node name="Background" type="Panel" parent="."]
