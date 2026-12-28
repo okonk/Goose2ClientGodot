@@ -4,7 +4,7 @@ using Godot;
 
 namespace Goose2Client.Map
 {
-    public enum ZoneFloorPattern { None, Cracks, Haze }
+    public enum ZoneFloorPattern { None, Cracks, Haze, Lava }
 
     public enum ZoneEdgeKind { Solid, Rough, Soft }
 
@@ -88,6 +88,14 @@ namespace Goose2Client.Map
                 ParticleRate = 0.15f, ParticleLifetime = 3f, ParticleRise = 0f, ParticleStartScale = 0.6f,
                 Glow = 8f,
                 Sigil = ZoneSigil.Swirl, SigilSpin = 0.25f,
+            },
+            ["lava"] = new()
+            {
+                Floor = new Color(1f, 0.35f, 0.05f, 0.4f),
+                FloorPattern = ZoneFloorPattern.Lava,
+                Edge = new Color(1f, 0.55f, 0.15f, 0.7f), EdgeWidth = 1.5f, EdgeKind = ZoneEdgeKind.Rough,
+                Particle = ZoneParticle.Ember, ParticleColor = new Color(1f, 0.6f, 0.2f),
+                ParticleRate = 0.8f, ParticleLifetime = 1.2f, ParticleRise = 30f, ParticleStartScale = 0.5f,
             },
         };
 

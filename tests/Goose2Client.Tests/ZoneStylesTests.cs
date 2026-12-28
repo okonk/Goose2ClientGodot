@@ -10,6 +10,7 @@ public class ZoneStylesTests
     [InlineData("earthquake")]
     [InlineData("empower")]
     [InlineData("poison")]
+    [InlineData("lava")]
     public void Known_styles_are_found(string name)
     {
         var style = ZoneStyles.Get(name);

@@ -20,6 +20,7 @@ namespace Goose2Client.Map
         private bool _usable = true;
         private float _time;
         private CpuParticles2D? _particles;
+        private LavaFloor? _lava;
         private readonly TriangleBatch _batch = new();
 
         public void Setup(int seed, IReadOnlyCollection<(int X, int Y)> tiles, ZoneLook look)
@@ -27,6 +28,12 @@ namespace Goose2Client.Map
             _seed = seed;
             _style = look.Style;
             SetTiles(tiles);
+
+            if (_tiles.Count > 0 && _style is { FloorPattern: ZoneFloorPattern.Lava })
+            {
+                AddChild(_lava = new LavaFloor { Name = "Lava" });
+                _lava.Setup(_tiles);
+            }
 
             if (look.TileAnimation != 0)
                 foreach (var (x, y) in _tiles)
@@ -59,6 +66,7 @@ namespace Goose2Client.Map
         public void FadeOutAndFree()
         {
             if (_particles != null) _particles.Emitting = false;
+            _lava?.StartFade(FadeSeconds);
             var tween = CreateTween();
             tween.TweenProperty(this, "modulate:a", 0f, FadeSeconds);
             tween.TweenCallback(Callable.From(QueueFree));
@@ -76,7 +84,7 @@ namespace Goose2Client.Map
 
         public override void _Process(double delta)
         {
-            if (_preview || _style is null) return;
+            if (_preview || _style is null || _lava != null) return;
             if (_style.FloorPulse <= 0f && _style.FloorPattern == ZoneFloorPattern.None && _style.WallHeight <= 0f
                 && _style.Sigil == ZoneSigil.None) return;
             _time += (float)delta;
@@ -85,7 +93,7 @@ namespace Goose2Client.Map
 
         public override void _Draw()
         {
-            if (_style is not { } style) return;
+            if (_style is not { } style || _lava != null) return;
 
             float pulse = _preview || style.FloorPulse <= 0f
                 ? 1f

@@ -510,6 +510,22 @@ internal static class ParticlesSelfTest
 
         await WaitFor(() => tree.GetNodesInGroup(Goose2Client.Particles.ParticleLight.Group).Count == 0, 4000,
             "all campfire lights freed before the budget check");
+
+        // Zones hide on tiles without a floor graphic, and this map is blank.
+        foreach (var (x, y) in new[] { (0, 0), (1, 0), (0, 1) })
+            doc.SetLayer(x, y, 0, new MapTileLayer(1, 1));
+        gm.PacketManager.Handle("ZADD900,0,0,lava,60000,1,1,2,1,1,2");
+        gm.PacketManager.Handle("ZADD901,0,0,heal,60000,4,4");
+        await Frame();
+        var lavaFloors = FindAll<Goose2Client.Map.LavaFloor>(mm!.GroundZones);
+        Assert(lavaFloors.Count == 1, $"lava floor count {lavaFloors.Count} != 1");
+        Assert(lavaFloors[0].Material is ShaderMaterial { Shader: not null }, "lava shader did not load");
+        Assert(FindAll<Goose2Client.Particles.ParticleLight>(lavaFloors[0]).Count == 1, "lava zone should share one light");
+        gm.PacketManager.Handle("ZDEL900");
+        gm.PacketManager.Handle("ZDEL901");
+        await WaitFor(() => tree.GetNodesInGroup(Goose2Client.Particles.ParticleLight.Group).Count == 0, 2000,
+            "lava light freed with its zone");
+        GD.Print("[particles_selftest] OK a lava zone draws a molten floor with one shared light and frees both");
         var cluster = new System.Collections.Generic.List<(int, int)>();
         for (int y = 0; y < 5 && cluster.Count < 40; y++)
             for (int x = 0; x < 10 && cluster.Count < 40; x++)
