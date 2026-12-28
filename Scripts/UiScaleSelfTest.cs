@@ -663,5 +663,63 @@ internal static class UiScaleSelfTest
         await Frame();
         Assert(!ContainsRoot(loading), "loading registration not pruned after free");
         GD.Print("[ui_scale_selftest] OK loading leg: 2x double + 1x round trip + prune");
+
+        var options = gm.Hud.Options;
+        var tabs = options.GetNode<TabContainer>("Content/Tabs");
+        gm.CharacterSettings.ResetWindowSettings();
+        options.ToggleWindow();
+        float VisibleBottom()
+        {
+            float bottom = 0f;
+            foreach (var child in tabs.GetCurrentTabControl().GetChildren())
+                if (child is Control { Visible: true } c)
+                    bottom = Mathf.Max(bottom, c.GetGlobalRect().End.Y);
+            return bottom;
+        }
+        foreach (var factor in new[] { 1f, 2f, 1f })
+        {
+            applier.Apply(factor, ApplyReason.UserCommit);
+            await Frame();
+            await Frame();
+            var centered = WindowPlacement.Center(canvas, options.Size);
+            Assert(options.Position == centered, $"options at {factor}x {options.Position} != centered {centered}");
+            for (int i = 0; i < tabs.GetTabCount(); i++)
+            {
+                tabs.CurrentTab = i;
+                await Frame();
+                await Frame();
+                float gap = options.GetGlobalRect().End.Y - VisibleBottom();
+                Assert(gap >= 4f * factor && gap <= 14f * factor, $"options tab {i} at {factor}x leaves a {gap}px bottom gap");
+            }
+            tabs.CurrentTab = 0;
+            await Frame();
+            await Frame();
+        }
+
+        options.Position = new Vector2(options.Position.X, canvas.Y - options.Size.Y);
+        tabs.CurrentTab = 1;
+        await Frame();
+        await Frame();
+        Assert(options.GetGlobalRect().End.Y <= canvas.Y, $"options grew off-screen to {options.GetGlobalRect().End.Y}");
+
+        tabs.CurrentTab = 2;
+        await Frame();
+        await Frame();
+        var picker = options.GetNode<Control>("Content/TargetColorPicker");
+        void Click(Vector2 at)
+        {
+            foreach (var pressed in new[] { true, false })
+                tree.Root.PushInput(new InputEventMouseButton
+                    { ButtonIndex = MouseButton.Left, Pressed = pressed, Position = at, GlobalPosition = at }, true);
+        }
+        Click(options.GetNode<Control>("Content/Tabs/Gameplay/TargetColorSwatch").GetGlobalRect().GetCenter());
+        await Frame();
+        Assert(picker.Visible, "the swatch must open the color picker");
+        var bar = tabs.GetTabBar();
+        Click(bar.GlobalPosition + bar.GetTabRect(0).GetCenter());
+        await Frame();
+        Assert(!picker.Visible && tabs.CurrentTab == 0, "one tab click must close the picker and switch tabs");
+        options.ToggleWindow();
+        GD.Print("[ui_scale_selftest] OK options fits each tab, stays centered and on-screen, and switches tabs in one click");
     }
 }

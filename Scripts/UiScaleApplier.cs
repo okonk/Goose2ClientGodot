@@ -122,7 +122,8 @@ public class UiScaleApplier
             if (source == null)
                 continue;
 
-            var image = source.GetImage();
+            // Headless and editor builds can return the texture's own cached image; Resize must not touch it.
+            var image = (Image)source.GetImage().Duplicate();
             // Pixel-art glyphs: integer nearest-neighbour keeps the 1px ring crisp.
             image.Resize(ScaleSize(image.GetWidth()), ScaleSize(image.GetHeight()), Image.Interpolation.Nearest);
             Theme.SetIcon(icon, type, ImageTexture.CreateFromImage(image));

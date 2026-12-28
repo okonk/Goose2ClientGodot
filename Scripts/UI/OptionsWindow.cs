@@ -40,6 +40,7 @@ public partial class OptionsWindow : BaseWindow
     private OptionButton _orientation = null!;
     private TabContainer _tabs = null!;
     private bool _fitQueued;
+    private bool _repositionAfterFit;
     private bool _dragging;
     private bool _initializing;
 
@@ -47,7 +48,6 @@ public partial class OptionsWindow : BaseWindow
 
     public override void _Ready()
     {
-        // Before base._Ready: it captures the tscn size as the 1x base for placement and scaling.
         if (TouchControls.Enabled)
             ShowOrientationRow();
         base._Ready();
@@ -56,7 +56,7 @@ public partial class OptionsWindow : BaseWindow
         Visible = false;
         _tabs = GetNode<TabContainer>("Content/Tabs");
 
-        _targetFiltering = GetNode<CheckBox>("Content/Tabs/Targeting/TargetFilteringCheck");
+        _targetFiltering = GetNode<CheckBox>("Content/Tabs/Gameplay/TargetFilteringCheck");
         _targetFiltering.ButtonPressed = GameManager.Instance.CharacterSettings.GetOption<bool>(Options.TargetFiltering, true);
         _targetFiltering.Toggled += OnTargetFilteringChanged;
 
@@ -98,7 +98,7 @@ public partial class OptionsWindow : BaseWindow
         _lockHudWindows.ButtonPressed = GameManager.Instance.CharacterSettings.GetOption<bool>(Options.LockHudWindows, false);
         _lockHudWindows.Toggled += OnLockHudWindowsChanged;
 
-        _targetColorSwatch = GetNode<Panel>("Content/Tabs/Targeting/TargetColorSwatch");
+        _targetColorSwatch = GetNode<Panel>("Content/Tabs/Gameplay/TargetColorSwatch");
         _targetColorStyle = (StyleBoxFlat)_targetColorSwatch.GetThemeStylebox("panel").Duplicate();
         _targetColorSwatch.AddThemeStyleboxOverride("panel", _targetColorStyle);
         _targetColorSwatch.GuiInput += OnTargetColorSwatchGuiInput;
@@ -110,14 +110,14 @@ public partial class OptionsWindow : BaseWindow
         _targetColorStyle.BgColor = TargetBoxColor.CurrentColor();
         _tabs.TabChanged += OnTabChanged;
 
-        _nameDisplay = GetNode<OptionButton>("Content/Tabs/Targeting/NameDisplayOption");
+        _nameDisplay = GetNode<OptionButton>("Content/Tabs/Gameplay/NameDisplayOption");
         foreach (var item in new[] { "Always", "Players only", "Never" })
             _nameDisplay.AddItem(item);
         int nd = GameManager.Instance.CharacterSettings.GetOption<int>(Options.NameDisplay, (int)NameDisplayMode.PlayersOnly);
         _nameDisplay.Selected = System.Enum.IsDefined(typeof(NameDisplayMode), nd) ? nd : (int)NameDisplayMode.PlayersOnly;
         _nameDisplay.ItemSelected += OnNameDisplayChanged;
 
-        _combineBattleText = GetNode<CheckBox>("Content/Tabs/Targeting/CombineBattleTextCheck");
+        _combineBattleText = GetNode<CheckBox>("Content/Tabs/Gameplay/CombineBattleTextCheck");
         _combineBattleText.ButtonPressed = GameManager.Instance.CharacterSettings
             .GetOption<bool>(Options.CombineBattleText, true);
         _combineBattleText.Toggled += OnCombineBattleTextChanged;
@@ -132,6 +132,7 @@ public partial class OptionsWindow : BaseWindow
         _chatTimeFormat.AddItem("24-hour");
         _chatTimeFormat.Selected = GameManager.Instance.CharacterSettings
             .GetOption<bool>(Options.ChatUse24HourTime, true) ? 1 : 0;
+        _chatTimeFormat.Disabled = !_showChatTimestamps.ButtonPressed;
         _chatTimeFormat.ItemSelected += OnChatTimeFormatChanged;
 
         _initializing = true;
@@ -160,7 +161,7 @@ public partial class OptionsWindow : BaseWindow
         _scaleSlider.DragEnded += OnScaleDragEnded;
         _scaleSlider.ValueChanged += OnScaleValueChanged;
 
-        _orientation = GetNode<OptionButton>("Content/Tabs/Interface/OrientationOption");
+        _orientation = GetNode<OptionButton>("Content/Tabs/Display/OrientationOption");
         foreach (var (label, _) in ScreenOrientationSetting.Choices)
             _orientation.AddItem(label);
         _orientation.Selected = ScreenOrientationSetting.IndexOf(ScreenOrientationSetting.Load());
@@ -175,7 +176,6 @@ public partial class OptionsWindow : BaseWindow
         // deferred ScaleRegister and ready-flush ordering.
         _initializing = false;
 
-        FitToActiveTab();
         ScaleRegister();
     }
 
@@ -245,6 +245,7 @@ public partial class OptionsWindow : BaseWindow
         var cs = GameManager.Instance.CharacterSettings;
         cs.Options[Options.ShowChatTimestamps] = pressed;
         cs.Save();
+        _chatTimeFormat.Disabled = !pressed;
         GameManager.Instance.Hud?.Chat.SetTimestampOptions(
             pressed, cs.GetOption<bool>(Options.ChatUse24HourTime, true));
     }
@@ -261,17 +262,8 @@ public partial class OptionsWindow : BaseWindow
 
     private void ShowOrientationRow()
     {
-        const float rowHeight = 28f;
-        GetNode<Control>("Content/Tabs/Interface/OrientationLabel").Visible = true;
-        GetNode<Control>("Content/Tabs/Interface/OrientationOption").Visible = true;
-        foreach (var name in new[] { "Content/Tabs/Interface/ResetLayoutButton", "Content/Tabs/Interface/KeyBindingsButton" })
-        {
-            // Offsets, not Position: Position re-derives them from the min-size-inflated size.
-            var button = GetNode<Control>(name);
-            button.OffsetTop += rowHeight;
-            button.OffsetBottom += rowHeight;
-        }
-        OffsetBottom += rowHeight;
+        GetNode<Control>("Content/Tabs/Display/OrientationLabel").Visible = true;
+        GetNode<Control>("Content/Tabs/Display/OrientationOption").Visible = true;
     }
 
     private void OnOrientationChanged(long index)
@@ -370,6 +362,9 @@ public partial class OptionsWindow : BaseWindow
         {
             _fitQueued = false;
             FitToActiveTab();
+            if (_repositionAfterFit && IsInsideTree())
+                RepositionFromSaved();
+            _repositionAfterFit = false;
         }).CallDeferred();
     }
 
@@ -395,7 +390,17 @@ public partial class OptionsWindow : BaseWindow
 
         float height = Mathf.Max(112f * factor,
             _tabs.OffsetTop + contentOffset + contentBottom + 8f * factor);
+        bool grew = height > Size.Y;
         Size = new Vector2(Size.X, height);
+        if (grew)
+            KeepBottomOnScreen();
+    }
+
+    private void KeepBottomOnScreen()
+    {
+        float maxY = Mathf.Max(0f, GetTree().Root.GetVisibleRect().Size.Y - Size.Y);
+        if (Position.Y > maxY)
+            Position = new Vector2(Position.X, maxY);
     }
 
     // No popup node to own the click-away, so the panel closes itself on any press outside it.
@@ -411,6 +416,8 @@ public partial class OptionsWindow : BaseWindow
             || _targetColorSwatch.GetGlobalRect().HasPoint(mb.GlobalPosition))
             return;
         CloseTargetColorPicker();
+        if (_tabs.GetTabBar().GetGlobalRect().HasPoint(mb.GlobalPosition))
+            return;
         // Swallowed like a popup's click-away, so dismissing never reaches the world as a walk or cast.
         GetViewport().SetInputAsHandled();
     }
@@ -519,6 +526,7 @@ public partial class OptionsWindow : BaseWindow
         base.Relayout();
         RefreshScaleLabel();
         RefreshRenderScaleLabel();
+        _repositionAfterFit = true;
         QueueFitToActiveTab();
         if (_targetColorPicker == null)
             return;

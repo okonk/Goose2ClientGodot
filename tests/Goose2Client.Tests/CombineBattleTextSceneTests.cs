@@ -45,12 +45,12 @@ public class CombineBattleTextSceneTests
     }
 
     [Fact]
-    public void Scene_HasCombineCheckInTargetingTab()
+    public void Scene_HasCombineCheckInGameplayTab()
     {
         var s = OptionsScene();
         var check = NodeBlock(s, "CombineBattleTextCheck");
         Assert.Contains("type=\"CheckBox\"", check);
-        Assert.Contains("parent=\"Content/Tabs/Targeting\"", check);
+        Assert.Contains("parent=\"Content/Tabs/Gameplay\"", check);
         Assert.Contains("offset_top = 88.0", check);
         Assert.Contains("offset_bottom = 112.0", check);
         Assert.Contains("text = \"Combine damage & heal numbers\"", check);
@@ -60,7 +60,7 @@ public class CombineBattleTextSceneTests
     public void Source_ReadsWritesOptionAndLiveFlag()
     {
         var src = Read("Scripts/UI/OptionsWindow.cs");
-        Assert.Contains("GetNode<CheckBox>(\"Content/Tabs/Targeting/CombineBattleTextCheck\")", src);
+        Assert.Contains("GetNode<CheckBox>(\"Content/Tabs/Gameplay/CombineBattleTextCheck\")", src);
         Assert.Contains("GetOption<bool>(Options.CombineBattleText, true)", src);
         Assert.Contains("cs.Options[Options.CombineBattleText] = pressed", src);
         Assert.Contains("GameManager.Instance.CombineBattleText = pressed", src);

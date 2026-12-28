@@ -108,7 +108,7 @@ anchor_bottom = 1.0
 offset_left = 4.0
 offset_top = 24.0
 offset_right = -4.0
-offset_bottom = -8.0
+offset_bottom = -4.0
 current_tab = 0
 
 [node name="Display" type="Control" parent="Content/Tabs"]
@@ -199,6 +199,27 @@ offset_bottom = 138.0
 mouse_filter = 1
 text = "1×"
 
+[node name="OrientationLabel" type="Label" parent="Content/Tabs/Display"]
+visible = false
+layout_mode = 2
+anchors_preset = 0
+offset_left = 4.0
+offset_top = 142.0
+offset_right = 92.0
+offset_bottom = 166.0
+mouse_filter = 1
+text = "Orientation"
+vertical_alignment = 1
+
+[node name="OrientationOption" type="OptionButton" parent="Content/Tabs/Display"]
+visible = false
+layout_mode = 2
+anchors_preset = 0
+offset_left = 96.0
+offset_top = 142.0
+offset_right = 228.0
+offset_bottom = 166.0
+
 [node name="Interface" type="Control" parent="Content/Tabs"]
 layout_mode = 2
 
@@ -284,27 +305,6 @@ offset_top = 116.0
 offset_right = 228.0
 offset_bottom = 140.0
 
-[node name="OrientationLabel" type="Label" parent="Content/Tabs/Interface"]
-visible = false
-layout_mode = 2
-anchors_preset = 0
-offset_left = 4.0
-offset_top = 144.0
-offset_right = 92.0
-offset_bottom = 168.0
-mouse_filter = 1
-text = "Orientation"
-vertical_alignment = 1
-
-[node name="OrientationOption" type="OptionButton" parent="Content/Tabs/Interface"]
-visible = false
-layout_mode = 2
-anchors_preset = 0
-offset_left = 96.0
-offset_top = 144.0
-offset_right = 228.0
-offset_bottom = 168.0
-
 [node name="ResetLayoutButton" type="Button" parent="Content/Tabs/Interface"]
 layout_mode = 2
 anchors_preset = 0
@@ -325,10 +325,10 @@ offset_bottom = 168.0
 mouse_filter = 1
 text = "Key Bindings"
 
-[node name="Targeting" type="Control" parent="Content/Tabs"]
+[node name="Gameplay" type="Control" parent="Content/Tabs"]
 layout_mode = 2
 
-[node name="TargetFilteringCheck" type="CheckBox" parent="Content/Tabs/Targeting"]
+[node name="TargetFilteringCheck" type="CheckBox" parent="Content/Tabs/Gameplay"]
 layout_mode = 2
 anchors_preset = 0
 offset_left = 4.0
@@ -338,7 +338,7 @@ offset_bottom = 28.0
 mouse_filter = 1
 text = "Target Filtering"
 
-[node name="TargetColorSwatch" type="Panel" parent="Content/Tabs/Targeting"]
+[node name="TargetColorSwatch" type="Panel" parent="Content/Tabs/Gameplay"]
 layout_mode = 2
 anchors_preset = 0
 offset_left = 4.0
@@ -348,7 +348,7 @@ offset_bottom = 56.0
 mouse_default_cursor_shape = 2
 theme_override_styles/panel = SubResource("swatch_bg")
 
-[node name="TargetColorLabel" type="Label" parent="Content/Tabs/Targeting"]
+[node name="TargetColorLabel" type="Label" parent="Content/Tabs/Gameplay"]
 layout_mode = 2
 anchors_preset = 0
 offset_left = 36.0
@@ -359,7 +359,7 @@ mouse_filter = 1
 text = "Target Box Color"
 vertical_alignment = 1
 
-[node name="NameDisplayLabel" type="Label" parent="Content/Tabs/Targeting"]
+[node name="NameDisplayLabel" type="Label" parent="Content/Tabs/Gameplay"]
 layout_mode = 2
 anchors_preset = 0
 offset_left = 4.0
@@ -370,7 +370,7 @@ mouse_filter = 1
 text = "Name Display"
 vertical_alignment = 1
 
-[node name="NameDisplayOption" type="OptionButton" parent="Content/Tabs/Targeting"]
+[node name="NameDisplayOption" type="OptionButton" parent="Content/Tabs/Gameplay"]
 layout_mode = 2
 anchors_preset = 0
 offset_left = 96.0
@@ -378,7 +378,7 @@ offset_top = 60.0
 offset_right = 228.0
 offset_bottom = 84.0
 
-[node name="CombineBattleTextCheck" type="CheckBox" parent="Content/Tabs/Targeting"]
+[node name="CombineBattleTextCheck" type="CheckBox" parent="Content/Tabs/Gameplay"]
 layout_mode = 2
 anchors_preset = 0
 offset_left = 4.0

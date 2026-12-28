@@ -32,7 +32,7 @@ public class TargetColorPickerSceneTests
     {
         var s = OptionsScene();
         var swatch = NodeBlock(s, "TargetColorSwatch");
-        Assert.Contains("parent=\"Content/Tabs/Targeting\"", swatch);
+        Assert.Contains("parent=\"Content/Tabs/Gameplay\"", swatch);
         Assert.Contains("type=\"Panel\"", swatch);
         Assert.Contains("offset_left = 4.0", swatch);
         Assert.Contains("offset_top = 32.0", swatch);

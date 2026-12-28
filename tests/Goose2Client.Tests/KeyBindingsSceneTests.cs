@@ -120,16 +120,16 @@ public class KeyBindingsSceneTests
     }
 
     [Fact]
-    public void Options_GroupsControlsIntoDisplayInterfaceAndTargetingTabs()
+    public void Options_GroupsControlsIntoDisplayInterfaceAndGameplayTabs()
     {
         var s = OptionsScene();
         Assert.Contains("[node name=\"Tabs\" type=\"TabContainer\" parent=\"Content\"]", s);
         Assert.Contains("[node name=\"Display\" type=\"Control\" parent=\"Content/Tabs\"]", s);
         Assert.Contains("[node name=\"Interface\" type=\"Control\" parent=\"Content/Tabs\"]", s);
-        Assert.Contains("[node name=\"Targeting\" type=\"Control\" parent=\"Content/Tabs\"]", s);
+        Assert.Contains("[node name=\"Gameplay\" type=\"Control\" parent=\"Content/Tabs\"]", s);
         Assert.Contains("parent=\"Content/Tabs/Display\"", NodeBlock(s, "RenderScaleSlider"));
         Assert.Contains("parent=\"Content/Tabs/Interface\"", NodeBlock(s, "ShowSpiritBarCheck"));
-        Assert.Contains("parent=\"Content/Tabs/Targeting\"", NodeBlock(s, "TargetFilteringCheck"));
+        Assert.Contains("parent=\"Content/Tabs/Gameplay\"", NodeBlock(s, "TargetFilteringCheck"));
     }
 
     [Fact]
