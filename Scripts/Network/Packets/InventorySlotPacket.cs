@@ -71,6 +71,7 @@ namespace Goose2Client.Network.Packets
         public string? TitleColor { get; set; }
         public string? SurnameColor { get; set; }
         public int EnchantLevel { get; set; }
+        public string? GlowColor { get; set; }
 
         public override string Prefix { get; } = "SIS";
 
@@ -135,6 +136,7 @@ namespace Goose2Client.Network.Packets
             pkt.TitleColor = ReadOptionalColor(p);
             pkt.SurnameColor = ReadOptionalColor(p);
             pkt.EnchantLevel = p.LengthRemaining() > 0 ? p.GetInt32() : 0;
+            pkt.GlowColor = ReadOptionalColor(p);
         }
 
         private static string? ReadOptionalColor(PacketParser p)

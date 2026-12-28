@@ -63,6 +63,7 @@ namespace Goose2Client.Network.Packets
                 TitleColor = ReadOptionalColor(p),
                 SurnameColor = ReadOptionalColor(p),
                 EnchantLevel = p.LengthRemaining() > 0 ? p.GetInt32() : 0,
+                GlowColor = ReadOptionalColor(p),
             };
         }
 

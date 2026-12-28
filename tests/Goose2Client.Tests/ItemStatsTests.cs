@@ -306,6 +306,53 @@ public class ItemStatsTests
         Assert.Equal(5, p.EnchantLevel);
     }
 
+    [Fact]
+    public void CombineBagSlot_reads_the_trailing_glow_colour()
+    {
+        var body = InventorySlotBody("gold", "", "1500", "1", "4AA3FF", "FFA21A", "5", "FFA21A");
+
+        var p = (CombineBagSlotPacket)new CombineBagSlotPacket().Parse(new PacketParser("SCS" + body, "SCS"));
+
+        Assert.Equal("FFA21A", p.GlowColor);
+        Assert.Equal(5, p.EnchantLevel);
+    }
+
+    [Fact]
+    public void InventorySlot_reads_the_trailing_glow_colour()
+    {
+        var body = InventorySlotBody("gold", "", "1500", "1", "4AA3FF", "FFA21A", "5", "FFA21A");
+
+        var p = (InventorySlotPacket)new InventorySlotPacket().Parse(new PacketParser("SIS" + body, "SIS"));
+
+        Assert.Equal("FFA21A", p.GlowColor);
+    }
+
+    [Fact]
+    public void Stats_use_the_sent_glow_colour_over_the_title_colour()
+    {
+        var body = InventorySlotBody("gold", "", "1500", "1", "4AA3FF", "FFA21A", "5", "FFA21A");
+        var p = (InventorySlotPacket)new InventorySlotPacket().Parse(new PacketParser("SIS" + body, "SIS"));
+
+        Assert.Equal(ItemNameParts.ParseColor("FFA21A"), ItemStats.FromPacket(p).GlowColor);
+    }
+
+    [Fact]
+    public void Stats_from_an_older_server_glow_in_the_title_colour()
+    {
+        var body = InventorySlotBody("gold", "", "1500", "1", "4AA3FF", "FFA21A", "5");
+        var p = (InventorySlotPacket)new InventorySlotPacket().Parse(new PacketParser("SIS" + body, "SIS"));
+
+        Assert.Equal(ItemNameParts.ParseColor("4AA3FF"), ItemStats.FromPacket(p).GlowColor);
+    }
+
+    [Fact]
+    public void Map_object_stats_use_the_sent_glow_colour()
+    {
+        var p = (MapObjectPacket)new MapObjectPacket().Parse(new PacketParser("DOB10,0,0,0,5,6,,Sword,,1,0,0,0,*,4AA3FF,FFA21A,7,FFA21A", "DOB"));
+
+        Assert.Equal(ItemNameParts.ParseColor("FFA21A"), ItemStats.FromPacket(p).GlowColor);
+    }
+
     /// <summary>A server that stops at the bound flag must still parse, with the new fields
     /// left at their defaults.</summary>
     [Fact]

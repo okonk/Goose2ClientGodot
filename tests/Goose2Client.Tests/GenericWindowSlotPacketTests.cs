@@ -67,6 +67,7 @@ namespace Goose2Client.Network.Packets.Tests
             Assert.Equal(a.TitleColor, b.TitleColor);
             Assert.Equal(a.SurnameColor, b.SurnameColor);
             Assert.Equal(a.EnchantLevel, b.EnchantLevel);
+            Assert.Equal(a.GlowColor, b.GlowColor);
         }
 
         [Fact]
@@ -102,6 +103,16 @@ namespace Goose2Client.Network.Packets.Tests
             Assert.Null(gws.TitleColor);
             Assert.Equal("3FD6C6", gws.SurnameColor);
             Assert.Equal(3, gws.EnchantLevel);
+        }
+
+        [Fact]
+        public void GWS_ReadsTheTrailingGlowColour()
+        {
+            var body = SlotBody("gold", "400", "20000000", "0", "4AA3FF", "3FD6C6", "3", "3FD6C6");
+
+            var gws = (GenericWindowSlotPacket)new GenericWindowSlotPacket().Parse(new PacketParser("GWS1042|" + body, "GWS"));
+
+            Assert.Equal("3FD6C6", gws.GlowColor);
         }
 
         [Fact]

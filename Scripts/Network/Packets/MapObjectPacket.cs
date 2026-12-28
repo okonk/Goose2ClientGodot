@@ -26,6 +26,7 @@ namespace Goose2Client.Network.Packets
         public string? TitleColor { get; set; }
         public string? SurnameColor { get; set; }
         public int EnchantLevel { get; set; }
+        public string? GlowColor { get; set; }
 
         public override string Prefix { get; } = "DOB";
 
@@ -67,6 +68,7 @@ namespace Goose2Client.Network.Packets
             packet.TitleColor = ReadOptionalColor(p);
             packet.SurnameColor = ReadOptionalColor(p);
             packet.EnchantLevel = p.LengthRemaining() > 0 ? p.GetInt32() : 0;
+            packet.GlowColor = ReadOptionalColor(p);
 
             return packet;
         }

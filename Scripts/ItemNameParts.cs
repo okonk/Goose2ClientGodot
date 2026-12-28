@@ -24,9 +24,11 @@ namespace Goose2Client
             return new Color(r / 255f, g / 255f, b / 255f);
         }
 
-        public static Color? Glow(Color? title, Color? surname)
+        // The server sends an empty glow only when both name colours are empty, so an empty
+        // glow and a missing one (older server) both land on the same fallback.
+        public static Color? Glow(Color? sent, Color? title, Color? surname)
         {
-            return title ?? surname;
+            return sent ?? title ?? surname;
         }
 
         public static string FullName(string? title, string? name, string? surname, int enchantLevel)

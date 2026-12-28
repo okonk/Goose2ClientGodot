@@ -36,6 +36,23 @@ namespace Goose2Client.Network.Packets.Tests
         }
 
         [Fact]
+        public void DoB_reads_the_trailing_glow_colour()
+        {
+            var p = (MapObjectPacket)new MapObjectPacket().Parse(new PacketParser("DOB" + DoBBody("*") + ",4AA3FF,FFA21A,7,FFA21A", "DOB"));
+
+            Assert.Equal("FFA21A", p.GlowColor);
+            Assert.Equal(7, p.EnchantLevel);
+        }
+
+        [Fact]
+        public void DoB_without_a_glow_colour_leaves_it_null()
+        {
+            var p = (MapObjectPacket)new MapObjectPacket().Parse(new PacketParser("DOB" + DoBBody("*") + ",FFA21A,,7", "DOB"));
+
+            Assert.Null(p.GlowColor);
+        }
+
+        [Fact]
         public void DoB_WithoutATail_still_parses()
         {
             var p = (MapObjectPacket)new MapObjectPacket().Parse(new PacketParser("DOB" + DoBBody("*"), "DOB"));

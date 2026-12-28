@@ -56,8 +56,9 @@ namespace Goose2Client
         public Color? TitleColor { get; set; }
         public Color? SurnameColor { get; set; }
         public int EnchantLevel { get; set; }
+        public Color? SentGlowColor { get; set; }
 
-        public Color? GlowColor => ItemNameParts.Glow(TitleColor, SurnameColor);
+        public Color? GlowColor => ItemNameParts.Glow(SentGlowColor, TitleColor, SurnameColor);
         public string FullName => ItemNameParts.FullName(Title, Name, Surname, EnchantLevel);
 
         /// <summary>Currency Value is denominated in. Null on a map object, which carries no
@@ -128,6 +129,7 @@ namespace Goose2Client
                 TitleColor = ItemNameParts.ParseColor(packet.TitleColor),
                 SurnameColor = ItemNameParts.ParseColor(packet.SurnameColor),
                 EnchantLevel = packet.EnchantLevel,
+                SentGlowColor = ItemNameParts.ParseColor(packet.GlowColor),
             };
         }
 
@@ -162,6 +164,7 @@ namespace Goose2Client
                 TitleColor = ItemNameParts.ParseColor(packet.TitleColor),
                 SurnameColor = ItemNameParts.ParseColor(packet.SurnameColor),
                 EnchantLevel = packet.EnchantLevel,
+                SentGlowColor = ItemNameParts.ParseColor(packet.GlowColor),
             };
         }
     }

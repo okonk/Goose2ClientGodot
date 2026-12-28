@@ -27,14 +27,23 @@ public class ItemNamePartsTests
     }
 
     [Fact]
-    public void Glow_prefers_the_title_colour_and_falls_back_to_the_surname_colour()
+    public void Glow_without_a_sent_colour_prefers_the_title_colour_then_the_surname_colour()
     {
         var title = ItemNameParts.ParseColor("FFA21A");
         var surname = ItemNameParts.ParseColor("3FD6C6");
 
-        Assert.Equal(title, ItemNameParts.Glow(title, surname));
-        Assert.Equal(surname, ItemNameParts.Glow(null, surname));
-        Assert.Null(ItemNameParts.Glow(null, null));
+        Assert.Equal(title, ItemNameParts.Glow(null, title, surname));
+        Assert.Equal(surname, ItemNameParts.Glow(null, null, surname));
+        Assert.Null(ItemNameParts.Glow(null, null, null));
+    }
+
+    [Fact]
+    public void Glow_uses_the_sent_colour_over_title_and_surname()
+    {
+        var sent = ItemNameParts.ParseColor("3FD6C6");
+        var title = ItemNameParts.ParseColor("FFA21A");
+
+        Assert.Equal(sent, ItemNameParts.Glow(sent, title, sent));
     }
 
     [Fact]
