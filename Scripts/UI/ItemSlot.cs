@@ -12,6 +12,8 @@ namespace Goose2Client.UI
         private TextureRect _icon = null!;
         private Label _count = null!;
         private SlotGlow _glow = null!;
+        private bool _shiftClickPending;
+        private bool _dragStarted;
 
         public ItemStats? Stats { get; private set; }
         public bool HasItem => Stats != null;
@@ -21,6 +23,7 @@ namespace Goose2Client.UI
         public IWindow Window { get; set; } = null!;
 
         public Action<ItemStats>? OnDoubleClick { get; set; }
+        public Action<ItemStats>? OnShiftClick { get; set; }
         public Action<IWindow, int, int>? OnDropItem { get; set; }
 
         public override void _Ready()
@@ -63,19 +66,33 @@ namespace Goose2Client.UI
 
         public override void _GuiInput(InputEvent @event)
         {
-            if (@event is InputEventMouseButton mb &&
-                mb.ButtonIndex == MouseButton.Left &&
-                mb.DoubleClick &&
-                Stats is { } stats)
+            if (@event is not InputEventMouseButton mb ||
+                mb.ButtonIndex != MouseButton.Left ||
+                Stats is not { } stats)
+                return;
+
+            if (mb.Pressed)
             {
-                OnDoubleClick?.Invoke(stats);
+                _dragStarted = false;
+                _shiftClickPending = OnShiftClick != null && mb.ShiftPressed && !mb.DoubleClick;
+                if (mb.DoubleClick && (OnShiftClick == null || !mb.ShiftPressed))
+                    OnDoubleClick?.Invoke(stats);
+                return;
             }
+
+            bool shiftClick = _shiftClickPending && !_dragStarted && mb.ShiftPressed;
+            _shiftClickPending = false;
+            if (shiftClick)
+                OnShiftClick?.Invoke(stats);
         }
 
         public override Variant _GetDragData(Vector2 atPosition)
         {
             if (!HasItem)
                 return default;
+
+            _dragStarted = true;
+            _shiftClickPending = false;
 
             var preview = new TextureRect
             {

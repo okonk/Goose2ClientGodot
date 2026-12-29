@@ -38,6 +38,7 @@ public partial class InventoryWindow : BaseWindow, IWindow
             slot.SlotNumber = i;
             slot.Window = this;
             slot.OnDoubleClick = UseItem;
+            slot.OnShiftClick = SellItemToVendor;
             slot.OnDropItem = DropItem;
             _slots[i] = slot;
         }
@@ -90,6 +91,13 @@ public partial class InventoryWindow : BaseWindow, IWindow
     public void UseItem(ItemStats stats)
     {
         GameManager.Instance.NetworkClient.UseItem(stats.SlotNumber);
+    }
+
+    private void SellItemToVendor(ItemStats stats)
+    {
+        var vendor = GameManager.Instance.Hud?.Vendor;
+        if (vendor == null || !vendor.IsVisibleInTree()) return;
+        vendor.SellItem(stats.SlotNumber, stats.StackSize);
     }
 
     private void DropItem(IWindow fromWindow, int fromSlot, int toSlot)
