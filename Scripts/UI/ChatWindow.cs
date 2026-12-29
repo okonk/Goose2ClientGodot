@@ -410,10 +410,11 @@ public partial class ChatWindow : BaseWindow
                 HistoryDown();
                 GetViewport().SetInputAsHandled();
             }
-            else if (k.Keycode == Key.Escape)
+            else if (k.Keycode == Key.Escape || k.PhysicalKeycode == Key.Escape)
             {
                 ClearAndUnfocus();
                 _historyIndex = _inputHistory.Count;
+                GetViewport().SetInputAsHandled();
             }
         }
     }

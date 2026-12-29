@@ -37,6 +37,7 @@ public partial class GameHud : Control
     public MinimapControl Minimap { get; private set; } = null!;
     public NoticeFeed Notices { get; private set; } = null!;
     public QuestWindowManager QuestWindows { get; private set; } = null!;
+    public InfoWindowCreator InfoWindows { get; private set; } = null!;
     public OptionListWindowManager OptionListWindows { get; private set; } = null!;
 
     /// <summary>Instantiate a scene and add it as a child, returning the typed node.</summary>
@@ -120,7 +121,8 @@ public partial class GameHud : Control
         // 5. Multi-window managers (plain Node subclasses, instantiable via new).
         QuestWindows = new QuestWindowManager();
         AddChild(QuestWindows);
-        AddChild(new InfoWindowCreator());
+        InfoWindows = new InfoWindowCreator();
+        AddChild(InfoWindows);
         OptionListWindows = new OptionListWindowManager();
         AddChild(OptionListWindows);
         AddChild(new GridContainerWindowManager());
@@ -159,8 +161,24 @@ public partial class GameHud : Control
             return;
         }
         // Don't toggle windows or refocus while typing in chat.
-        if (GetViewport().GuiGetFocusOwner() is LineEdit)
+        if (GetViewport().GuiGetFocusOwner() is LineEdit || Chat.Typing)
             return;
+
+        if (@event is InputEventKey key && key.Pressed && !key.Echo
+            && (key.Keycode == Key.Escape || key.PhysicalKeycode == Key.Escape))
+        {
+            bool closed = QuestWindows.CloseAll();
+            closed |= OptionListWindows.CloseAll();
+            closed |= InfoWindows.CloseAll();
+            if (CombineBag.Visible)
+            {
+                CombineBag.Close();
+                closed = true;
+            }
+            if (closed)
+                GetViewport().SetInputAsHandled();
+            return;
+        }
 
         if (@event.IsActionPressed("ToggleInventory", exactMatch: true))
             Inventory.Toggle();

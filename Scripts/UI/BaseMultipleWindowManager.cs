@@ -76,6 +76,18 @@ public abstract partial class BaseMultipleWindowManager<T> : Node where T : Base
         _windows.Remove(window.WindowId);
     }
 
+    public bool CloseAll()
+    {
+        bool closed = false;
+        foreach (var window in new List<T>(_windows.Values))
+        {
+            if (!window.Visible) continue;
+            window.CloseWindow();
+            closed = true;
+        }
+        return closed;
+    }
+
     private void OnCloseWindowPacket(object o)
     {
         var p = (CloseWindowPacket)o;

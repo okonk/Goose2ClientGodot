@@ -100,10 +100,16 @@ public partial class CombineBagContainerWindow : BaseWindow, IWindow
         GameManager.Instance.NetworkClient.WindowButtonClick(WindowButtons.Combine, WindowId, 0);
     }
 
-    protected override void OnClosePressed()
+    public void Close()
     {
+        if (!Visible) return;
         GameManager.Instance.NetworkClient.WindowButtonClick(WindowButtons.Close, WindowId, 0);
         Hide();
+    }
+
+    protected override void OnClosePressed()
+    {
+        Close();
     }
 
     protected override bool AcceptsItemDrops => true;
