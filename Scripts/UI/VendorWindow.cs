@@ -106,17 +106,16 @@ public partial class VendorWindow : BaseWindow, IWindow, INpcWindow
         GameManager.Instance.NetworkClient.VendorPurchaseItem(NpcId, stats.SlotNumber);
     }
 
-    public void SellItem(int fromSlot, int stackSize)
+    public void SellItem(int fromSlot, int amount)
     {
-        GameManager.Instance.NetworkClient.VendorSellItem(
-            NpcId, fromSlot, Helpers.GetStackSplitAmount(stackSize));
+        GameManager.Instance.NetworkClient.VendorSellItem(NpcId, fromSlot, amount);
     }
 
     private void DropItem(IWindow fromWindow, int fromSlot, int toSlot)
     {
         if (fromWindow is InventoryWindow inv && inv.GetSlot(fromSlot) is { } fromItem)
         {
-            SellItem(fromSlot, fromItem.StackSize);
+            SellItem(fromSlot, Helpers.GetStackSplitAmount(fromItem.StackSize));
         }
     }
 
