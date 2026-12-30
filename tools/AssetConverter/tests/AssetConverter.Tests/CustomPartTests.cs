@@ -138,6 +138,33 @@ public class CustomPartTests
     }
 
     [Fact]
+    public void Drinks_AreOneHandWeapons10062And10063()
+    {
+        foreach (var (part, id, sheet, w, h) in new[] { (CustomPart.OrangeMonster, 10062, 30052, 88, 88), (CustomPart.TwistedTea, 10063, 30053, 72, 92) })
+        {
+            var resource = part.BuildResource();
+            Assert.Equal((AnimationType.Hand, id, sheet), (resource.Type, resource.Id, part.Sheet.SheetNumber));
+            Assert.Equal(12, resource.Animations.Count);
+            Assert.All(resource.Animations.SelectMany(a => a.Frames), f => Assert.Equal((w, h), (f.Frame.W, f.Frame.H)));
+            Assert.Equal([8, 9, 10, 11, 12], Assert.Single(resource.Animations, a => a.Name == "walk-equip-down").Frames.Select(f => f.Frame.Index));
+        }
+    }
+
+    [Fact]
+    public void Sparkler_AnimatesIdleAndStartsWalkOnStandingFrame()
+    {
+        var resource = CustomPart.Sparkler.BuildResource();
+        Assert.Equal((AnimationType.Hand, 10064, 30054), (resource.Type, resource.Id, CustomPart.Sparkler.Sheet.SheetNumber));
+        Assert.Equal(12, resource.Animations.Count);
+
+        int[] Indexes(string name) => Assert.Single(resource.Animations, a => a.Name == name).Frames.Select(f => f.Frame.Index).ToArray();
+        Assert.Equal([12, 13, 14, 15, 16], Indexes("idle-equip-down"));
+        Assert.Equal([12, 17, 18, 19, 20], Indexes("walk-equip-down"));
+        Assert.Equal([21, 22], Indexes("attack-1hand-down"));
+        Assert.Equal([43, 44], Indexes("attack-1hand-up"));
+    }
+
+    [Fact]
     public void BuildResource_LoopsEveryFrameInEveryIdleAndWalkClip()
     {
         var resource = CustomPart.RuneTable.BuildResource();

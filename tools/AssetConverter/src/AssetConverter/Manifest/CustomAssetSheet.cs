@@ -1694,6 +1694,9 @@ public sealed class CustomAssetSheet
     [
         "advent-calendar.png",
         "rose-sword.png",
+        "item-orange-monster.png",
+        "item-twisted-tea.png",
+        "item-sparkler.png",
     ]));
 
     public static readonly CustomAssetSheet RoseSwordHand = new(30027, 72, 72, isTileSheet: false, Numbered(
@@ -1888,7 +1891,31 @@ public sealed class CustomAssetSheet
         "chest-10021-illutia-up-idle.png", "chest-10021-illutia-up-idle-equip.png", "chest-10021-illutia-up-walk-1.png", "chest-10021-illutia-up-walk-2.png", "chest-10021-illutia-up-walk-3.png", "chest-10021-illutia-up-walk-4.png", "chest-10021-illutia-up-walk-5.png", "chest-10021-illutia-up-walk-equip-1.png", "chest-10021-illutia-up-walk-equip-2.png", "chest-10021-illutia-up-walk-equip-3.png", "chest-10021-illutia-up-walk-equip-4.png", "chest-10021-illutia-up-walk-equip-5.png", "chest-10021-illutia-up-attack-1.png", "chest-10021-illutia-up-attack-2.png", "chest-10021-illutia-up-attack-1hand-1.png", "chest-10021-illutia-up-attack-1hand-2.png", "chest-10021-illutia-up-attack-staff-1.png", "chest-10021-illutia-up-attack-staff-2.png", "chest-10021-illutia-up-attack-2hand-1.png", "chest-10021-illutia-up-attack-2hand-2.png", "chest-10021-illutia-up-attack-bow-1.png", "chest-10021-illutia-up-attack-bow-2.png", "chest-10021-illutia-up-cast-1.png", "chest-10021-illutia-up-cast-2.png", "chest-10021-illutia-up-cast-3.png", "chest-10021-illutia-up-kneel.png", null, "chest-10021-illutia-up-mounted-idle.png", "chest-10021-illutia-up-mounted-walk-1.png", "chest-10021-illutia-up-mounted-walk-2.png", "chest-10021-illutia-up-mounted-walk-3.png", "chest-10021-illutia-up-mounted-walk-4.png", "chest-10021-illutia-up-mounted-walk-5.png",
     ]), columns: 33);
 
-    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees, MagmaRoar, ChristmasSmall, ChristmasProps, ChristmasLarge, ChristmasTree1Body, ChristmasTree2Body, ChristmasTree3Body, ChristmasTree4Body, ChristmasTree5Body, GoblinTents, HouseTreeBody, HouseTreeDamagedBody, HouseTreeWreckedBody, WantedBoardBody, SantaBody, ChristmasItems, KrampusBody, StoneDoubleDoor, KrampusHornsHelm, IllutiaChest10021];
+    public static readonly CustomAssetSheet OrangeMonsterHand = new(30052, 88, 88, isTileSheet: false, Numbered(
+    [
+        "orange-monster-left-walk-1.png", "orange-monster-left-walk-2.png", "orange-monster-left-walk-3.png", "orange-monster-left-walk-4.png", "orange-monster-left-walk-5.png", "orange-monster-left-attack-1.png", "orange-monster-left-attack-2.png",
+        "orange-monster-down-walk-1.png", "orange-monster-down-walk-2.png", "orange-monster-down-walk-3.png", "orange-monster-down-walk-4.png", "orange-monster-down-walk-5.png", "orange-monster-down-attack-1.png", "orange-monster-down-attack-2.png",
+        "orange-monster-right-walk-1.png", "orange-monster-right-walk-2.png", "orange-monster-right-walk-3.png", "orange-monster-right-walk-4.png", "orange-monster-right-walk-5.png", "orange-monster-right-attack-1.png", "orange-monster-right-attack-2.png",
+        "orange-monster-up-walk-1.png", "orange-monster-up-walk-2.png", "orange-monster-up-walk-3.png", "orange-monster-up-walk-4.png", "orange-monster-up-walk-5.png", "orange-monster-up-attack-1.png", "orange-monster-up-attack-2.png",
+    ]), columns: 7);
+
+    public static readonly CustomAssetSheet TwistedTeaHand = new(30053, 72, 92, isTileSheet: false, Numbered(
+    [
+        "twisted-tea-left-walk-1.png", "twisted-tea-left-walk-2.png", "twisted-tea-left-walk-3.png", "twisted-tea-left-walk-4.png", "twisted-tea-left-walk-5.png", "twisted-tea-left-attack-1.png", "twisted-tea-left-attack-2.png",
+        "twisted-tea-down-walk-1.png", "twisted-tea-down-walk-2.png", "twisted-tea-down-walk-3.png", "twisted-tea-down-walk-4.png", "twisted-tea-down-walk-5.png", "twisted-tea-down-attack-1.png", "twisted-tea-down-attack-2.png",
+        "twisted-tea-right-walk-1.png", "twisted-tea-right-walk-2.png", "twisted-tea-right-walk-3.png", "twisted-tea-right-walk-4.png", "twisted-tea-right-walk-5.png", "twisted-tea-right-attack-1.png", "twisted-tea-right-attack-2.png",
+        "twisted-tea-up-walk-1.png", "twisted-tea-up-walk-2.png", "twisted-tea-up-walk-3.png", "twisted-tea-up-walk-4.png", "twisted-tea-up-walk-5.png", "twisted-tea-up-attack-1.png", "twisted-tea-up-attack-2.png",
+    ]), columns: 7);
+
+    public static readonly CustomAssetSheet SparklerHand = new(30054, 56, 72, isTileSheet: false, Numbered(
+    [
+        "sparkler-left-idle-1.png", "sparkler-left-idle-2.png", "sparkler-left-idle-3.png", "sparkler-left-idle-4.png", "sparkler-left-idle-5.png", "sparkler-left-walk-1.png", "sparkler-left-walk-2.png", "sparkler-left-walk-3.png", "sparkler-left-walk-4.png", "sparkler-left-attack-1.png", "sparkler-left-attack-2.png",
+        "sparkler-down-idle-1.png", "sparkler-down-idle-2.png", "sparkler-down-idle-3.png", "sparkler-down-idle-4.png", "sparkler-down-idle-5.png", "sparkler-down-walk-1.png", "sparkler-down-walk-2.png", "sparkler-down-walk-3.png", "sparkler-down-walk-4.png", "sparkler-down-attack-1.png", "sparkler-down-attack-2.png",
+        "sparkler-right-idle-1.png", "sparkler-right-idle-2.png", "sparkler-right-idle-3.png", "sparkler-right-idle-4.png", "sparkler-right-idle-5.png", "sparkler-right-walk-1.png", "sparkler-right-walk-2.png", "sparkler-right-walk-3.png", "sparkler-right-walk-4.png", "sparkler-right-attack-1.png", "sparkler-right-attack-2.png",
+        "sparkler-up-idle-1.png", "sparkler-up-idle-2.png", "sparkler-up-idle-3.png", "sparkler-up-idle-4.png", "sparkler-up-idle-5.png", "sparkler-up-walk-1.png", "sparkler-up-walk-2.png", "sparkler-up-walk-3.png", "sparkler-up-walk-4.png", "sparkler-up-attack-1.png", "sparkler-up-attack-2.png",
+    ]), columns: 11);
+
+    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees, MagmaRoar, ChristmasSmall, ChristmasProps, ChristmasLarge, ChristmasTree1Body, ChristmasTree2Body, ChristmasTree3Body, ChristmasTree4Body, ChristmasTree5Body, GoblinTents, HouseTreeBody, HouseTreeDamagedBody, HouseTreeWreckedBody, WantedBoardBody, SantaBody, ChristmasItems, KrampusBody, StoneDoubleDoor, KrampusHornsHelm, IllutiaChest10021, OrangeMonsterHand, TwistedTeaHand, SparklerHand];
 
     private readonly (int Graphic, string? FileName)[] _graphics;
 

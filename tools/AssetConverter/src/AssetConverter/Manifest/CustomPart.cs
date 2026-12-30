@@ -5,12 +5,19 @@ namespace Goose2.AssetConverter.Manifest;
 
 public sealed class CustomPart
 {
-    public const int RoseSwordWalkFrames = 5;
-    public const int RoseSwordAttackFrames = 2;
+    public const int OneHandWalkFrames = 5;
+    public const int OneHandAttackFrames = 2;
 
     public static readonly CustomPart RuneTable = new(AnimationType.Body, 20000, CustomAssetSheet.RuneTableBody, RuneTableClips);
 
-    public static readonly CustomPart RoseSword = new(AnimationType.Hand, 10061, CustomAssetSheet.RoseSwordHand, RoseSwordClips);
+    public static readonly CustomPart RoseSword = new(AnimationType.Hand, 10061, CustomAssetSheet.RoseSwordHand, OneHandWeaponClips);
+
+    public static readonly CustomPart OrangeMonster = new(AnimationType.Hand, 10062, CustomAssetSheet.OrangeMonsterHand, OneHandWeaponClips);
+    public static readonly CustomPart TwistedTea = new(AnimationType.Hand, 10063, CustomAssetSheet.TwistedTeaHand, OneHandWeaponClips);
+
+    public const int SparklerIdleFrames = 5;
+
+    public static readonly CustomPart Sparkler = new(AnimationType.Hand, 10064, CustomAssetSheet.SparklerHand, SparklerClips);
 
     public const float ChristmasTreeFps = 2.5f;
 
@@ -36,7 +43,7 @@ public sealed class CustomPart
 
     public static readonly CustomPart IllutiaChest10021 = new(AnimationType.Chest, 10029, CustomAssetSheet.IllutiaChest10021, part => HumanBodyClips(part, HumanChestColumns));
 
-    public static readonly IReadOnlyList<CustomPart> All = [RuneTable, RoseSword, ChristmasTree1, ChristmasTree2, ChristmasTree3, ChristmasTree4, ChristmasTree5, HouseTree, HouseTreeDamaged, HouseTreeWrecked, WantedBoard, Santa, Krampus, KrampusHorns, IllutiaChest10021];
+    public static readonly IReadOnlyList<CustomPart> All = [RuneTable, RoseSword, ChristmasTree1, ChristmasTree2, ChristmasTree3, ChristmasTree4, ChristmasTree5, HouseTree, HouseTreeDamaged, HouseTreeWrecked, WantedBoard, Santa, Krampus, KrampusHorns, IllutiaChest10021, OrangeMonster, TwistedTea, Sparkler];
 
     private static readonly string[] BodyClipBases = ["idle", "idle-no-equip", "idle-equip", "walk", "walk-no-equip", "walk-equip"];
 
@@ -90,14 +97,27 @@ public sealed class CustomPart
                 yield return (clip, direction, all);
     }
 
-    private static IEnumerable<(string, AnimationDirection, int[])> RoseSwordClips(CustomPart part)
+    private static IEnumerable<(string, AnimationDirection, int[])> OneHandWeaponClips(CustomPart part)
     {
         foreach (AnimationDirection direction in Enum.GetValues<AnimationDirection>())
         {
             int first = (int)direction * part.Sheet.Columns + 1;
-            yield return ("walk-equip", direction, Enumerable.Range(first, RoseSwordWalkFrames).ToArray());
+            yield return ("walk-equip", direction, Enumerable.Range(first, OneHandWalkFrames).ToArray());
             yield return ("idle-equip", direction, [first]);
-            yield return ("attack-1hand", direction, Enumerable.Range(first + RoseSwordWalkFrames, RoseSwordAttackFrames).ToArray());
+            yield return ("attack-1hand", direction, Enumerable.Range(first + OneHandWalkFrames, OneHandAttackFrames).ToArray());
+        }
+    }
+
+    private static IEnumerable<(string, AnimationDirection, int[])> SparklerClips(CustomPart part)
+    {
+        foreach (AnimationDirection direction in Enum.GetValues<AnimationDirection>())
+        {
+            int first = (int)direction * part.Sheet.Columns + 1;
+            int step = first + SparklerIdleFrames;
+            // The body's walk clip opens on its standing frame, so the sparkler's does too.
+            yield return ("walk-equip", direction, [first, .. Enumerable.Range(step, OneHandWalkFrames - 1)]);
+            yield return ("idle-equip", direction, Enumerable.Range(first, SparklerIdleFrames).ToArray());
+            yield return ("attack-1hand", direction, Enumerable.Range(step + OneHandWalkFrames - 1, OneHandAttackFrames).ToArray());
         }
     }
 
