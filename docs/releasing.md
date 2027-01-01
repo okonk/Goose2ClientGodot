@@ -32,7 +32,7 @@ from deep inside the export.
 ## Asset generation
 
 `Assets/Maps`, `Assets/Resources`, and `Assets/Sprites` are generated from the original
-game data and are gitignored. Only `Assets/UI` is tracked (it is hand-made). A fresh
+game data and are gitignored. Hand-made files (`Assets/UI`, `Assets/Shaders`, `Assets/Textures`), sprite manifests and custom parts are tracked. A fresh
 clone therefore cannot build until the assets are generated.
 
 The source data lives outside this repo and its location comes from four environment

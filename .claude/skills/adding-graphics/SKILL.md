@@ -147,5 +147,5 @@ layout, and add it to `All`. Bodies start at 20000; weapon ids follow the highes
 
 It rewrites the whole `animation-manifest.json` and drops non-tile custom sheets such as
 30026, so diff the three manifests against HEAD and keep only your sheet's entries.
-`Assets/Sprites/<Bodies|Hands>/<id>/animations.tres` is gitignored like the other generated
-parts; commit it with `git add -f`.
+Commit `Assets/Sprites/<Bodies|Hands>/<id>/animations.tres` too; five-digit ids are not
+gitignored.
