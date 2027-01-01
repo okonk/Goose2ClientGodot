@@ -40,17 +40,20 @@ public partial class SnowEffect : Node2D
 
     // Nearest-filtered flakes at fractional positions drop or double pixel columns as they move,
     // so each flake's centre is snapped to a whole canvas pixel before drawing.
-    private const string FlakeShaderCode = """
+    private const string FlakeShaderCode = $$"""
         shader_type canvas_item;
         render_mode skip_vertex_transform;
         uniform int frames = 1;
         varying vec4 tint;
+        varying vec2 world;
+        {{WeatherShelter.ShaderCode}}
 
         void vertex() {
             VERTEX.x /= float(frames);
             vec2 origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xy;
             vec2 onCanvas = (CANVAS_MATRIX * vec4(origin, 0.0, 1.0)).xy;
             VERTEX = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy + (round(onCanvas) - onCanvas);
+            world = VERTEX;
             int frame = clamp(int(float(frames) * INSTANCE_CUSTOM.z), 0, frames - 1);
             UV.x = (UV.x + float(frame)) / float(frames);
             tint = COLOR;
@@ -60,6 +63,7 @@ public partial class SnowEffect : Node2D
             ivec2 size = textureSize(TEXTURE, 0);
             ivec2 texel = clamp(ivec2(floor(UV * vec2(size))), ivec2(0), size - ivec2(1));
             COLOR = texelFetch(TEXTURE, texel, 0) * tint;
+            COLOR.a *= 1.0 - sheltered(world);
         }
         """;
 
@@ -142,12 +146,18 @@ public partial class SnowEffect : Node2D
 
     private static Shader? _swirlShader;
 
-    private const string HazeShaderCode = """
+    private const string HazeShaderCode = $$"""
         shader_type canvas_item;
         uniform vec2 size;
         uniform vec2 wind;
         uniform float strength = 0.0;
         uniform float max_alpha;
+        varying vec2 world;
+        {{WeatherShelter.ShaderCode}}
+
+        void vertex() {
+            world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+        }
 
         float hash(vec2 p) {
             uvec2 q = uvec2(ivec2(p) + 65536);
@@ -174,7 +184,7 @@ public partial class SnowEffect : Node2D
             vec2 q = vec2(dot(p, dir) / 260.0, dot(p, vec2(-dir.y, dir.x)) / 70.0);
             float n = fbm(q + vec2(0.0, TIME * 0.08));
             float a = smoothstep(0.42, 0.8, n);
-            COLOR = vec4(0.92, 0.95, 1.0, a * max_alpha * strength);
+            COLOR = vec4(0.92, 0.95, 1.0, a * max_alpha * strength * (1.0 - sheltered(world)));
         }
         """;
 
@@ -193,6 +203,8 @@ public partial class SnowEffect : Node2D
     private Vector2 _viewSize;
     private bool _emitting;
     private Viewport? _viewport;
+
+    public WeatherShelter? Shelter { get; init; }
 
     public SnowStyle Style { get; init; } = SnowStyle.Gentle;
 
@@ -256,6 +268,13 @@ public partial class SnowEffect : Node2D
             AddChild(_haze);
             ((ShaderMaterial)_haze.Material).SetShaderParameter("strength", _emitting ? 1f : 0f);
         }
+        ApplyShelter();
+    }
+
+    public void ApplyShelter()
+    {
+        foreach (var layer in _layers) Shelter?.ApplyTo(layer.Material);
+        Shelter?.ApplyTo(_haze?.Material);
     }
 
     private ColorRect CreateHaze(SnowStyle.Vortex swirl, Vector2 viewSize)

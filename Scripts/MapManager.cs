@@ -19,6 +19,7 @@ public partial class MapManager : Node2D
     private ObjectLayer _objectLayer = null!;   // layer 2 ("Objects 1") as per-object Y-sortable sprites
     private Node2D _objects = null!;     // dropped-item container
     private Camera2D _camera = null!;
+    private LightShadows _shadows = null!;
     private readonly System.Collections.Generic.Dictionary<int, MapItem> _mapObjects = new();
     private int _myLoginId = -1;
     private readonly System.Collections.Generic.Dictionary<int, Character.Character> _characters = new();
@@ -87,6 +88,7 @@ public partial class MapManager : Node2D
 
         if (map == null) { GD.PushError("MapManager: CurrentMap is null"); return; }
         _map = map;
+        Ambience.RoofsChanged(_map);
 
         _tileParticles = new TileParticleLayer(_map, _effects, this);
         var director = new ParticleDirector { Name = "ParticleDirector" };
@@ -115,6 +117,10 @@ public partial class MapManager : Node2D
         MapLights = new MapLightLayer(Ambience) { Name = "MapLights" };
         AddChild(MapLights);
         MapLights.Setup(_map);
+
+        _shadows = new LightShadows { Name = "LightShadows" };
+        AddChild(_shadows);
+        _shadows.Setup(_map, Ambience, _characterRoot, _cache);
 
         GroundZones = new Goose2Client.Map.GroundZoneLayer { Name = "GroundZones", ZIndex = 12, HidesZones = HidesZones };
         AddChild(GroundZones);
@@ -507,6 +513,7 @@ public partial class MapManager : Node2D
     {
         if (x < 0 || y < 0 || x >= _map.Width || y >= _map.Height) return;
         _layers[4].Visible = !_map[x, y].IsRoof;
+        Ambience.SetRoofsOpen(!_layers[4].Visible);
     }
 
     /// <summary>True when the visible roof band covers tile (x,y). Overhead text lives on a
@@ -569,11 +576,15 @@ public partial class MapManager : Node2D
         var p = (TileUpdatePacket)packetObj;
         if (p.X < 0 || p.Y < 0 || p.X >= _map.Width || p.Y >= _map.Height) return;
 
+        bool wasSolid = LightShadows.IsSolid(_map[p.X, p.Y]);
         MapTileUpdate.Apply(_map, p.X, p.Y, p.Flags, p.Tiles, layer =>
         {
-            if (layer == 2) _objectLayer.RefreshCell(p.X, p.Y);        // Y-sorted layer: rebuild the cell
+            if (layer == 2) { _objectLayer.RefreshCell(p.X, p.Y); }   // Y-sorted layer: rebuild the cell
             else _layers[layer].RefreshCell(p.X, p.Y);                 // TileMapLayer: update one cell
+            if (layer is 2 or 4) _shadows.PropsChanged();
+            if (layer == 4) Ambience.RoofsChanged(_map);
         });
+        if (LightShadows.IsSolid(_map[p.X, p.Y]) != wasSolid) _shadows.RebuildWalls();
 
         _minimapImage.SetPixelv(new Vector2I(p.X, p.Y), MinimapColors.PixelColor(_map[p.X, p.Y], _warps.Contains(new Vector2I(p.X, p.Y)), TileColor));
         _minimapDirty = true;

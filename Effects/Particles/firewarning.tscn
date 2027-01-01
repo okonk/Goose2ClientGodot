@@ -1,0 +1,92 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Particles/ParticleEffect.cs" id="1_effect"]
+[ext_resource type="Script" path="res://Scripts/Particles/ParticleLight.cs" id="2_light"]
+
+[sub_resource type="CanvasItemMaterial" id="material_glow"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="gradient_ember"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="texture_ember"]
+gradient = SubResource("gradient_ember")
+width = 2
+height = 2
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="ramp_ember"]
+offsets = PackedFloat32Array(0, 0.15, 0.6, 1)
+colors = PackedColorArray(1, 0.95, 0.6, 0, 1, 0.9, 0.5, 1, 1, 0.5, 0.15, 0.9, 0.8, 0.15, 0.05, 0)
+
+[sub_resource type="Gradient" id="gradient_puff"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.5, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.7, 1, 1, 1, 0.35, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="texture_smoke"]
+gradient = SubResource("gradient_puff")
+width = 18
+height = 18
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="ramp_smoke"]
+offsets = PackedFloat32Array(0, 0.15, 0.55, 1)
+colors = PackedColorArray(1, 0.6, 0.35, 0, 0.92, 0.7, 0.58, 0.75, 0.78, 0.74, 0.73, 0.6, 0.7, 0.7, 0.72, 0)
+
+[sub_resource type="Curve" id="curve_grow"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 1, 1, Vector2(1, 1), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[node name="FireWarning" type="Node2D"]
+script = ExtResource("1_effect")
+Targets = 2
+
+[node name="Front" type="Node2D" parent="."]
+
+[node name="Smoke" type="CPUParticles2D" parent="Front"]
+position = Vector2(0, -8)
+amount = 26
+lifetime = 1.2
+lifetime_randomness = 0.3
+local_coords = false
+texture = SubResource("texture_smoke")
+emission_shape = 3
+emission_rect_extents = Vector2(14, 5)
+direction = Vector2(0, -1)
+spread = 12.0
+gravity = Vector2(2, -10)
+initial_velocity_min = 18
+initial_velocity_max = 44
+scale_amount_min = 0.6
+scale_amount_max = 1.25
+scale_amount_curve = SubResource("curve_grow")
+color_ramp = SubResource("ramp_smoke")
+
+[node name="Sparks" type="CPUParticles2D" parent="Front"]
+material = SubResource("material_glow")
+position = Vector2(0, -8)
+amount = 7
+lifetime = 0.6
+local_coords = false
+texture = SubResource("texture_ember")
+emission_shape = 3
+emission_rect_extents = Vector2(14, 4)
+direction = Vector2(0, -1)
+spread = 30.0
+gravity = Vector2(0, 30)
+initial_velocity_min = 20
+initial_velocity_max = 48
+color_ramp = SubResource("ramp_ember")
+
+[node name="Light" type="Node2D" parent="."]
+script = ExtResource("2_light")
+Radius = 88
+Intensity = 0.2
+LightColor = Color(1, 0.4, 0.2, 1)
+Flicker = 0.6

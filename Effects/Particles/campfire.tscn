@@ -125,7 +125,7 @@ initial_velocity_min = 22
 initial_velocity_max = 45
 color_ramp = SubResource("ramp_ember")
 
-[node name="Light" type="PointLight2D" parent="."]
+[node name="Light" type="Node2D" parent="."]
 script = ExtResource("2_light")
 Radius = 144
 Intensity = 1.0

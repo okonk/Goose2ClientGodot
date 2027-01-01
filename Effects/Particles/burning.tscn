@@ -90,7 +90,7 @@ scale_amount_max = 1.0
 scale_amount_curve = SubResource("curve_shrink")
 color_ramp = SubResource("ramp_flame")
 
-[node name="Light" type="PointLight2D" parent="."]
+[node name="Light" type="Node2D" parent="."]
 script = ExtResource("2_light")
 Radius = 96
 Intensity = 0.8

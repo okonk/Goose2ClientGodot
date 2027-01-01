@@ -137,8 +137,8 @@ internal static class ParticlesSelfTest
 
         var effects = mapScene.GetNode<Node2D>("World/Effects");
         int particleBaseline = Count<CpuParticles2D>(tree.Root);
-        int lightBaseline = Count<PointLight2D>(tree.Root);
-        GD.Print($"[particles_selftest] OK baseline: {particleBaseline} CpuParticles2D, {lightBaseline} PointLight2D, viewport {mapScene.Size}");
+        int lightBaseline = Count<Goose2Client.Map.WorldLight>(tree.Root);
+        GD.Print($"[particles_selftest] OK baseline: {particleBaseline} CpuParticles2D, {lightBaseline} WorldLight, viewport {mapScene.Size}");
 
         EnsureFixtureBody(BodyA);
         EnsureFixtureBody(BodyB);
@@ -150,16 +150,16 @@ internal static class ParticlesSelfTest
         Assert(player != null, "MKC did not spawn the local player");
         Assert(player!.X == 0 && player.Y == 0, $"local player at ({player.X},{player.Y}) != (0,0)");
         Assert(mm.MyLoginId == 7, $"MyLoginId {mm.MyLoginId} != 7");
-        Assert(Count<PointLight2D>(tree.Root) == lightBaseline + 1, "local player light missing after SUC");
+        Assert(Count<Goose2Client.Map.WorldLight>(tree.Root) == lightBaseline + 1, "local player light missing after SUC");
 
         int charsAfterSpawn = mm.Characters.Count();
-        int lightsAfterSpawn = Count<PointLight2D>(tree.Root);
+        int lightsAfterSpawn = Count<Goose2Client.Map.WorldLight>(tree.Root);
         gm.PacketManager.Handle(Mkc7);
         await Frame();
         player = mm.GetCharacter(7);
         Assert(player is { } && GodotObject.IsInstanceValid(player!), "duplicate MKC dropped the character");
         Assert(mm.Characters.Count() == charsAfterSpawn, $"duplicate MKC left {mm.Characters.Count()} characters (want {charsAfterSpawn})");
-        Assert(Count<PointLight2D>(tree.Root) == lightsAfterSpawn, "duplicate MKC changed the light count");
+        Assert(Count<Goose2Client.Map.WorldLight>(tree.Root) == lightsAfterSpawn, "duplicate MKC changed the light count");
         GD.Print("[particles_selftest] OK local player established; duplicate MKC leaves one character");
 
         var ground = player!.GetNode<Node2D>("ParticleGround");
@@ -196,6 +196,8 @@ internal static class ParticlesSelfTest
             ("campfire", new[] { Goose2Client.Particles.ParticleTargets.Tiles }),
             ("arcane", new[] { Goose2Client.Particles.ParticleTargets.Characters }),
             ("steam", new[] { Goose2Client.Particles.ParticleTargets.Tiles }),
+            ("firewall", new[] { Goose2Client.Particles.ParticleTargets.Tiles }),
+            ("firewarning", new[] { Goose2Client.Particles.ParticleTargets.Tiles }),
         })
         {
             Assert(Goose2Client.Particles.ParticleName.IsValid(name), $"scene name '{name}' is invalid");
@@ -216,7 +218,7 @@ internal static class ParticlesSelfTest
             Assert(emitters.Count > 0, $"scene {name} has no emitters");
             Assert(emitters.TrueForAll(p => !p.OneShot), $"scene {name} has a one-shot emitter");
             Assert(emitters.Sum(p => p.Amount) <= 100, $"scene {name} has {emitters.Sum(p => p.Amount)} particles (> 100)");
-            Assert(FindAll<PointLight2D>(root).Count <= 1, $"scene {name} has more than one light");
+            Assert(FindAll<Goose2Client.Map.WorldLight>(root).Count <= 1, $"scene {name} has more than one light");
             if (effect.Anchor == Goose2Client.Particles.ParticleAnchor.HpBar)
                 Assert((effect.Targets & Goose2Client.Particles.ParticleTargets.Tiles) == 0,
                     $"HP-bar scene {name} supports tiles");
@@ -242,8 +244,8 @@ internal static class ParticlesSelfTest
         Assert(camp0.Count == 3, $"campfire emitter count {camp0.Count} != 3");
         Assert(camp0.TrueForAll(p => p.Preprocess == p.Lifetime && p.Emitting),
             "pre-DSM campfire not pre-warmed (Preprocess == Lifetime)");
-        Assert(FindAll<PointLight2D>(effects).Count == 1, "campfire light not under Effects");
-        Assert(Count<PointLight2D>(tree.Root) == lightBaseline + 2, "tree light count wrong after campfire");
+        Assert(FindAll<Goose2Client.Map.WorldLight>(effects).Count == 1, "campfire light not under Effects");
+        Assert(Count<Goose2Client.Map.WorldLight>(tree.Root) == lightBaseline + 2, "tree light count wrong after campfire");
         GD.Print("[particles_selftest] OK pre-DSM campfire starts pre-warmed (initial map state, already running)");
 
         gm.PacketManager.Handle("APC7,burning,250");
@@ -289,7 +291,7 @@ internal static class ParticlesSelfTest
         await Frame();
         Assert(second.TrueForAll(p => GodotObject.IsInstanceValid(p) && !p.Emitting), "removal did not stop emission");
         await WaitFor(() => all.TrueForAll(p => !GodotObject.IsInstanceValid(p)), 3000, "burning fade frees");
-        Assert(Count<PointLight2D>(tree.Root) == lightBaseline + 2, "burning lights not freed after the fade");
+        Assert(Count<Goose2Client.Map.WorldLight>(tree.Root) == lightBaseline + 2, "burning lights not freed after the fade");
         GD.Print("[particles_selftest] OK expiry and removal stop emission, then free");
 
         gm.PacketManager.Handle("DSM");
@@ -373,7 +375,7 @@ internal static class ParticlesSelfTest
         GD.Print($"[particles_selftest] OK translucent: emitter alpha 0.5, light energy {energyFull} -> {energyHalf} at forced darkness");
 
         int charsBefore8 = mm.Characters.Count();
-        int lightsBefore8 = Count<PointLight2D>(tree.Root);
+        int lightsBefore8 = Count<Goose2Client.Map.WorldLight>(tree.Root);
         gm.PacketManager.Handle(Mkc8);
         await Frame();
         var c8 = mm.GetCharacter(8);
@@ -398,22 +400,22 @@ internal static class ParticlesSelfTest
         await Frame();
         Assert(mm.GetCharacter(8) == null, "ERC did not erase the character");
         Assert(mm.Characters.Count() == charsBefore8, "character count not back to baseline after ERC");
-        Assert(Count<PointLight2D>(tree.Root) == lightsBefore8, "light count not back to baseline after ERC");
+        Assert(Count<Goose2Client.Map.WorldLight>(tree.Root) == lightsBefore8, "light count not back to baseline after ERC");
         gm.PacketManager.Handle("APC8,burning,-1");
         gm.PacketManager.Handle("APC8,poison,100");
         await Frame();
-        Assert(Count<PointLight2D>(tree.Root) == lightsBefore8, "late particle packets for an erased character created nodes");
+        Assert(Count<Goose2Client.Map.WorldLight>(tree.Root) == lightsBefore8, "late particle packets for an erased character created nodes");
         GD.Print("[particles_selftest] OK hidden character hides layers and light; duplicate MKC leaves one character; ERC frees everything and later packets no-op");
 
         int partsJ = Count<CpuParticles2D>(tree.Root);
-        int lightsJ = Count<PointLight2D>(tree.Root);
+        int lightsJ = Count<Goose2Client.Map.WorldLight>(tree.Root);
         gm.PacketManager.Handle("APC7,nope,100");
         gm.PacketManager.Handle("APC7,campfire,100");
         gm.PacketManager.Handle("APM33,1,campfire,100");
         gm.PacketManager.Handle("APC999,burning,100");
         gm.PacketManager.Handle("APC7,burning,-2");
         await Frame();
-        Assert(Count<CpuParticles2D>(tree.Root) == partsJ && Count<PointLight2D>(tree.Root) == lightsJ
+        Assert(Count<CpuParticles2D>(tree.Root) == partsJ && Count<Goose2Client.Map.WorldLight>(tree.Root) == lightsJ
                && mm.Characters.Count() == 1, "bad inputs changed node counts");
         GD.Print("[particles_selftest] OK bad inputs (unknown name, wrong target, OOB tile, unknown character, duration -2) create nothing");
 
@@ -468,6 +470,18 @@ internal static class ParticlesSelfTest
         Assert(tupFront.Position == bottom && tupBehind.Position == bottom - new Vector2(0, 1),
             "TUP moved the tile containers");
         gm.PacketManager.Handle("RPM1,1,campfire");
+
+        gm.PacketManager.Handle("APM1,1,firewall,-1");
+        await Frame();
+        var fireSheet = FindAll<Goose2Client.Particles.FlameSheet>(tupFront).SingleOrDefault();
+        Assert(fireSheet is { Dying: false, Heat: < 1f }, "new firewall did not start growing from low heat");
+        await WaitFor(() => fireSheet!.Heat == 1f, 2000, "firewall ignite");
+        gm.PacketManager.Handle("RPM1,1,firewall");
+        await Frame();
+        Assert(GodotObject.IsInstanceValid(fireSheet) && fireSheet!.Dying, "removed firewall did not die down");
+        await WaitFor(() => !GodotObject.IsInstanceValid(fireSheet), 3000, "firewall freed after dying down");
+        GD.Print("[particles_selftest] OK firewall grows when lit and dies down when removed");
+
         GD.Print("[particles_selftest] OK tile effect survives TUP and sorts around the standing occupant");
 
         // ~256 px cull margin around the viewport (ParticleDirector), so stay a buffer inside it.
@@ -589,8 +603,8 @@ internal static class ParticlesSelfTest
             $"scene cache count {Goose2Client.Particles.ParticleEffectLibrary.SceneCount} != 0 after map exit");
         Assert(Count<CpuParticles2D>(tree.Root) == particleBaseline,
             $"particle count {Count<CpuParticles2D>(tree.Root)} != baseline {particleBaseline}");
-        Assert(Count<PointLight2D>(tree.Root) == lightBaseline,
-            $"light count {Count<PointLight2D>(tree.Root)} != baseline {lightBaseline}");
+        Assert(Count<Goose2Client.Map.WorldLight>(tree.Root) == lightBaseline,
+            $"light count {Count<Goose2Client.Map.WorldLight>(tree.Root)} != baseline {lightBaseline}");
         Assert(FindOne(tree.Root, "TileParticleGround") == null, "TileParticleGround survived map exit");
         GD.Print("[particles_selftest] OK map exit: cache empty, counts at baseline, no TileParticleGround");
 

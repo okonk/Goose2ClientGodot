@@ -15,15 +15,18 @@ public partial class AmbienceManager : Node2D
 
     public float Darkness { get; private set; }
     public float TimeOfDay { get; private set; }
+    public bool HasDayCycle => _durationMs > 0;
     public WeatherType CurrentWeather { get; private set; } = WeatherType.Clear;
     public bool IsNight => AmbienceMath.IsNight(TimeOfDay);
     public event Action? WeatherChanged;
-    internal CanvasModulate TintNode { get; private set; } = null!;
+    internal LightMapOverlay LightMap { get; private set; } = null!;
+    internal ColorRect TintNode { get; private set; } = null!;
 
     internal GpuParticles2D? _rain;
     internal SnowEffect? _snow;
     internal SnowEffect? _blizzard;
     private GpuParticles2D? _storm;
+    private readonly WeatherShelter _shelter = new();
     internal ColorRect? _fog;
     private ColorRect? _flash;
     private Tween? _weatherTween, _flashTween;
@@ -36,9 +39,9 @@ public partial class AmbienceManager : Node2D
 
     public override void _Ready()
     {
-        var lightMap = new LightMapOverlay();
-        TintNode = lightMap.Tint;
-        AddChild(lightMap);
+        LightMap = new LightMapOverlay();
+        TintNode = LightMap.Tint;
+        AddChild(LightMap);
         GameManager.Instance.PacketManager.Listen<MapAmbiencePacket>(OnAmbience);
         _listening = true;
     }
@@ -72,10 +75,10 @@ public partial class AmbienceManager : Node2D
     {
         var size = GetViewport().GetVisibleRect().Size;
         _rain = CreateWeatherParticles(camera, "Rain", 800f, new Color(0.63f, 0.77f, 1f, 0.7f), size);
-        _snow = new SnowEffect { Name = "Snow" };
+        _snow = new SnowEffect { Name = "Snow", Shelter = _shelter };
         camera.AddChild(_snow);
         _snow.Setup(size);
-        _blizzard = new SnowEffect { Name = "Blizzard", Style = SnowStyle.Blizzard };
+        _blizzard = new SnowEffect { Name = "Blizzard", Shelter = _shelter, Style = SnowStyle.Blizzard };
         camera.AddChild(_blizzard);
         _blizzard.Setup(size);
         _storm = CreateWeatherParticles(camera, "Storm", 1200f, new Color(0.5f, 0.6f, 0.8f, 0.8f), size);
@@ -90,6 +93,27 @@ public partial class AmbienceManager : Node2D
         layer.AddChild(_flash);
 
         _lightningTimer = (float)GD.RandRange(LightningMinInterval, LightningMaxInterval);
+    }
+
+    public void RoofsChanged(MapEditor.Core.MapDocument map)
+    {
+        _shelter.Load(map);
+        ApplyShelter();
+    }
+
+    public void SetRoofsOpen(bool open)
+    {
+        if (_shelter.RoofsOpen == open) return;
+        _shelter.RoofsOpen = open;
+        ApplyShelter();
+    }
+
+    private void ApplyShelter()
+    {
+        _snow?.ApplyShelter();
+        _blizzard?.ApplyShelter();
+        _shelter.ApplyTo(_rain?.Material);
+        _shelter.ApplyTo(_storm?.Material);
     }
 
     private GpuParticles2D CreateWeatherParticles(Camera2D parent, string name, float speed, Color color, Vector2 size)
@@ -117,6 +141,7 @@ public partial class AmbienceManager : Node2D
             Preprocess = lifetime,
             Texture = _particleTexture ??= CreateParticleTexture(),
             ProcessMaterial = material,
+            Material = WeatherShelter.ParticleMaterial(),
             Position = new Vector2(0, -size.Y / 2f - 64),
         };
         parent.AddChild(p);

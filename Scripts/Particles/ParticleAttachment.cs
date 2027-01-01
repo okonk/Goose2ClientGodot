@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Goose2Client.Map;
 
 namespace Goose2Client.Particles
 {
@@ -8,22 +9,24 @@ namespace Goose2Client.Particles
     {
         private readonly List<CanvasItem> _layers;
         private readonly List<CpuParticles2D> _particles;
+        private readonly List<FlameSheet> _flames;
         private readonly CanvasItem? _ground;
         private readonly CanvasItem? _behind;
         private readonly CanvasItem? _front;
         private readonly ParticleAnchor _anchor;
-        private readonly PointLight2D? _light;
+        private readonly WorldLight? _light;
         private readonly float _lightEnergy;
         private bool _released;
         private bool _freed;
         private bool _visible = true;
         private bool _culled;
 
-        private ParticleAttachment(ParticleAnchor anchor, List<CanvasItem> layers, List<CpuParticles2D> particles, CanvasItem? ground, CanvasItem? behind, CanvasItem? front, PointLight2D? light, float lightEnergy)
+        private ParticleAttachment(ParticleAnchor anchor, List<CanvasItem> layers, List<CpuParticles2D> particles, List<FlameSheet> flames, CanvasItem? ground, CanvasItem? behind, CanvasItem? front, WorldLight? light, float lightEnergy)
         {
             _anchor = anchor;
             _layers = layers;
             _particles = particles;
+            _flames = flames;
             _ground = ground;
             _behind = behind;
             _front = front;
@@ -43,17 +46,23 @@ namespace Goose2Client.Particles
             var behindLayer = effect.GetNodeOrNull<CanvasItem>("Behind");
             var frontLayer = effect.GetNodeOrNull<CanvasItem>("Front");
             var light = effect.GetNodeOrNull<CanvasItem>("Light");
-            var pointLight = light as PointLight2D;
+            var pointLight = light as WorldLight;
             // ParticleLight computes its own energy every frame from its exports, so its
             // scene-time energy is not the base for presentation scaling.
             var lightEnergy = pointLight is not ParticleLight ? pointLight?.Energy ?? 0.0f : 0.0f;
 
             var particles = new List<CpuParticles2D>();
+            var flames = new List<FlameSheet>();
             foreach (var layer in new[] { groundLayer, behindLayer, frontLayer, light })
                 if (layer != null)
-                    CollectParticles(layer, particles);
+                {
+                    Collect(layer, particles);
+                    Collect(layer, flames);
+                }
             foreach (var p in particles)
                 p.Preprocess = alreadyRunning ? p.Lifetime : 0.0;
+            foreach (var flame in flames)
+                flame.StartLit = alreadyRunning;
 
             var layers = new List<CanvasItem>();
             Move(groundLayer, ground, layers);
@@ -63,7 +72,7 @@ namespace Goose2Client.Particles
 
             var anchor = effect.Anchor;
             effect.Free();
-            return new ParticleAttachment(anchor, layers, particles, groundLayer, behindLayer, frontLayer, pointLight, lightEnergy);
+            return new ParticleAttachment(anchor, layers, particles, flames, groundLayer, behindLayer, frontLayer, pointLight, lightEnergy);
         }
 
         public void SetAnchorHeight(float height)
@@ -112,6 +121,9 @@ namespace Goose2Client.Particles
             foreach (var p in _particles)
                 if (GodotObject.IsInstanceValid(p))
                     p.Emitting = false;
+            foreach (var flame in _flames)
+                if (GodotObject.IsInstanceValid(flame))
+                    flame.Die();
 
             var delay = Delay();
             if (_light is ParticleLight { } particleLight && GodotObject.IsInstanceValid(particleLight))
@@ -149,7 +161,7 @@ namespace Goose2Client.Particles
             layers.Add(layer);
         }
 
-        private static void CollectParticles(Node layer, List<CpuParticles2D> into)
+        private static void Collect<T>(Node layer, List<T> into) where T : Node
         {
             var stack = new Stack<Node>();
             stack.Push(layer);
@@ -158,8 +170,8 @@ namespace Goose2Client.Particles
                 var node = stack.Pop();
                 foreach (var child in node.GetChildren())
                 {
-                    if (child is CpuParticles2D p)
-                        into.Add(p);
+                    if (child is T match)
+                        into.Add(match);
                     else
                         stack.Push(child);
                 }
@@ -184,6 +196,9 @@ namespace Goose2Client.Particles
                     continue;
                 max = Math.Max(max, p.Lifetime / p.SpeedScale);
             }
+            foreach (var flame in _flames)
+                if (GodotObject.IsInstanceValid(flame))
+                    max = Math.Max(max, flame.DieSeconds);
             return max;
         }
 

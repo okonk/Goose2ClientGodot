@@ -80,4 +80,12 @@ public class CharacterAnchorTests
     [InlineData(33, "mounted-idle-up", 0)]
     public void MountedHairYOffset_leaves_other_art_unchanged(int graphicId, string animation, int frame)
         => Assert.Equal(0, CharacterAnchor.MountedHairYOffset(graphicId, animation, frame));
+
+    [Theory]
+    [InlineData(48, 48, 48, 0)]
+    [InlineData(48, 48, 45, 0)]
+    [InlineData(32, 32, 32, 0)]
+    [InlineData(171, 171, 170, 61)]
+    public void Overhang_IsHowFarTallArtReachesBelowTheTile(int anchor, int frame, int bottom, int expected)
+        => Assert.Equal(expected, CharacterAnchor.Overhang(anchor, frame, bottom));
 }

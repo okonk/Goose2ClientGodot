@@ -4,13 +4,9 @@ using Goose2Client.Map;
 
 namespace Goose2Client.Particles
 {
-    public partial class ParticleLight : PointLight2D
+    public partial class ParticleLight : WorldLight
     {
         public const string Group = "ParticleLights";
-        private const float TextureRadius = 128f;
-
-        [Export]
-        public int Radius { get; set; }
 
         [Export]
         public float Intensity { get; set; }
@@ -31,17 +27,14 @@ namespace Goose2Client.Particles
         public override void _Ready()
         {
             _seed = (int)GetInstanceId();
-            Texture = GD.Load<Texture2D>("res://Assets/Textures/light_gradient.png");
-            BlendMode = BlendModeEnum.Add;
-            TextureScale = Radius * (float)MapEditor.Core.MapLightMath.Reach / TextureRadius;
             Rotation = (float)MapEditor.Core.MapLightMath.Rotation(_seed);
             Color = LightColor;
             Energy = 0;
-            LightMapOverlay.Target(this);
         }
 
         public override void _EnterTree()
         {
+            base._EnterTree();
             if (!IsInGroup(Group))
                 AddToGroup(Group);
         }
@@ -72,9 +65,10 @@ namespace Goose2Client.Particles
                     break;
                 }
             }
-            // Modulate does not dim a Light2D, so the presentation alpha and the release fade
+            // Modulate does not dim a WorldLight, so the presentation alpha and the release fade
             // are multiplied into the energy explicitly.
-            Energy = Intensity * darkness * (float)MapEditor.Core.MapLightMath.FlickerFactor(Flicker, _time, _seed) * _alpha * _fade;
+            SteadyEnergy = Intensity * darkness * _alpha * _fade;
+            Energy = SteadyEnergy * (float)MapEditor.Core.MapLightMath.FlickerFactor(Flicker, _time, _seed);
         }
 
         public void SetPresentation(float alpha) => _alpha = alpha;

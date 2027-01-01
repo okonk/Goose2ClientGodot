@@ -6,10 +6,8 @@ namespace Goose2Client.Map;
 
 public partial class MapLightLayer : Node2D
 {
-    private const float TextureRadius = 128f;
-
     private readonly AmbienceManager _ambience;
-    private readonly List<PointLight2D> _nodes = new();
+    private readonly List<WorldLight> _nodes = new();
     private MapLightState _state = new(System.Array.Empty<MapLight>());
     private double _time;
 
@@ -20,33 +18,29 @@ public partial class MapLightLayer : Node2D
 
     public MapLightState State => _state;
 
-    public IReadOnlyList<PointLight2D> Lights => _nodes;
+    public IReadOnlyList<WorldLight> Lights => _nodes;
 
     public void Setup(MapDocument map)
     {
-        foreach (PointLight2D node in _nodes)
+        foreach (WorldLight node in _nodes)
         {
             node.QueueFree();
         }
 
         _nodes.Clear();
         _state = new MapLightState(map.Lights.ToArray());
-        var texture = GD.Load<Texture2D>("res://Assets/Textures/light_gradient.png");
         for (int i = 0; i < _state.Count; i++)
         {
             MapLight light = _state[i];
-            var node = new PointLight2D
+            var node = new WorldLight
             {
                 Name = $"Light{i}",
-                Texture = texture,
-                BlendMode = Light2D.BlendModeEnum.Add,
-                TextureScale = light.Radius * (float)MapLightMath.Reach / TextureRadius,
+                Radius = light.Radius,
                 Rotation = (float)MapLightMath.Rotation(MapLightMath.Seed(light)),
                 Color = new Color(light.Color | 0xFFu),
                 Position = new Vector2(light.X, light.Y),
                 Energy = 0,
             };
-            LightMapOverlay.Target(node);
             AddChild(node);
             _nodes.Add(node);
         }
@@ -73,6 +67,7 @@ public partial class MapLightLayer : Node2D
         {
             float energy = _state.Energy(i, darkness, _time);
             _nodes[i].Energy = energy;
+            _nodes[i].SteadyEnergy = energy / (float)MapLightMath.FlickerFactor(_state[i], _time, i);
             _nodes[i].Enabled = energy > 0f;
         }
     }

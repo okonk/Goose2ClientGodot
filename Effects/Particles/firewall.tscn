@@ -1,0 +1,70 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Particles/ParticleEffect.cs" id="1_effect"]
+[ext_resource type="Script" path="res://Scripts/Particles/ParticleLight.cs" id="2_light"]
+[ext_resource type="Script" path="res://Scripts/Particles/FlameSheet.cs" id="3_flame"]
+[ext_resource type="Shader" path="res://Assets/Shaders/fire_wall.gdshader" id="4_shader"]
+
+[sub_resource type="ShaderMaterial" id="material_flame"]
+shader = ExtResource("4_shader")
+shader_parameter/height = 64.0
+
+[sub_resource type="CanvasItemMaterial" id="material_glow"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="gradient_ember"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="texture_ember"]
+gradient = SubResource("gradient_ember")
+width = 2
+height = 2
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="GradientTexture2D" id="texture_sheet"]
+gradient = SubResource("gradient_ember")
+width = 32
+height = 64
+
+[sub_resource type="Gradient" id="ramp_ember"]
+offsets = PackedFloat32Array(0, 0.15, 0.6, 1)
+colors = PackedColorArray(1, 0.95, 0.6, 0, 1, 0.9, 0.5, 1, 1, 0.5, 0.15, 0.9, 0.8, 0.15, 0.05, 0)
+
+[node name="FireWall" type="Node2D"]
+script = ExtResource("1_effect")
+Targets = 2
+
+[node name="Front" type="Node2D" parent="."]
+
+[node name="Flame" type="Sprite2D" parent="Front"]
+material = SubResource("material_flame")
+texture = SubResource("texture_sheet")
+centered = false
+offset = Vector2(-16, -64)
+script = ExtResource("3_flame")
+
+[node name="Embers" type="CPUParticles2D" parent="Front"]
+material = SubResource("material_glow")
+position = Vector2(0, -18)
+amount = 4
+lifetime = 1.1
+local_coords = false
+texture = SubResource("texture_ember")
+emission_shape = 3
+emission_rect_extents = Vector2(15, 6)
+direction = Vector2(0, -1)
+spread = 20.0
+gravity = Vector2(3, -14)
+initial_velocity_min = 26
+initial_velocity_max = 56
+color_ramp = SubResource("ramp_ember")
+
+[node name="Light" type="Node2D" parent="."]
+script = ExtResource("2_light")
+Radius = 112
+Intensity = 0.28
+LightColor = Color(1, 0.36, 0.13, 1)
+Flicker = 0.25

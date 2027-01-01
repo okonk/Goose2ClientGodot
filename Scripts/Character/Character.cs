@@ -425,11 +425,40 @@ namespace Goose2Client.Character
 
         private void RemoveSlot(CharacterSlot slot)
         {
+            _shadowFrames = null;
             if (_slots.Remove(slot, out var s)) s.Sprite.QueueFree();
         }
 
-        private static void AlignSlotSprite(CharacterSlot kind, Slot slot)
+        // Tall bodies are centred on the tile, so their art touches the ground below this node.
+        public (float GroundY, float Height, bool Broad, IReadOnlyList<(Texture2D Texture, Vector2 Offset)> Frames) Shadow(float lift)
         {
+            if (_shadowFrames != null) return (_shadowGround, _shadowHeight, _shadowBroad, _shadowFrames);
+            var (_, _, overhang, wide) = RestingBody();
+            _shadowBroad = wide || overhang > BroadOverhang;
+            _shadowGround = overhang - lift;
+            _shadowHeight = Height + overhang;
+            _shadowFrames = new List<(Texture2D, Vector2)>();
+            foreach (var slot in _slots.Values)
+            {
+                var sprite = slot.Sprite;
+                if (!sprite.Visible || sprite.SpriteFrames is not { } frames || !frames.HasAnimation(sprite.Animation)
+                    || sprite.Frame >= frames.GetFrameCount(sprite.Animation))
+                    continue;
+                if (FrameTextureCache.Get(frames, sprite.Animation, sprite.Frame) is { } texture)
+                    _shadowFrames.Add((texture, sprite.Offset - new Vector2(0, _shadowGround)));
+            }
+            return (_shadowGround, _shadowHeight, _shadowBroad, _shadowFrames);
+        }
+
+        private List<(Texture2D Texture, Vector2 Offset)>? _shadowFrames;
+        private float _shadowGround;
+        private float _shadowHeight;
+        private bool _shadowBroad;
+        private const int BroadOverhang = 16;
+
+        private void AlignSlotSprite(CharacterSlot kind, Slot slot)
+        {
+            _shadowFrames = null;
             var sprite = slot.Sprite;
             var frames = sprite.SpriteFrames;
             if (frames == null || !frames.HasAnimation(sprite.Animation) || sprite.Frame >= frames.GetFrameCount(sprite.Animation))
@@ -468,15 +497,21 @@ namespace Goose2Client.Character
         {
             get
             {
-                if (!_slots.TryGetValue(CharacterSlot.Body, out var b)) return 0;
-                EnsureHeights();
-                // Resting pose only — ignore IsMoving / attack-lock so overlays stay fixed.
-                string motion = CharacterMotion.State(isMoving: false, lockedMotion: null, isMounted: IsMounted);
-                string clip = ResolveClip(b, motion, BodyState) ?? "idle-down";
-                int h = _heights.GetHeight($"Body-{b.GraphicId}-{clip}");
-                int content = BodyContentHeight.Get(b.Sprite.SpriteFrames, clip, h);
+                var (h, content, _, _) = RestingBody();
                 return content > 0 ? System.Math.Min(h, content + ContentHeightBuffer) : h;
             }
+        }
+
+        private (int Anchor, int Content, int Overhang, bool Wide) RestingBody()
+        {
+            if (!_slots.TryGetValue(CharacterSlot.Body, out var b)) return default;
+            EnsureHeights();
+            // Resting pose only — ignore IsMoving / attack-lock so overlays stay fixed.
+            string motion = CharacterMotion.State(isMoving: false, lockedMotion: null, isMounted: IsMounted);
+            string clip = ResolveClip(b, motion, BodyState) ?? "idle-down";
+            int h = _heights.GetHeight($"Body-{b.GraphicId}-{clip}");
+            var (content, overhang, wide) = BodyContentHeight.Get(b.Sprite.SpriteFrames, clip, h);
+            return (h, content, IsMounted ? 0 : overhang, wide && !IsMounted);
         }
 
         /// <summary>Hit-test: does a world-space point lie inside the Body slot's sprite rect?
@@ -852,6 +887,7 @@ namespace Goose2Client.Character
         /// mounted art) are hidden, matching Unity's Blank override.</summary>
         protected void PlayCurrent()
         {
+            _shadowFrames = null;
             foreach (var (slot, s) in _slots)
             {
                 bool slotMounted = IsMounted && slot != CharacterSlot.Mount;

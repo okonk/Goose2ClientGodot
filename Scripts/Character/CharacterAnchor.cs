@@ -19,6 +19,9 @@ namespace Goose2Client.Character
         public static int ContentHeight(int anchorHeight, int frameHeight, int opaqueTop) =>
             frameHeight / 2 - OffsetY(anchorHeight) - opaqueTop;
 
+        public static int Overhang(int anchorHeight, int frameHeight, int opaqueBottom) =>
+            Math.Max(0, OffsetY(anchorHeight) - frameHeight / 2 + opaqueBottom);
+
         // 48 fallback mirrors RepositionOverlays / BridgedNameLabel: a character without a body
         // slot must not anchor its icon to its feet.
         public static Vector2 IconPosition(int bodyHeight, Vector2 textureSize, float nameTopOffset, float gap)

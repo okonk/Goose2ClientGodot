@@ -114,12 +114,11 @@ internal static class AmbienceSelfTest
         Assert(mapLights.Count == 2, $"map light count {mapLights.Count} != 2");
         Assert(ReferenceEquals(mapLights[0].GetViewport(), mapScene), "map lights are not in the map SubViewport");
         Assert(mapLights[0].Position == new Vector2(48, 48), $"map light position {mapLights[0].Position}");
-        Assert(Mathf.Abs(mapLights[0].TextureScale - 112f * 1.7f / 128f) < 0.001f, $"map light scale {mapLights[0].TextureScale}");
+        Assert(mapLights[0].Radius == 112, $"map light radius {mapLights[0].Radius}");
         Assert(Mathf.Abs(mapLights[0].Energy - 0.7f) < 0.001f, $"night-only light energy {mapLights[0].Energy} != 0.7");
         Assert(!mapLights[1].Enabled, "starts-off light is enabled");
-        foreach (var l in new PointLight2D[] { light, mapLights[0], mapLights[1] })
-            Assert(l.RangeLayerMin == LightMapOverlay.LightLayer && l.RangeLayerMax == LightMapOverlay.LightLayer,
-                $"{l.Name} lights the world directly instead of the light map");
+        Assert(!light.CastsShadows, "the player's own glow casts shadows");
+        Assert(mapLights[0].CastsShadows, "map lights do not cast shadows");
         gm.PacketManager.Handle("MLGhouse1,1");
         gm.PacketManager.Handle("MLGcamp,0");
         await Frame();
@@ -131,7 +130,8 @@ internal static class AmbienceSelfTest
         await Frame();
         var entityLight = mc.GetNodeOrNull<EntityLight>(EntityLight.NodeName);
         Assert(entityLight != null, "LGT did not give the local player an entity light");
-        Assert(Mathf.Abs(entityLight!.Energy - 0.8f * 0.7f) < 0.001f, $"entity light energy {entityLight.Energy} != 0.56");
+        Assert(entityLight!.CastsShadows, "a held light does not cast shadows");
+        Assert(Mathf.Abs(entityLight.Energy - 0.8f * 0.7f) < 0.001f, $"entity light energy {entityLight.Energy} != 0.56");
         Assert(light.Energy == 0, $"default light still on ({light.Energy}) under a server light");
         gm.PacketManager.Handle("LGT8,64,500,4294967295");
         gm.PacketManager.Handle("LGT7,0,0,0");
