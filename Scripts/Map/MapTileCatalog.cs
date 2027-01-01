@@ -46,6 +46,8 @@ public sealed class MapTileCatalog
         {
             Texture = tex,
             TextureRegionSize = new Vector2I(w, h),
+            // Padding gives every source its own texture copy, which breaks batching between tiles of one sheet.
+            UseTexturePadding = false,
         };
         source.CreateTile(Vector2I.Zero);
         source.GetTileData(Vector2I.Zero, 0).TextureOrigin = MapCoords.BottomCenterTextureOrigin(w, h);
