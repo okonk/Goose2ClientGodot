@@ -81,7 +81,8 @@ public static class NightLightMap
         var pixels = new uint[width * height];
         for (int i = 0; i < pixels.Length; i++)
         {
-            pixels[i] = 0xFF000000u | (ToByte(r[i]) << 16) | (ToByte(g[i]) << 8) | ToByte(b[i]);
+            double scale = 1.0 / Math.Max(1.0, Math.Max(r[i], Math.Max(g[i], b[i])));
+            pixels[i] = 0xFF000000u | (ToByte(r[i] * scale) << 16) | (ToByte(g[i] * scale) << 8) | ToByte(b[i] * scale);
         }
 
         return pixels;

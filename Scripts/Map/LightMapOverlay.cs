@@ -3,29 +3,41 @@ using Godot;
 
 namespace Goose2Client.Map;
 
-// Paints (tint + lights) into an off-screen group, then multiplies the world by it. The 8-bit group clamps
-// that sum to 1, so overlapping lights never push a pixel past its original colour. Matches NightLightMap in
-// the editor. Godot's own 2D lights are not used because they stop at 16 per canvas item.
-public partial class LightMapOverlay : CanvasGroup
+// Adds up the lights in an off-screen viewport, then multiplies the world by tint + lights. The viewport is HDR so
+// that the shader sees how far overlapping lights overshoot and can scale them back without changing their colour.
+// Matches NightLightMap in the editor. Godot's own 2D lights are not used because they stop at 16 per canvas item.
+public partial class LightMapOverlay : Sprite2D
 {
     // Draws after everything in the world canvas, including weather.
     private const int AboveWorld = 4000;
     private const float BlurMargin = 16f;
 
+    private readonly SubViewport _lights = new()
+    {
+        Name = "LightViewport",
+        UseHdr2D = true,
+        TransparentBg = true,
+        Disable3D = true,
+        GuiDisableInput = true,
+        RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled
+    };
     private readonly LightPainter _painter = new() { Name = "Lights" };
+    private readonly ShaderMaterial _material = new() { Shader = GD.Load<Shader>("res://Assets/Shaders/light_map.gdshader") };
 
     public LightMapOverlay()
     {
         Name = "LightMap";
         ZIndex = AboveWorld;
         ZAsRelative = false;
+        Centered = false;
         ProcessPriority = LightShadows.AfterCamera + 1;
-        Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/light_map.gdshader") };
+        Material = _material;
+        _lights.AddChild(_painter);
+        AddChild(_lights);
         AddChild(Tint);
-        AddChild(_painter);
     }
 
-    public ColorRect Tint { get; } = new() { Name = "Tint", Color = Colors.White, MouseFilter = Control.MouseFilterEnum.Ignore };
+    public ColorRect Tint { get; } = new() { Name = "Tint", Color = Colors.White, Visible = false };
 
     public IReadOnlyList<WallEdge> Walls
     {
@@ -34,13 +46,19 @@ public partial class LightMapOverlay : CanvasGroup
 
     public override void _Process(double delta)
     {
-        var screen = GetViewport().GetCanvasTransform().AffineInverse() * GetViewport().GetVisibleRect();
-        var covered = screen.Grow(BlurMargin);
         Visible = Tint.Color != Colors.White;
+        _lights.RenderTargetUpdateMode = Visible ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
         if (!Visible) return;
-        Tint.Position = covered.Position;
-        Tint.Size = covered.Size;
-        _painter.Paint(covered);
+
+        var view = GetViewport();
+        var size = (Vector2I)view.GetVisibleRect().Size;
+        if (_lights.Size != size) _lights.Size = size;
+        Texture ??= _lights.GetTexture();
+        var canvas = view.GetCanvasTransform();
+        _lights.CanvasTransform = canvas;
+        GlobalTransform = canvas.AffineInverse();
+        _material.SetShaderParameter("tint", new Vector3(Tint.Color.R, Tint.Color.G, Tint.Color.B));
+        _painter.Paint(view, (canvas.AffineInverse() * view.GetVisibleRect()).Grow(BlurMargin));
     }
 
     private partial class LightPainter : Node2D
@@ -72,7 +90,7 @@ public partial class LightMapOverlay : CanvasGroup
 
         public LightPainter()
         {
-            Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add };
+            Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/light_sum.gdshader") };
         }
 
         public void SetWalls(IReadOnlyList<WallEdge> walls)
@@ -81,13 +99,13 @@ public partial class LightMapOverlay : CanvasGroup
             _wallVersion++;
         }
 
-        public void Paint(Rect2 screen)
+        public void Paint(Viewport world, Rect2 screen)
         {
             _frame++;
             _lit.Clear();
             foreach (Node node in GetTree().GetNodesInGroup(WorldLight.LightGroup))
             {
-                if (node is not WorldLight { Enabled: true, Energy: > 0f, Radius: > 0 } light || light.GetViewport() != GetViewport()) continue;
+                if (node is not WorldLight { Enabled: true, Energy: > 0f, Radius: > 0 } light || light.GetViewport() != world) continue;
                 var position = light.GlobalPosition;
                 if (!screen.Grow(light.Reach).HasPoint(position) || !light.IsVisibleInTree()) continue;
                 _lit.Add((ShapeFor(light, position), light.Color with { A = light.Energy }));

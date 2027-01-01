@@ -93,6 +93,14 @@ public class NightLightMapTests
     }
 
     [Fact]
+    public void OverlappingLights_KeepTheirColour()
+    {
+        MapLight light = Light(32, 32, 0xFF8040FFu);
+
+        Assert.Equal(At(Build(1, light), 64, 32, 32), At(Build(1, light, light, light), 64, 32, 32));
+    }
+
+    [Fact]
     public void Sampling_MapsPixelsToTheWorldRect()
     {
         uint[] pixels = NightLightMap.Build(new[] { Light(132, 32, radius: 16) }, new RenderRect(100, 0, 64, 64), 16, 16, 1.0, NoTint, 0);
