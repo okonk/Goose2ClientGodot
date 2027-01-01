@@ -143,4 +143,23 @@ public class ShadowMathTests
             Assert.True(System.Math.Abs(away.Cross(side)) >= 0.39f);
         }
     }
+
+    [Fact]
+    public void A_box_shadow_is_convex_and_covers_the_base_and_its_far_end()
+    {
+        var size = new Godot.Vector2(44, 12);
+        var corners = new Godot.Vector2[] { new(-22, 0), new(22, 0), new(-22, -12), new(22, -12) };
+        for (float angle = 0.01f; angle < 6.28f; angle += 0.05f)
+        {
+            var slide = Godot.Vector2.Right.Rotated(angle) * 30f;
+            var outline = ShadowMath.BoxShadow(size, slide);
+            bool Inside(Godot.Vector2 p)
+            {
+                var sides = outline.Select((a, i) => (outline[(i + 1) % outline.Length] - a).Cross(p - a)).ToList();
+                return sides.All(c => c >= -0.01f) || sides.All(c => c <= 0.01f);
+            }
+            Assert.All(outline, p => Assert.True(Inside(p)));
+            Assert.All(corners, c => Assert.True(Inside(c) && Inside(c + slide)));
+        }
+    }
 }

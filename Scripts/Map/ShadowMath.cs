@@ -38,6 +38,18 @@ public static class ShadowMath
         return broad ? new(0.5f + 0.5f * Math.Abs(away.Y), depth * 0.4f) : new(Math.Abs(away.Y), depth);
     }
 
+    // The ground a box covers, stretched along the slide. The box stands on the origin and reaches back from it.
+    public static Godot.Vector2[] BoxShadow(Godot.Vector2 size, Godot.Vector2 slide)
+    {
+        float x = slide.X < 0f ? -size.X / 2f : size.X / 2f;
+        var (near, far) = slide.Y < 0f ? (0f, -size.Y) : (-size.Y, 0f);
+        return
+        [
+            new(-x, near), new(x, near), new Godot.Vector2(x, near) + slide,
+            new Godot.Vector2(x, far) + slide, new Godot.Vector2(-x, far) + slide, new(-x, far),
+        ];
+    }
+
     public static bool IsOwnFlame(float right, float down) => Math.Abs(right) < 16f && down is > -40f and < 8f;
 
     public static float InFront(float feetY, float wallFoot) => Math.Clamp((feetY - wallFoot) / FrontFade, 0f, 1f);

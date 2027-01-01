@@ -6,7 +6,7 @@ using MapEditor.Core;
 namespace Goose2Client.Map;
 
 // Offsets run from the feet to each texture's centre.
-public sealed record ShadowShape(Vector2 Feet, float Height, IReadOnlyList<(Texture2D Texture, Vector2 Offset)> Frames, bool Low = false, bool Broad = false)
+public sealed record ShadowShape(Vector2 Feet, float Height, IReadOnlyList<(Texture2D Texture, Vector2 Offset)> Frames, bool Low = false, bool Broad = false, Vector2? Box = null)
 {
     private const int ObjectLayer = 2;
     private const int FootRows = 4;
@@ -14,9 +14,11 @@ public sealed record ShadowShape(Vector2 Feet, float Height, IReadOnlyList<(Text
     private const int LowProp = 40;
     private const float LowPropRise = 0.4f;
     private const int LargestPile = 6;
+    private const float BoxFill = 0.95f;
+    private const float BoxDepth = 0.25f;
 
     // Whole art stays clear of its tile's edges; art that runs off them is one piece of a wall or larger object.
-    private readonly record struct Art(Vector2 Base, int Rise, bool Low, bool Whole);
+    private readonly record struct Art(Vector2 Base, int Rise, bool Low, bool Whole, Vector2? Box);
 
     private static readonly Dictionary<(int Sheet, int Graphic), Art?> Arts = new();
 
@@ -50,7 +52,7 @@ public sealed record ShadowShape(Vector2 Feet, float Height, IReadOnlyList<(Text
                 if (StandsAlone(map, x, y) && ArtAt(x, y) is { Low: false } art)
                 {
                     var (texture, corner) = Place(x, y);
-                    props.Add(new ShadowShape(corner + art.Base, art.Base.Y, new[] { (texture, texture.GetSize() / 2f - art.Base) }));
+                    props.Add(new ShadowShape(corner + art.Base, art.Rise - (art.Box?.Y ?? 0f), new[] { (texture, texture.GetSize() / 2f - art.Base) }, Box: art.Box));
                 }
 
         foreach (var pile in Piles(map, (x, y) => map[x, y].IsBlocked && ArtAt(x, y) is { Low: true, Whole: true }))
@@ -156,6 +158,9 @@ public sealed record ShadowShape(Vector2 Feet, float Height, IReadOnlyList<(Text
         int onTop = Enumerable.Range(0, image.GetWidth()).Count(x => image.GetPixel(x, 0).A > 0.5f);
         bool whole = OnColumn(0) <= used.Size.Y / 4 && OnColumn(image.GetWidth() - 1) <= used.Size.Y / 4 && onTop <= used.Size.X / 2;
         bool low = used.Size.Y <= LowProp && used.Size.X >= used.Size.Y * 0.7f;
-        return new Art(new Vector2((left + right) / 2f, used.End.Y - 2), used.Size.Y, low, whole);
+        int filled = Enumerable.Range(used.Position.X, used.Size.X).Sum(OnColumn);
+        bool box = !low && used.Size.X >= used.Size.Y * 0.7f && filled >= used.Size.X * used.Size.Y * BoxFill;
+        return new Art(new Vector2((left + right) / 2f, used.End.Y - 2), used.Size.Y, low, whole,
+            box ? new Vector2(used.Size.X, used.Size.Y * BoxDepth) : null);
     }
 }

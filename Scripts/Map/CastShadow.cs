@@ -11,6 +11,8 @@ public partial class CastShadow : CanvasGroup
     private const float LowAlpha = 0.85f;
     private const float SlideStep = 2f;
     private const float SlideShade = 0.3f;
+    private const float AlphaStep = 0.002f;
+    private static readonly StringName AlphaName = "alpha", FadesName = "fades", TipName = "tip";
     private static Shader? _shader;
 
     private readonly Silhouettes _silhouettes = new();
@@ -18,6 +20,8 @@ public partial class CastShadow : CanvasGroup
     private Cutout? _cutout;
     private readonly List<ShadowShape> _drawn = new();
     private readonly ShaderMaterial _material = new();
+    private (ShadowShape Shape, Vector2 Away, float Stretch)? _cast;
+    private float _alpha = -1f;
 
     public CastShadow()
     {
@@ -32,16 +36,27 @@ public partial class CastShadow : CanvasGroup
 
     public void FromLight(ShadowShape shape, Vector2 away, float stretch, float alpha)
     {
-        Show(new[] { shape }, shape.Feet, away, stretch, shape.Low ? alpha * LowAlpha : alpha);
-        _material.SetShaderParameter("fades", !shape.Low);
-        _material.SetShaderParameter("tip", away * stretch * shape.Height * new Vector2(1f, GroundSquash));
+        Visible = true;
+        SetAlpha(shape.Low ? alpha * LowAlpha : alpha);
+        if (_cast == (shape, away, stretch)) return;
+        _cast = (shape, away, stretch);
+
+        Position = shape.Feet;
+        _silhouettes.Shapes = new[] { shape };
+        _silhouettes.Origin = shape.Feet;
+        Aim(away, stretch);
+        _silhouettes.QueueRedraw();
+        _material.SetShaderParameter(FadesName, !shape.Low);
+        _material.SetShaderParameter(TipName, away * stretch * shape.Height * new Vector2(1f, GroundSquash));
     }
 
     // The still shapes never move, so they are only drawn again when their list or the sun changes.
     public void FromSun(IReadOnlyList<ShadowShape> moving, IReadOnlyList<ShadowShape> still, IReadOnlyList<Rect2> roofs, Vector2 away, float stretch, float alpha)
     {
         var lean = _silhouettes.Lean;
-        Aim(away, stretch, alpha);
+        Visible = true;
+        SetAlpha(alpha);
+        Aim(away, stretch);
         if (lean != _silhouettes.Lean || !_drawn.SequenceEqual(moving))
         {
             _drawn.Clear();
@@ -49,7 +64,11 @@ public partial class CastShadow : CanvasGroup
             _silhouettes.Shapes = _drawn;
             _silhouettes.QueueRedraw();
         }
-        if (_still == null) AddChild(_still = new Silhouettes());
+        if (_still == null)
+        {
+            AddChild(_still = new Silhouettes());
+            _material.SetShaderParameter(FadesName, false);
+        }
         if (_cutout == null) AddChild(_cutout = new Cutout());
         if (!ReferenceEquals(_cutout.Areas, roofs))
         {
@@ -61,26 +80,21 @@ public partial class CastShadow : CanvasGroup
             (_still.Shapes, _still.Lean, _still.BroadSide, _still.Slide) = (still, _silhouettes.Lean, _silhouettes.BroadSide, _silhouettes.Slide);
             _still.QueueRedraw();
         }
-        _material.SetShaderParameter("fades", false);
     }
 
-    private void Show(IReadOnlyList<ShadowShape> shapes, Vector2 origin, Vector2 away, float stretch, float alpha)
+    private void SetAlpha(float alpha)
     {
-        Position = origin;
-        _silhouettes.Shapes = shapes;
-        _silhouettes.Origin = origin;
-        Aim(away, stretch, alpha);
-        _silhouettes.QueueRedraw();
+        if (Mathf.Abs(alpha - _alpha) < AlphaStep) return;
+        _alpha = alpha;
+        _material.SetShaderParameter(AlphaName, alpha);
     }
 
-    private void Aim(Vector2 away, float stretch, float alpha)
+    private void Aim(Vector2 away, float stretch)
     {
-        Visible = true;
         var squash = new Vector2(1f, GroundSquash);
         _silhouettes.Lean = new Transform2D(ShadowMath.Side(away, broad: false) * squash, -away * stretch * squash, Vector2.Zero);
         _silhouettes.BroadSide = ShadowMath.Side(away, broad: true) * squash;
         _silhouettes.Slide = away * stretch * squash;
-        _material.SetShaderParameter("alpha", alpha);
     }
 
     // Drawn last in the group to subtract whatever shadow landed indoors. A blend_disabled shader would be
@@ -117,6 +131,12 @@ public partial class CastShadow : CanvasGroup
                 if (shape.Low)
                 {
                     DrawSlide(shape);
+                    continue;
+                }
+                if (shape.Box is { } size)
+                {
+                    DrawSetTransform(shape.Feet - Origin);
+                    DrawColoredPolygon(ShadowMath.BoxShadow(size, Slide * shape.Height), Colors.Black);
                     continue;
                 }
                 DrawSetTransformMatrix(new Transform2D(shape.Broad ? BroadSide : Lean.X, Lean.Y, shape.Feet - Origin));
