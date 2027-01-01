@@ -7,7 +7,8 @@ public enum MapLightFlags : byte
 {
     None = 0,
     NightOnly = 1,
-    StartsOff = 2
+    StartsOff = 2,
+    NoShadows = 4
 }
 
 public sealed record MapLight(

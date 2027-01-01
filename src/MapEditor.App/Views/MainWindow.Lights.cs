@@ -102,6 +102,7 @@ internal partial class MainWindow
             LightGroupBox.Text = light.Group ?? "";
             LightNightOnlyCheck.IsChecked = (light.Flags & MapLightFlags.NightOnly) != 0;
             LightStartsOffCheck.IsChecked = (light.Flags & MapLightFlags.StartsOff) != 0;
+            LightCastsShadowsCheck.IsChecked = (light.Flags & MapLightFlags.NoShadows) == 0;
             LightPreviewDarknessSlider.Value = Document.PreviewDarkness;
             foreach (Control field in new Control[] { LightRadiusText, LightIntensityText, LightColorText, LightGroupBox })
             {
@@ -215,6 +216,11 @@ internal partial class MainWindow
         if (LightStartsOffCheck.IsChecked == true)
         {
             flags |= MapLightFlags.StartsOff;
+        }
+
+        if (LightCastsShadowsCheck.IsChecked != true)
+        {
+            flags |= MapLightFlags.NoShadows;
         }
 
         Document.EditCurrentLight(Document.CurrentLight with { Flags = flags }, commit: true);

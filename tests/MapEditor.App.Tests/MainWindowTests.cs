@@ -549,6 +549,16 @@ public class MainWindowTests : IDisposable
         Find<CheckBox>("LightNightOnlyCheck").IsChecked = false;
         Find<CheckBox>("LightNightOnlyCheck").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert.Equal(MapLightFlags.None, ViewModel.Session.Document.Lights[0].Flags);
+
+        Assert.True(Find<CheckBox>("LightCastsShadowsCheck").IsChecked);
+        Find<CheckBox>("LightCastsShadowsCheck").IsChecked = false;
+        Find<CheckBox>("LightCastsShadowsCheck").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(MapLightFlags.NoShadows, ViewModel.Session.Document.Lights[0].Flags);
+
+        Find<ComboBox>("LightPresetCombo").SelectedItem = "Room fill";
+        Assert.False(Find<CheckBox>("LightCastsShadowsCheck").IsChecked);
+        Find<ComboBox>("LightPresetCombo").SelectedItem = "Torch";
+        Assert.True(Find<CheckBox>("LightCastsShadowsCheck").IsChecked);
     }
 
     [AvaloniaFact]

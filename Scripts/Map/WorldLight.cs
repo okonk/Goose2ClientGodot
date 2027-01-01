@@ -20,6 +20,8 @@ public partial class WorldLight : Node2D
 
     public bool CastsShadows { get; set; } = true;
 
+    public bool StopsAtWalls { get; set; } = true;
+
     public float Reach => Radius * (float)MapLightMath.Reach;
 
     public override void _EnterTree() => AddToGroup(LightGroup);

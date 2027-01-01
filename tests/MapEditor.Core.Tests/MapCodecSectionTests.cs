@@ -40,7 +40,7 @@ public class MapCodecSectionTests
     {
         var document = MapDocument.Create(1, 1);
         document.Lights.Add(Lamp());
-        document.Lights.Add(new MapLight(-5, 70000, 80, 200, 38, 0xFF9A40FFu, MapLightFlags.NightOnly | MapLightFlags.StartsOff, "house3"));
+        document.Lights.Add(new MapLight(-5, 70000, 80, 200, 38, 0xFF9A40FFu, MapLightFlags.NightOnly | MapLightFlags.StartsOff | MapLightFlags.NoShadows, "house3"));
         document.Lights.Add(Lamp(1, 2, "house3"));
         document.Lights.Add(Lamp(3, 4, "camp_fire-1"));
 

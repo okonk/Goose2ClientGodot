@@ -40,6 +40,7 @@ public partial class MapLightLayer : Node2D
                 Color = new Color(light.Color | 0xFFu),
                 Position = new Vector2(light.X, light.Y),
                 Energy = 0,
+                CastsShadows = (light.Flags & MapLightFlags.NoShadows) == 0,
             };
             AddChild(node);
             _nodes.Add(node);

@@ -10,7 +10,7 @@ internal sealed record LightPreset(string Name, ushort Radius, byte Intensity, u
 
     public bool Matches(MapLight light)
         => light.Radius == Radius && light.Intensity == Intensity && light.Color == Color && light.Flicker == Flicker
-            && (light.Flags & MapLightFlags.NightOnly) == (Flags & MapLightFlags.NightOnly);
+            && ((light.Flags ^ Flags) & (MapLightFlags.NightOnly | MapLightFlags.NoShadows)) == 0;
 }
 
 internal static class LightPresets
@@ -25,8 +25,9 @@ internal static class LightPresets
     public static readonly LightPreset Campfire = new("Campfire", 144, 255, 0xFF8A30FFu, 51, MapLightFlags.NightOnly);
     public static readonly LightPreset Window = new("Window", 56, 179, 0xFFD890FFu, 0, MapLightFlags.NightOnly);
     public static readonly LightPreset ColdBlue = new("Cold blue", 128, 153, 0x8FC8FFFFu, 0, MapLightFlags.None);
+    public static readonly LightPreset RoomFill = new("Room fill", 300, 62, 0xD8C4B8FFu, 0, MapLightFlags.NightOnly | MapLightFlags.NoShadows);
 
-    public static IReadOnlyList<LightPreset> All { get; } = new[] { Lamp, Torch, Campfire, Window, ColdBlue };
+    public static IReadOnlyList<LightPreset> All { get; } = new[] { Lamp, Torch, Campfire, Window, ColdBlue, RoomFill };
 
     public static LightPreset? Find(MapLight light)
     {

@@ -9,7 +9,7 @@ void fragment() {
     for (int ring = 1; ring <= 2; ring++) {
         for (int i = 0; i < 8; i++) {
             float angle = (float(i) + 0.5 * float(ring)) * 0.785398;
-            vec2 offset = vec2(cos(angle), sin(angle)) * float(ring) * 3.5;
+            vec2 offset = vec2(cos(angle), sin(angle)) * float(ring) * 1.75;
             float w = ring == 1 ? 1.0 : 0.5;
             sum += texture(TEXTURE, UV + offset * TEXTURE_PIXEL_SIZE).rgb * w;
             weight += w;

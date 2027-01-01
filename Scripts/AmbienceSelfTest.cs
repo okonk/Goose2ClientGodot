@@ -46,7 +46,7 @@ internal static class AmbienceSelfTest
 
         var lightMap = MapDocument.Create(4, 4);
         lightMap.Lights.Add(new MapLight(48, 48, 112, 255, 0, 0xFFCF80FFu, MapLightFlags.NightOnly, "camp"));
-        lightMap.Lights.Add(new MapLight(80, 80, 64, 255, 0, 0x8FC8FFFFu, MapLightFlags.StartsOff, "house1"));
+        lightMap.Lights.Add(new MapLight(80, 80, 64, 255, 0, 0x8FC8FFFFu, MapLightFlags.StartsOff | MapLightFlags.NoShadows, "house1"));
         gm.CurrentMap = lightMap;
         var mapScene = GD.Load<PackedScene>("res://Scenes/Map.tscn").Instantiate<SubViewport>();
         tree.Root.AddChild(mapScene);
@@ -119,6 +119,7 @@ internal static class AmbienceSelfTest
         Assert(!mapLights[1].Enabled, "starts-off light is enabled");
         Assert(!light.CastsShadows, "the player's own glow casts shadows");
         Assert(mapLights[0].CastsShadows, "map lights do not cast shadows");
+        Assert(!mapLights[1].CastsShadows && mapLights[1].StopsAtWalls, "no-shadows light casts shadows or passes through walls");
         gm.PacketManager.Handle("MLGhouse1,1");
         gm.PacketManager.Handle("MLGcamp,0");
         await Frame();

@@ -319,6 +319,7 @@
             <AutoCompleteBox x:Name="LightGroupBox" FilterMode="StartsWith" MinimumPrefixLength="0" PlaceholderText="none" />
             <CheckBox x:Name="LightNightOnlyCheck" Content="Night only" Click="OnLightFlagClicked" />
             <CheckBox x:Name="LightStartsOffCheck" Content="Starts off" Click="OnLightFlagClicked" />
+            <CheckBox x:Name="LightCastsShadowsCheck" Content="Casts shadows" Click="OnLightFlagClicked" />
             <TextBlock Text="Preview darkness" Classes="muted" FontSize="11" Margin="0,6,0,0" />
             <Slider x:Name="LightPreviewDarknessSlider" Minimum="0" Maximum="0.8" />
           </StackPanel>

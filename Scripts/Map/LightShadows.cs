@@ -121,9 +121,10 @@ public partial class LightShadows : Node2D
     private void CollectSources(Rect2 screen)
     {
         _sources.Clear();
+        var world = GetViewport();
         foreach (Node node in GetTree().GetNodesInGroup(WorldLight.LightGroup))
         {
-            if (node is not WorldLight { Enabled: true, CastsShadows: true } light || light.Energy <= 0f || light.GetViewport() != GetViewport()) continue;
+            if (node is not WorldLight { Enabled: true, Energy: > 0f } light || light.GetViewport() != world) continue;
             float reach = light.Reach;
             var position = light.GlobalPosition;
             if (screen.Grow(reach + ScreenMargin).HasPoint(position))
@@ -146,6 +147,11 @@ public partial class LightShadows : Node2D
             var source = _sources[i];
             float strength = source.Energy * (float)MapLightMath.Falloff(source.Position.DistanceTo(feet) / source.Radius, 0.0);
             if (strength <= 0f || (owner != null && source.Light.GetParent() == owner)) continue;
+            if (!source.Light.CastsShadows)
+            {
+                ambient += strength;
+                continue;
+            }
             if (owner == null && source.Light.GetParent() is MapLightLayer
                 && ShadowMath.IsOwnFlame(source.Position.X - feet.X, source.Position.Y - feet.Y)) return used;
             if (source.WallFoot is { } wallFoot)

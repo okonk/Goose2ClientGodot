@@ -15,6 +15,7 @@ public partial class LocalPlayerLight : WorldLight
     {
         Radius = 80;
         CastsShadows = false;
+        StopsAtWalls = false;
         Color = new Color(0xFFF0E0FF);
         Position = new Vector2(0, -24);
         Energy = 0;
