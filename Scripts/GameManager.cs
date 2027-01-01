@@ -84,6 +84,10 @@ namespace Goose2Client
 
         public bool CombineBattleText { get; set; } = true;
 
+        public bool CharacterShadows { get; set; } = true;
+
+        public bool MapShadows { get; set; } = true;
+
         private readonly HashSet<int> _partyIds = new();
         private readonly int[] _partySlots = new int[PartyWindow.MaxMembers];
 
@@ -456,6 +460,8 @@ namespace Goose2Client
                 ? (Goose2Client.Character.NameDisplayMode)nd
                 : Goose2Client.Character.NameDisplayMode.PlayersOnly;
             CombineBattleText = CharacterSettings.GetOption<bool>(Options.CombineBattleText, true);
+            CharacterShadows = CharacterSettings.GetOption<bool>(Options.CharacterShadows, true);
+            MapShadows = CharacterSettings.GetOption<bool>(Options.MapShadows, true);
             var applier = UiScaleApplier.Instance!;
             var mode = UiScale.NormalizeMode(CharacterSettings.GetOption<int>(Options.UiScaleMode, (int)UiScaleMode.Auto));
             var saved = CharacterSettings.GetOption<float>(Options.UiScaleValue, 1f);

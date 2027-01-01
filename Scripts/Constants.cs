@@ -163,6 +163,8 @@ namespace Goose2Client
         /// <summary>Overhead name display: see <see cref="Goose2Client.Character.NameDisplayMode"/>. Default PlayersOnly.</summary>
         public const string NameDisplay = "NameDisplay";
         public const string CombineBattleText = "CombineBattleText";
+        public const string CharacterShadows = "CharacterShadows";
+        public const string MapShadows = "MapShadows";
         public const string ShowChatTimestamps = "ShowChatTimestamps";
         public const string ChatUse24HourTime = "ChatUse24HourTime";
     }

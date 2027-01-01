@@ -26,6 +26,8 @@ public partial class LightShadows : Node2D
     private Rect2 _sunArea;
     private List<ShadowShape> _props = new();
     private bool _propsStale = true;
+    private bool _wallsShown;
+    private static readonly List<ShadowShape> NoProps = new();
     private readonly List<Source> _sources = new();
     private readonly List<(int Source, float Strength)> _near = new();
     private MapDocument _map = null!;
@@ -49,11 +51,18 @@ public partial class LightShadows : Node2D
 
     public void PropsChanged() => _propsStale = true;
 
-    public void RebuildWalls() =>
-        _ambience.LightMap.Walls = LightReach.Edges(ShadowOutline.Trace(_map.Width, _map.Height, SolidAt), MapDocument.TilePixels);
+    public void RebuildWalls()
+    {
+        _wallsShown = GameManager.Instance.MapShadows;
+        _ambience.LightMap.Walls = _wallsShown
+            ? LightReach.Edges(ShadowOutline.Trace(_map.Width, _map.Height, SolidAt), MapDocument.TilePixels)
+            : Array.Empty<WallEdge>();
+    }
 
     public override void _Process(double delta)
     {
+        bool characters = GameManager.Instance.CharacterShadows, props = GameManager.Instance.MapShadows;
+        if (_wallsShown != props) RebuildWalls();
         if (_propsStale)
         {
             _propsStale = false;
@@ -67,7 +76,7 @@ public partial class LightShadows : Node2D
         CollectSources(screen);
         _shapes.Clear();
         var sun = Sun();
-        if (_sources.Count > 0 || sun.Alpha >= VisibleAlpha)
+        if (characters && (_sources.Count > 0 || sun.Alpha >= VisibleAlpha))
         {
             foreach (Node node in _characters.GetChildren())
                 if (node is Character.Character { Visible: true } character && near.HasPoint(character.Position))
@@ -78,7 +87,7 @@ public partial class LightShadows : Node2D
                 }
         }
 
-        if (_sources.Count > 0)
+        if (props && _sources.Count > 0)
         {
             var reach = screen.Grow(TallestProp * 1.5f);
             foreach (var prop in _props)
@@ -88,14 +97,14 @@ public partial class LightShadows : Node2D
 
         for (int i = used; i < _pool.Count; i++)
             _pool[i].Visible = false;
-        CastFromSun(sun, screen);
+        CastFromSun(characters || props ? sun : default, screen, props);
     }
 
     private (float X, float Y, float Stretch, float Alpha) Sun() => _ambience.HasDayCycle
         ? ShadowMath.Sun(Mathf.Round(_ambience.TimeOfDay * SunSteps) / SunSteps, _ambience.CurrentWeather != WeatherType.Clear)
         : default;
 
-    private void CastFromSun((float X, float Y, float Stretch, float Alpha) sun, Rect2 screen)
+    private void CastFromSun((float X, float Y, float Stretch, float Alpha) sun, Rect2 screen, bool props)
     {
         _sun.Visible = sun.Alpha >= VisibleAlpha;
         if (!_sun.Visible) return;
@@ -106,7 +115,7 @@ public partial class LightShadows : Node2D
             _sunProps = _props.FindAll(p => _sunArea.HasPoint(p.Feet) && !Indoors(p.Feet));
             _roofs = ShadowShape.Roofs(_map, _sunArea);
         }
-        _sun.FromSun(_shapes, _sunProps, _roofs, new Vector2(sun.X, sun.Y), sun.Stretch, sun.Alpha);
+        _sun.FromSun(_shapes, props ? _sunProps : NoProps, _roofs, new Vector2(sun.X, sun.Y), sun.Stretch, sun.Alpha);
     }
 
     private void CollectSources(Rect2 screen)

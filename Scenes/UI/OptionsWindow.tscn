@@ -199,14 +199,36 @@ offset_bottom = 138.0
 mouse_filter = 1
 text = "1×"
 
+[node name="CharacterShadowsCheck" type="CheckBox" parent="Content/Tabs/Display"]
+layout_mode = 2
+anchors_preset = 0
+offset_left = 4.0
+offset_top = 142.0
+offset_right = 228.0
+offset_bottom = 166.0
+mouse_filter = 1
+button_pressed = true
+text = "Character shadows"
+
+[node name="MapShadowsCheck" type="CheckBox" parent="Content/Tabs/Display"]
+layout_mode = 2
+anchors_preset = 0
+offset_left = 4.0
+offset_top = 170.0
+offset_right = 228.0
+offset_bottom = 194.0
+mouse_filter = 1
+button_pressed = true
+text = "Map shadows"
+
 [node name="OrientationLabel" type="Label" parent="Content/Tabs/Display"]
 visible = false
 layout_mode = 2
 anchors_preset = 0
 offset_left = 4.0
-offset_top = 142.0
+offset_top = 198.0
 offset_right = 92.0
-offset_bottom = 166.0
+offset_bottom = 222.0
 mouse_filter = 1
 text = "Orientation"
 vertical_alignment = 1
@@ -216,9 +238,9 @@ visible = false
 layout_mode = 2
 anchors_preset = 0
 offset_left = 96.0
-offset_top = 142.0
+offset_top = 198.0
 offset_right = 228.0
-offset_bottom = 166.0
+offset_bottom = 222.0
 
 [node name="Interface" type="Control" parent="Content/Tabs"]
 layout_mode = 2

@@ -37,6 +37,8 @@ public partial class OptionsWindow : BaseWindow
     private CheckBox _combineBattleText = null!;
     private CheckBox _showChatTimestamps = null!;
     private OptionButton _chatTimeFormat = null!;
+    private CheckBox _characterShadows = null!;
+    private CheckBox _mapShadows = null!;
     private OptionButton _orientation = null!;
     private TabContainer _tabs = null!;
     private bool _fitQueued;
@@ -161,6 +163,14 @@ public partial class OptionsWindow : BaseWindow
         _scaleSlider.DragEnded += OnScaleDragEnded;
         _scaleSlider.ValueChanged += OnScaleValueChanged;
 
+        _characterShadows = GetNode<CheckBox>("Content/Tabs/Display/CharacterShadowsCheck");
+        _characterShadows.ButtonPressed = cs.GetOption<bool>(Options.CharacterShadows, true);
+        _characterShadows.Toggled += OnCharacterShadowsChanged;
+
+        _mapShadows = GetNode<CheckBox>("Content/Tabs/Display/MapShadowsCheck");
+        _mapShadows.ButtonPressed = cs.GetOption<bool>(Options.MapShadows, true);
+        _mapShadows.Toggled += OnMapShadowsChanged;
+
         _orientation = GetNode<OptionButton>("Content/Tabs/Display/OrientationOption");
         foreach (var (label, _) in ScreenOrientationSetting.Choices)
             _orientation.AddItem(label);
@@ -238,6 +248,22 @@ public partial class OptionsWindow : BaseWindow
         cs.Options[Options.CombineBattleText] = pressed;
         cs.Save();
         GameManager.Instance.CombineBattleText = pressed;
+    }
+
+    private void OnCharacterShadowsChanged(bool pressed)
+    {
+        var cs = GameManager.Instance.CharacterSettings;
+        cs.Options[Options.CharacterShadows] = pressed;
+        cs.Save();
+        GameManager.Instance.CharacterShadows = pressed;
+    }
+
+    private void OnMapShadowsChanged(bool pressed)
+    {
+        var cs = GameManager.Instance.CharacterSettings;
+        cs.Options[Options.MapShadows] = pressed;
+        cs.Save();
+        GameManager.Instance.MapShadows = pressed;
     }
 
     private void OnShowChatTimestampsChanged(bool pressed)
