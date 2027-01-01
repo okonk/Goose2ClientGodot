@@ -1915,7 +1915,62 @@ public sealed class CustomAssetSheet
         "sparkler-up-idle-1.png", "sparkler-up-idle-2.png", "sparkler-up-idle-3.png", "sparkler-up-idle-4.png", "sparkler-up-idle-5.png", "sparkler-up-walk-1.png", "sparkler-up-walk-2.png", "sparkler-up-walk-3.png", "sparkler-up-walk-4.png", "sparkler-up-attack-1.png", "sparkler-up-attack-2.png",
     ]), columns: 11);
 
-    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees, MagmaRoar, ChristmasSmall, ChristmasProps, ChristmasLarge, ChristmasTree1Body, ChristmasTree2Body, ChristmasTree3Body, ChristmasTree4Body, ChristmasTree5Body, GoblinTents, HouseTreeBody, HouseTreeDamagedBody, HouseTreeWreckedBody, WantedBoardBody, SantaBody, ChristmasItems, KrampusBody, StoneDoubleDoor, KrampusHornsHelm, IllutiaChest10021, OrangeMonsterHand, TwistedTeaHand, SparklerHand];
+    public static readonly CustomAssetSheet DungeonFloor = new(30055, 32, 32, isTileSheet: true, Numbered(
+    [
+        "dungeon-floor-001.png", "dungeon-floor-002.png", "dungeon-floor-003.png", "dungeon-floor-004.png", "dungeon-floor-005.png", "dungeon-floor-006.png", "dungeon-floor-007.png", "dungeon-floor-008.png", "dungeon-floor-009.png", "dungeon-floor-010.png",
+        "dungeon-floor-011.png", "dungeon-floor-012.png", "dungeon-floor-013.png", "dungeon-floor-014.png", "dungeon-floor-015.png", "dungeon-floor-016.png", "dungeon-floor-017.png", "dungeon-floor-018.png", "dungeon-floor-019.png", "dungeon-floor-020.png",
+        "dungeon-floor-021.png", "dungeon-floor-022.png", "dungeon-floor-023.png", "dungeon-floor-024.png", "dungeon-floor-025.png", "dungeon-floor-026.png", "dungeon-floor-027.png", "dungeon-floor-028.png", "dungeon-floor-029.png", "dungeon-floor-030.png",
+        "dungeon-floor-031.png", "dungeon-floor-032.png", "dungeon-floor-033.png", "dungeon-floor-034.png", "dungeon-floor-035.png", "dungeon-floor-036.png", "dungeon-floor-037.png", "dungeon-floor-038.png", "dungeon-floor-039.png", "dungeon-floor-040.png",
+        "dungeon-floor-041.png", "dungeon-floor-042.png", "dungeon-floor-043.png", "dungeon-floor-044.png", "dungeon-floor-045.png", "dungeon-floor-046.png", "dungeon-floor-047.png", "dungeon-floor-048.png", "dungeon-floor-049.png", "dungeon-floor-050.png",
+        "dungeon-floor-051.png", "dungeon-floor-052.png", "dungeon-floor-053.png", "dungeon-floor-054.png", "dungeon-floor-055.png", "dungeon-floor-056.png", "dungeon-floor-057.png", "dungeon-floor-058.png", "dungeon-floor-059.png", "dungeon-floor-060.png",
+        "dungeon-floor-061.png", "dungeon-floor-062.png", "dungeon-floor-063.png", "dungeon-floor-064.png", "dungeon-floor-065.png", "dungeon-floor-066.png", "dungeon-floor-067.png", "dungeon-floor-068.png", "dungeon-floor-069.png", "dungeon-floor-070.png",
+        "dungeon-floor-071.png", "dungeon-floor-072.png", "dungeon-floor-073.png", "dungeon-floor-074.png", "dungeon-floor-075.png", "dungeon-floor-076.png", "dungeon-floor-077.png", "dungeon-floor-078.png", "dungeon-floor-079.png", "dungeon-floor-080.png",
+        "dungeon-floor-081.png", "dungeon-floor-082.png", "dungeon-floor-083.png", "dungeon-floor-084.png", "dungeon-floor-085.png", "dungeon-floor-086.png", "dungeon-floor-087.png", "dungeon-floor-088.png", "dungeon-floor-089.png", "dungeon-floor-090.png",
+        "dungeon-floor-091.png", "dungeon-floor-092.png", "dungeon-floor-093.png", "dungeon-floor-094.png", "dungeon-floor-095.png", "dungeon-floor-096.png", "dungeon-floor-097.png", "dungeon-floor-098.png", "dungeon-floor-099.png", "dungeon-floor-100.png",
+        "dungeon-floor-101.png", "dungeon-floor-102.png", "dungeon-floor-103.png", "dungeon-floor-104.png", "dungeon-floor-105.png", "dungeon-floor-106.png", null, null, null, null,
+        "dungeon-floor-111.png", "dungeon-floor-112.png", "dungeon-floor-113.png", "dungeon-floor-114.png", "dungeon-floor-115.png", "dungeon-floor-116.png", "dungeon-floor-117.png", "dungeon-floor-118.png", null, null,
+        "dungeon-floor-121.png", "dungeon-floor-122.png", "dungeon-floor-123.png", "dungeon-floor-124.png", "dungeon-floor-125.png", "dungeon-floor-126.png", null, null, null, null,
+        "dungeon-floor-131.png", "dungeon-floor-132.png", "dungeon-floor-133.png", "dungeon-floor-134.png", "dungeon-floor-135.png", "dungeon-floor-136.png", null, null, null, null,
+    ]), columns: 10);
+
+    public static readonly CustomAssetSheet DungeonDetails = new(30056, 32, 32, isTileSheet: true, Numbered(
+    [
+        "dungeon-details-001.png", "dungeon-details-002.png", "dungeon-details-003.png", "dungeon-details-004.png", "dungeon-details-005.png", "dungeon-details-006.png", "dungeon-details-007.png", "dungeon-details-008.png", "dungeon-details-009.png", "dungeon-details-010.png",
+        "dungeon-details-011.png", "dungeon-details-012.png", "dungeon-details-013.png", "dungeon-details-014.png", "dungeon-details-015.png", "dungeon-details-016.png", "dungeon-details-017.png", "dungeon-details-018.png", "dungeon-details-019.png", "dungeon-details-020.png",
+        "dungeon-details-021.png", "dungeon-details-022.png", "dungeon-details-023.png", "dungeon-details-024.png", "dungeon-details-025.png", "dungeon-details-026.png", "dungeon-details-027.png", "dungeon-details-028.png", "dungeon-details-029.png", "dungeon-details-030.png",
+        "dungeon-details-031.png", "dungeon-details-032.png", "dungeon-details-033.png", "dungeon-details-034.png", "dungeon-details-035.png", "dungeon-details-036.png", "dungeon-details-037.png", "dungeon-details-038.png", null, null,
+        "dungeon-details-041.png", "dungeon-details-042.png", "dungeon-details-043.png", "dungeon-details-044.png", "dungeon-details-045.png", "dungeon-details-046.png", "dungeon-details-047.png", null, null, null,
+        null, null, null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null, null, null,
+    ]), columns: 10);
+
+    public static readonly CustomAssetSheet DungeonWalls = new(30057, 32, 32, isTileSheet: true, Numbered(
+    [
+        "dungeon-walls-001.png", "dungeon-walls-002.png", "dungeon-walls-003.png", "dungeon-walls-004.png", "dungeon-walls-005.png", "dungeon-walls-006.png", "dungeon-walls-007.png", "dungeon-walls-008.png", "dungeon-walls-009.png", "dungeon-walls-010.png",
+        "dungeon-walls-011.png", "dungeon-walls-012.png", "dungeon-walls-013.png", "dungeon-walls-014.png", "dungeon-walls-015.png", null, "dungeon-walls-017.png", "dungeon-walls-018.png", "dungeon-walls-019.png", "dungeon-walls-020.png",
+        "dungeon-walls-021.png", "dungeon-walls-022.png", "dungeon-walls-023.png", "dungeon-walls-024.png", "dungeon-walls-025.png", "dungeon-walls-026.png", "dungeon-walls-027.png", "dungeon-walls-028.png", "dungeon-walls-029.png", "dungeon-walls-030.png",
+        "dungeon-walls-031.png", "dungeon-walls-032.png", "dungeon-walls-033.png", "dungeon-walls-034.png", "dungeon-walls-035.png", "dungeon-walls-036.png", "dungeon-walls-037.png", "dungeon-walls-038.png", "dungeon-walls-039.png", "dungeon-walls-040.png",
+        "dungeon-walls-041.png", "dungeon-walls-042.png", "dungeon-walls-043.png", "dungeon-walls-044.png", "dungeon-walls-045.png", "dungeon-walls-046.png", "dungeon-walls-047.png", "dungeon-walls-048.png", "dungeon-walls-049.png", "dungeon-walls-050.png",
+        "dungeon-walls-051.png", "dungeon-walls-052.png", null, "dungeon-walls-054.png", "dungeon-walls-055.png", "dungeon-walls-056.png", "dungeon-walls-057.png", "dungeon-walls-058.png", "dungeon-walls-059.png", "dungeon-walls-060.png",
+        "dungeon-walls-061.png", "dungeon-walls-062.png", "dungeon-walls-063.png", "dungeon-walls-064.png", "dungeon-walls-065.png", "dungeon-walls-066.png", "dungeon-walls-067.png", "dungeon-walls-068.png", "dungeon-walls-069.png", "dungeon-walls-070.png",
+        "dungeon-walls-071.png", "dungeon-walls-072.png", "dungeon-walls-073.png", "dungeon-walls-074.png", "dungeon-walls-075.png", "dungeon-walls-076.png", "dungeon-walls-077.png", "dungeon-walls-078.png", "dungeon-walls-079.png", "dungeon-walls-080.png",
+        "dungeon-walls-081.png", "dungeon-walls-082.png", "dungeon-walls-083.png", "dungeon-walls-084.png", "dungeon-walls-085.png", "dungeon-walls-086.png", "dungeon-walls-087.png", "dungeon-walls-088.png", "dungeon-walls-089.png", "dungeon-walls-090.png",
+        "dungeon-walls-091.png", "dungeon-walls-092.png", "dungeon-walls-093.png", "dungeon-walls-094.png", "dungeon-walls-095.png", "dungeon-walls-096.png", "dungeon-walls-097.png", "dungeon-walls-098.png", "dungeon-walls-099.png", null,
+        "dungeon-walls-101.png", "dungeon-walls-102.png", "dungeon-walls-103.png", "dungeon-walls-104.png", "dungeon-walls-105.png", "dungeon-walls-106.png", "dungeon-walls-107.png", "dungeon-walls-108.png", "dungeon-walls-109.png", "dungeon-walls-110.png",
+        "dungeon-walls-111.png", "dungeon-walls-112.png", "dungeon-walls-113.png", "dungeon-walls-114.png", "dungeon-walls-115.png", "dungeon-walls-116.png", "dungeon-walls-117.png", "dungeon-walls-118.png", "dungeon-walls-119.png", "dungeon-walls-120.png",
+    ]), columns: 10);
+
+    public static readonly CustomAssetSheet DungeonTraps = new(30058, 32, 32, isTileSheet: true, Numbered(
+    [
+        "dungeon-traps-001.png", "dungeon-traps-002.png", "dungeon-traps-003.png", "dungeon-traps-004.png", "dungeon-traps-005.png", "dungeon-traps-006.png", "dungeon-traps-007.png", "dungeon-traps-008.png", "dungeon-traps-009.png", "dungeon-traps-010.png",
+        "dungeon-traps-011.png", "dungeon-traps-012.png", "dungeon-traps-013.png", "dungeon-traps-014.png", "dungeon-traps-015.png", "dungeon-traps-016.png", "dungeon-traps-017.png", "dungeon-traps-018.png", "dungeon-traps-019.png", "dungeon-traps-020.png",
+        "dungeon-traps-021.png", "dungeon-traps-022.png", "dungeon-traps-023.png", "dungeon-traps-024.png", "dungeon-traps-025.png", "dungeon-traps-026.png", "dungeon-traps-027.png", "dungeon-traps-028.png", "dungeon-traps-029.png", "dungeon-traps-030.png",
+    ]), columns: 10);
+
+    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees, MagmaRoar, ChristmasSmall, ChristmasProps, ChristmasLarge, ChristmasTree1Body, ChristmasTree2Body, ChristmasTree3Body, ChristmasTree4Body, ChristmasTree5Body, GoblinTents, HouseTreeBody, HouseTreeDamagedBody, HouseTreeWreckedBody, WantedBoardBody, SantaBody, ChristmasItems, KrampusBody, StoneDoubleDoor, KrampusHornsHelm, IllutiaChest10021, OrangeMonsterHand, TwistedTeaHand, SparklerHand, DungeonFloor, DungeonDetails, DungeonWalls, DungeonTraps];
 
     private readonly (int Graphic, string? FileName)[] _graphics;
 
