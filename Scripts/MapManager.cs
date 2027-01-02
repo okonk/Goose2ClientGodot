@@ -378,6 +378,7 @@ public partial class MapManager : Node2D
         if (_localPlayer != null && GodotObject.IsInstanceValid(_localPlayer))
             _localPlayer.TeleportTo(p.MapX, p.MapY);
         CenterCameraOn(p.MapX, p.MapY);
+        GameManager.Instance.NetworkClient.ConfirmPosition();
     }
 
     public override void _Process(double delta)

@@ -190,6 +190,8 @@ namespace Goose2Client.Network
             Send($"DLM");
         }
 
+        public void ConfirmPosition() => Send("SUP");
+
         public void Move(Direction d)
         {
             if (LocalPlayerDead) return;

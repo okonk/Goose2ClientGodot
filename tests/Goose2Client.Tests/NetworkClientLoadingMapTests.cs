@@ -68,6 +68,14 @@ public class NetworkClientLoadingMapTests : IDisposable
     }
 
     [Fact]
+    public void ConfirmPosition_ReachesTheServer()
+    {
+        _client.ConfirmPosition();
+
+        Assert.Equal("SUP\u0001", ReceiveUntil("SUP\u0001"));
+    }
+
+    [Fact]
     public void Disconnect_ClearsLoadingMap()
     {
         _client.LoadingMap = true;
