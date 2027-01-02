@@ -103,6 +103,18 @@ internal static class AmbienceSelfTest
         Assert(LightCount(other!) == 0, "non-local character has a light");
         GD.Print("[ambience_selftest] OK exactly one light on the local player, idempotent, none on others");
 
+        var sun = mapScene.FindChild("SunShadow", true, false) as CanvasItem;
+        Assert(sun != null, "sun shadow missing");
+        gm.PacketManager.Handle("AMB0,700,151587327,1321471,500000,1440000,0");
+        await Frame();
+        await Frame();
+        Assert(sun!.Visible, "no sun shadow outdoors in the morning");
+        gm.PacketManager.Handle("AMB1000,1000,151587327,1321471,500000,1440000,0");
+        await Frame();
+        await Frame();
+        Assert(!sun.Visible, "a cave has a sun shadow");
+        GD.Print("[ambience_selftest] OK the sun casts shadows outdoors but not in caves");
+
         gm.PacketManager.Handle("AMB700,700,151587327,1321471,0,0,0");
         await Frame();
         await Frame();

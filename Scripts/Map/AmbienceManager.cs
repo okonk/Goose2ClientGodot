@@ -15,7 +15,7 @@ public partial class AmbienceManager : Node2D
 
     public float Darkness { get; private set; }
     public float TimeOfDay { get; private set; }
-    public bool HasDayCycle => _durationMs > 0;
+    public bool HasSun => AmbienceMath.HasSun(_startAlpha, _endAlpha, _durationMs);
     public WeatherType CurrentWeather { get; private set; } = WeatherType.Clear;
     public bool IsNight => AmbienceMath.IsNight(TimeOfDay);
     public event Action? WeatherChanged;

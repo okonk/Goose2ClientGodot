@@ -64,4 +64,13 @@ public class AmbienceMathTests
         var t = AmbienceMath.TimeOfDay(1_500_000, 1_440_000);
         Assert.Equal(60_000f / 1_440_000f, t, 5);
     }
+
+    [Theory]
+    [InlineData(0f, 0.7f, 1440000, true)]
+    [InlineData(0.7f, 0.7f, 1440000, false)]
+    [InlineData(1f, 1f, 1440000, false)]
+    [InlineData(0.1f, 0.2f, 1440000, false)]
+    [InlineData(0f, 0f, 0, false)]
+    public void Only_maps_with_full_daylight_at_noon_have_a_sun(float noon, float midnight, long durationMs, bool expected)
+        => Assert.Equal(expected, AmbienceMath.HasSun(noon, midnight, durationMs));
 }

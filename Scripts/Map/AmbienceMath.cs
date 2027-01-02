@@ -16,6 +16,10 @@ public static class AmbienceMath
         return Mathf.Lerp(startAlpha, endAlpha, 1f - Mathf.Sin(t * Mathf.Pi));
     }
 
+    // Caves run a clock too, but stay dark at noon.
+    public static bool HasSun(float noonDarkness, float midnightDarkness, long durationMs)
+        => durationMs > 0 && noonDarkness <= 0f && midnightDarkness > 0f;
+
     public static Color ModulateColor(uint tintRgba, float darkness)
     {
         // tintRgba is packed #rrggbbaa; the alpha byte is ignored — darkness drives it.

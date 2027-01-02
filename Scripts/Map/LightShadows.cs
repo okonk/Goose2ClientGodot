@@ -100,7 +100,7 @@ public partial class LightShadows : Node2D
         CastFromSun(characters || props ? sun : default, screen, props);
     }
 
-    private (float X, float Y, float Stretch, float Alpha) Sun() => _ambience.HasDayCycle
+    private (float X, float Y, float Stretch, float Alpha) Sun() => _ambience.HasSun
         ? ShadowMath.Sun(Mathf.Round(_ambience.TimeOfDay * SunSteps) / SunSteps, _ambience.CurrentWeather != WeatherType.Clear)
         : default;
 
