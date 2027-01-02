@@ -1970,7 +1970,19 @@ public sealed class CustomAssetSheet
         "dungeon-traps-021.png", "dungeon-traps-022.png", "dungeon-traps-023.png", "dungeon-traps-024.png", "dungeon-traps-025.png", "dungeon-traps-026.png", "dungeon-traps-027.png", "dungeon-traps-028.png", "dungeon-traps-029.png", "dungeon-traps-030.png",
     ]), columns: 10);
 
-    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees, MagmaRoar, ChristmasSmall, ChristmasProps, ChristmasLarge, ChristmasTree1Body, ChristmasTree2Body, ChristmasTree3Body, ChristmasTree4Body, ChristmasTree5Body, GoblinTents, HouseTreeBody, HouseTreeDamagedBody, HouseTreeWreckedBody, WantedBoardBody, SantaBody, ChristmasItems, KrampusBody, StoneDoubleDoor, KrampusHornsHelm, IllutiaChest10021, OrangeMonsterHand, TwistedTeaHand, SparklerHand, DungeonFloor, DungeonDetails, DungeonWalls, DungeonTraps];
+    public static readonly CustomAssetSheet TileAnimationFrames = new(30059, 32, 32, isTileSheet: false, Numbered(
+    [
+        "tile-anim-brazier-1.png", "tile-anim-brazier-2.png", "tile-anim-brazier-3.png", "tile-anim-brazier-4.png", "tile-anim-brazier-5.png", "tile-anim-brazier-6.png",
+        "tile-anim-wall-fire-1.png", "tile-anim-wall-fire-2.png", "tile-anim-wall-fire-3.png", "tile-anim-wall-fire-4.png", "tile-anim-wall-fire-5.png", "tile-anim-wall-fire-6.png",
+        "tile-anim-oval-fire-1-1.png", "tile-anim-oval-fire-1-2.png", "tile-anim-oval-fire-1-3.png", "tile-anim-oval-fire-1-4.png", "tile-anim-oval-fire-1-5.png", "tile-anim-oval-fire-1-6.png",
+        "tile-anim-oval-fire-2-1.png", "tile-anim-oval-fire-2-2.png", "tile-anim-oval-fire-2-3.png", "tile-anim-oval-fire-2-4.png", "tile-anim-oval-fire-2-5.png", "tile-anim-oval-fire-2-6.png",
+        "tile-anim-oval-fire-3-1.png", "tile-anim-oval-fire-3-2.png", "tile-anim-oval-fire-3-3.png", "tile-anim-oval-fire-3-4.png", "tile-anim-oval-fire-3-5.png", "tile-anim-oval-fire-3-6.png",
+        "tile-anim-oval-fire-4-1.png", "tile-anim-oval-fire-4-2.png", "tile-anim-oval-fire-4-3.png", "tile-anim-oval-fire-4-4.png", "tile-anim-oval-fire-4-5.png", "tile-anim-oval-fire-4-6.png",
+        "tile-anim-oval-fire-5-1.png", "tile-anim-oval-fire-5-2.png", "tile-anim-oval-fire-5-3.png", "tile-anim-oval-fire-5-4.png", "tile-anim-oval-fire-5-5.png", "tile-anim-oval-fire-5-6.png",
+        "tile-anim-oval-fire-6-1.png", "tile-anim-oval-fire-6-2.png", "tile-anim-oval-fire-6-3.png", "tile-anim-oval-fire-6-4.png", "tile-anim-oval-fire-6-5.png", "tile-anim-oval-fire-6-6.png",
+    ]), columns: 6);
+
+    public static readonly IReadOnlyList<CustomAssetSheet> All = [Icons, Tiles, Portraits, Blood, WallLines, WallCaps, Banners, Arena, ArenaSand, BattleProps, ArenaWear, Corpses, ArenaStands, ArenaFacade, ArenaFacadeNorth, BattleGear, RuneTableBody, Backpacks, WantedPosters, Statues, CaveStone, CaveScenery, BossTarget, Shield, LavaVariants, SafeTarget, ItemIcons, RoseSwordHand, StoneStatues, SnowGround, SnowProps, SnowTrees, MagmaRoar, ChristmasSmall, ChristmasProps, ChristmasLarge, ChristmasTree1Body, ChristmasTree2Body, ChristmasTree3Body, ChristmasTree4Body, ChristmasTree5Body, GoblinTents, HouseTreeBody, HouseTreeDamagedBody, HouseTreeWreckedBody, WantedBoardBody, SantaBody, ChristmasItems, KrampusBody, StoneDoubleDoor, KrampusHornsHelm, IllutiaChest10021, OrangeMonsterHand, TwistedTeaHand, SparklerHand, DungeonFloor, DungeonDetails, DungeonWalls, DungeonTraps, TileAnimationFrames];
 
     private readonly (int Graphic, string? FileName)[] _graphics;
 

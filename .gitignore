@@ -39,6 +39,7 @@ mono_crash.*
 !/Assets/Sprites/manifest.json
 !/Assets/Sprites/animation-manifest.json
 !/Assets/Sprites/appearance-manifest.json
+!/Assets/Sprites/tile-animations.json
 # Parts with five-digit ids are Aspereta or custom; lower ids are original Illutia art and stay ignored.
 !/Assets/Sprites/Bodies/
 /Assets/Sprites/Bodies/*

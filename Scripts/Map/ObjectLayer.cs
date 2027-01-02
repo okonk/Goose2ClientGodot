@@ -17,6 +17,7 @@ public partial class ObjectLayer : Node2D
     private int _layer;
     private SpriteCache _cache = null!;
     private readonly Dictionary<(int X, int Y), Sprite2D> _sprites = new();
+    private readonly Dictionary<(int X, int Y), (Sprite2D Sprite, TileAnimation Animation, AtlasTexture[] Frames)> _animated = new();
 
     public void Setup(MapDocument map, int layer, SpriteCache cache)
     {
@@ -33,12 +34,16 @@ public partial class ObjectLayer : Node2D
     {
         if (_sprites.Remove((x, y), out var old))
             old.QueueFree();
+        _animated.Remove((x, y));
 
         var l = _map[x, y].GetLayer(_layer);
         if (l.Graphic == 0) return;                       // empty cell
 
         var tex = _cache.Get(l.Sheet, l.Graphic);
         if (tex == null) return;
+
+        var animated = _cache.GetAnimation(l.Sheet, l.Graphic);
+        if (animated is { } a) tex = a.Frames[a.Animation.FrameAt(Now, x, y)];
 
         var size = tex.GetSize();
         // Node origin sits at the cell's bottom-center — the Y-sort anchor (the object's footing). The
@@ -56,5 +61,16 @@ public partial class ObjectLayer : Node2D
         };
         AddChild(sprite);
         _sprites[(x, y)] = sprite;
+        if (animated is { } found) _animated[(x, y)] = (sprite, found.Animation, found.Frames);
+    }
+
+    // One shared clock keeps the tiles of a larger picture in step, even when one is replaced later.
+    private static double Now => Time.GetTicksMsec() / 1000.0;
+
+    public override void _Process(double delta)
+    {
+        double now = Now;
+        foreach (var ((x, y), (sprite, animation, frames)) in _animated)
+            sprite.Texture = frames[animation.FrameAt(now, x, y)];
     }
 }
